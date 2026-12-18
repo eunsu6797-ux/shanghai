@@ -147,8 +147,8 @@ footer p{margin:0 0 6px}
   <h2 id="how-h">이렇게 열려요</h2>
   <ol class="steps">
     <li><span>1</span><div>폰에 고덕지도 앱을 깔아 두세요. <a href="https://apps.apple.com/kr/app/id461703208" target="_blank" rel="noopener">아이폰 앱스토어</a> · <a href="https://play.google.com/store/apps/details?id=com.autonavi.minimap" target="_blank" rel="noopener">갤럭시 플레이스토어</a>. 로그인은 필요 없어요.</div></li>
-    <li><span>2</span><div><b>고덕지도로 열기</b>: 고덕지도 웹 지도가 먼저 떠요. 가운데 파란 <b lang="zh-CN">去高德APP查看</b> 버튼을 누르고 ‘열기’를 누르면 앱에서 그 자리가 열려요.</div></li>
-    <li><span>3</span><div><b>가는 길</b>: 화면 아래 <b lang="zh-CN">去体验</b> 버튼을 누르고 ‘열기’를 누르면 앱에서 내 위치부터 길을 찾아 줘요. 위치를 물으면 ‘허용 안 함’을 눌러도 돼요.</div></li>
+    <li><span>2</span><div><b>고덕지도로 열기</b>: 고덕지도 앱에서 그 자리가 바로 열려요. 아이폰은 ‘Amap에서 열겠습니까?’가 뜨면 ‘열기’를 누르세요. 앱이 안 열리면 가게의 ‘더 보기’에서 ‘고덕지도 웹으로 보기’를 누르세요.</div></li>
+    <li><span>3</span><div><b>가는 길</b>: 고덕지도 앱에서 내 위치부터 지하철·버스 길을 바로 찾아 줘요.</div></li>
     <li><span>4</span><div>카톡 안에서 이 페이지를 열었다면, 화면의 메뉴에서 ‘다른 브라우저로 열기’를 눌러 사파리나 크롬으로 여세요.</div></li>
     <li><span>5</span><div>중국에서는 와이파이를 끄고 eSIM 데이터로 여세요. 중국 와이파이로는 이 페이지가 안 열릴 수 있어요. 고덕지도는 어느 쪽이든 열려요.</div></li>
   </ol>
@@ -193,6 +193,26 @@ const mark = p => `https://uri.amap.com/marker?position=${ll(p)}&name=${enc(p.zh
 const route = p => `https://uri.amap.com/navigation?to=${ll(p)},${enc(p.zh)}&mode=bus&policy=1&src=shanghaifour&coordinate=gaode&callnative=1`;
 const find = p => `https://uri.amap.com/search?keyword=${enc(p.amap || p.zh)}&center=${ll(p)}&city=310000&view=map&src=shanghaifour&coordinate=gaode&callnative=1`;
 const missing = p => (p.caution || '').includes('고덕지도에서는');
+// 폰에서는 고덕지도 앱을 바로 연다. 아이폰은 iosamap://, 갤럭시는 intent://(앱이 없으면 웹으로 넘어감), 컴퓨터는 웹.
+// 주소 모양은 아이폰 앱(HelperView.swift)이 쓰는 것과 같다. dev=0은 좌표가 이미 중국식(GCJ-02)이라는 뜻.
+const UA = navigator.userAgent;
+const IOS = /iPhone|iPad|iPod/.test(UA) || (/Macintosh/.test(UA) && navigator.maxTouchPoints > 1);
+const AND = /Android/.test(UA);
+const qs = o => Object.entries(o).map(([k, v]) => k + '=' + enc(v)).join('&');
+const box = p => { const [la, ln] = p.gcj, a = 300 / 110861, b = 300 / (111319.49 * Math.cos(la * Math.PI / 180));
+  return {lat1: (la - a).toFixed(6), lon1: (ln - b).toFixed(6), lat2: (la + a).toFixed(6), lon2: (ln + b).toFixed(6)}; };
+const app = (kind, p) => {
+  const [lat, lon] = p.gcj, name = p.amap || p.zh;
+  const [path, q, web] = {
+    mark: ['viewMap', {poiname: p.zh, lat, lon}, mark(p)],
+    route: [IOS ? 'path' : 'route/plan/', {dlat: lat, dlon: lon, dname: p.zh, t: 1}, route(p)],
+    find: [IOS ? 'poi' : 'arroundpoi', IOS ? {name, ...box(p)} : {keywords: name, lat, lon}, find(p)]
+  }[kind];
+  const query = qs({sourceApplication: 'shanghaifour', ...q, dev: 0});
+  if (IOS) return `href="${esc(`iosamap://${path}?${query}`)}"`;
+  if (AND) return `href="${esc(`intent://${path}?${query}#Intent;scheme=${kind === 'route' ? 'amapuri' : 'androidamap'};package=com.autonavi.minimap;S.browser_fallback_url=${enc(web)};end`)}"`;
+  return `href="${esc(web)}" target="_blank" rel="noopener"`;
+};
 const $ = id => document.getElementById(id);
 
 let S = {hood: 'all', kind: 'all', q: '', pick: null};
@@ -267,7 +287,7 @@ function peek() {
   el.hidden = false;
   el.innerHTML = `<div><b>${esc(p.ko)}</b><small><span lang="zh-CN">${esc(p.zh)}</span> · ${esc(p.pitch)}</small></div>
     <button class="x" data-close aria-label="닫기">✕</button>
-    <div class="row"><a class="btn main" href="${mark(p)}" target="_blank" rel="noopener">고덕지도로 열기</a><button class="btn" data-go="${p.id}">자세히 보기</button></div>`;
+    <div class="row"><a class="btn main" ${app('mark', p)}>고덕지도로 열기</a><button class="btn" data-go="${p.id}">자세히 보기</button></div>`;
 }
 
 const fz = p => Math.min(16, Math.floor(86 / [...p.sign].length) - 2);
@@ -281,8 +301,8 @@ const card = p => `<article class="card" id="c-${p.id}" style="--c:var(--h-${p.h
     ${p.caution ? `<p class="warn">${esc(p.caution)}</p>` : ''}
   </div>
   <div class="acts">
-    <a class="btn main" href="${mark(p)}" target="_blank" rel="noopener">고덕지도로 열기</a>
-    <a class="btn" href="${route(p)}" target="_blank" rel="noopener">가는 길</a>
+    <a class="btn main" ${app('mark', p)}>고덕지도로 열기</a>
+    <a class="btn" ${app('route', p)}>가는 길</a>
     <button class="btn" data-taxi="${p.id}">기사님께 보여주기</button>
   </div>
   <details>
@@ -292,7 +312,8 @@ const card = p => `<article class="card" id="c-${p.id}" style="--c:var(--h-${p.h
       ${p.hours ? `<div><dt>영업시간</dt><dd>${esc(p.hours)}</dd></div>` : ''}
       ${(p.memos || []).map(([t, v]) => `<div><dt>${esc(t)}</dt><dd>${esc(v)}</dd></div>`).join('')}
     </dl>
-    ${missing(p) ? '' : `<p><a href="${find(p)}" target="_blank" rel="noopener">고덕지도에서 이 가게 정보 찾기</a></p>`}
+    ${missing(p) ? '' : `<p><a ${app('find', p)}>고덕지도에서 이 가게 정보 찾기</a></p>`}
+    <p><a href="${esc(mark(p))}" target="_blank" rel="noopener">앱이 안 열리면: 고덕지도 웹으로 보기</a></p>
     ${p.photo ? `<figure class="photo"><img src="photos/f_${p.id}.jpg" alt="${esc(p.photo.note || p.ko)}" loading="lazy" width="900" height="600"><figcaption>${esc(p.photo.note)} 사진: <a href="${esc(p.photo.page)}" target="_blank" rel="noopener">${esc(p.photo.by)}</a>, <a href="${esc(p.photo.licURL)}" target="_blank" rel="noopener">${esc(p.photo.lic)}</a></figcaption></figure>` : ''}
   </details>
 </article>`;
