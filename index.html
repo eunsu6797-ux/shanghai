@@ -17,7 +17,7 @@
 :root{color-scheme:light dark;
 --bg:light-dark(#EFF2EF,#0A1114);--ink:light-dark(#10201F,#ECF2EF);--soft:light-dark(#566663,#9DAEAB);--hair:light-dark(#D5DCD7,#263338);--card:light-dark(#FFFFFF,#121C20);
 --road:light-dark(#0B4A9E,#6FA8F5);--onroad:light-dark(#FFFFFF,#06182E);--neon:light-dark(#C2371F,#F0694F);--top:light-dark(#C2371F,#6E1C10);
---h-people:light-dark(#C2371F,#F0694F);--h-jingan:light-dark(#1F6B4A,#52B98C);--h-xintiandi:light-dark(#96590A,#E2A848);--h-far:light-dark(#51616A,#97A8B0);
+--h-people:light-dark(#C2371F,#F0694F);--h-jingan:light-dark(#1F6B4A,#52B98C);--h-xintiandi:light-dark(#96590A,#E2A848);--h-far:light-dark(#51616A,#97A8B0);--ok:light-dark(#18794A,#5BCB8A);--soon:light-dark(#B25400,#F3A64A);
 --land:light-dark(#F2F3EE,#10181C);--water:light-dark(#B3D3EA,#14344A);--park:light-dark(#CFE4C9,#163026);--mroad:light-dark(#FFFFFF,#2A383E);--redge:light-dark(#D7DBD3,#1A252A);--halo:light-dark(#FBFCF9,#0C1316);--wink:light-dark(#2F6C97,#7DB4DC)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -34,7 +34,6 @@ header{background:var(--top);color:#fff}
 header .wrap{display:flex;gap:16px;align-items:center;padding-block:20px 18px}
 .plate{flex:none;width:40px;padding:10px 0;border-radius:6px;background:#fff;color:#C2371F;writing-mode:vertical-rl;font:700 22px/1 "PingFang SC","Noto Sans SC",sans-serif;letter-spacing:4px;text-align:center}
 h1{margin:0;font-size:clamp(28px,6vw,44px);line-height:1.08;font-weight:800;letter-spacing:-.01em}
-header p{margin:6px 0 0;font-size:16px;opacity:.92}
 
 /* 고르기 버튼: 맨 위에서는 두 줄(동네, 종류). 아래로 내려가면 한 줄짜리 얇은 막대(#mini)가 위에 붙는다. */
 .bar{background:var(--bg);border-bottom:1px solid var(--hair);padding:10px 0;display:grid;gap:8px}
@@ -60,7 +59,27 @@ header p{margin:6px 0 0;font-size:16px;opacity:.92}
 .chip i{font-style:normal;font-weight:500;opacity:.7;margin-left:4px}
 
 .mapbox{position:relative;background:var(--land);border-bottom:1px solid var(--hair)}
-#map{height:min(54vh,560px);background:var(--land);z-index:0}
+#map{height:min(60vh,600px);background:var(--land);z-index:0}
+/* 지도 크게 보기: 화면 가득 */
+.mapbox.full{position:fixed;inset:0;z-index:12;border:0}
+.mapbox.full .pick{max-height:calc(100dvh - 140px)}
+.mapbox.full #map{height:100vh;height:100dvh}
+body.mapfull{overflow:hidden}
+.mapbox .leaflet-bottom{bottom:var(--deck,0px)}
+/* 지도 아래 가게 카드: 옆으로 넘기면 지도가 그 가게로 따라간다 */
+.deck{position:absolute;z-index:1;left:0;right:0;bottom:0;display:flex;gap:10px;padding:0 16px 10px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:16px;scrollbar-width:none;overscroll-behavior-x:contain}
+.deck::-webkit-scrollbar{display:none}
+.deck[hidden]{display:none}
+.dk{flex:none;display:flex;gap:10px;align-items:center;width:min(340px,calc(100% - 34px));padding:8px 9px 8px 8px;scroll-snap-align:start;background:var(--card);border-radius:16px;border:2px solid var(--card);box-shadow:0 3px 14px rgb(0 0 0/.22);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.dk.on{border-color:var(--c)}
+.dk>img{flex:none;width:66px;height:66px;border-radius:11px;object-fit:cover;background:var(--hair)}
+.dkt{flex:1;min-width:0;display:grid;gap:1px}
+.dkn{padding:0;border:0;background:none;font-size:16px;font-weight:800;line-height:1.3;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+.dkt .stat,.dkp{margin:0;font-size:13px;line-height:1.35}
+.dkp{color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dkr{display:flex;align-items:center;gap:6px;margin-top:3px}
+.dkr small{flex:1;min-width:0;font-size:13px;letter-spacing:-.2px;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dka{flex:none;display:inline-flex;align-items:center;gap:3px;min-height:32px;padding:0 7px;border-radius:9px;border:1.5px solid var(--road);color:var(--road);font-size:13px;font-weight:700;text-decoration:none}
 .leaflet-container{font:inherit;background:var(--land)}
 .leaflet-bar{border:1px solid var(--hair)!important;box-shadow:0 2px 8px rgb(0 0 0/.15)!important}
 .leaflet-bar a{width:42px!important;height:42px!important;line-height:42px!important;font-size:22px!important;background:var(--card)!important;color:var(--ink)!important;border-color:var(--hair)!important}
@@ -70,6 +89,16 @@ header p{margin:6px 0 0;font-size:16px;opacity:.92}
 .pin{position:relative;display:grid;place-items:center;width:40px;height:40px}
 .pin i{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#fff;border:3px solid var(--c);box-shadow:0 1px 4px rgb(0 0 0/.45);font-style:normal;font-size:14px;line-height:1}
 .pin.on i{width:36px;height:36px;font-size:19px;outline:3px solid var(--ink)}
+/* (이름 주의: .ph는 가게 카드 사진 칸이라 사진 점은 .pp) 확대하면 점이 가게 사진으로 바뀐다(오른쪽 아래 작은 동그라미가 종류). 문 닫은 곳은 흐리게 */
+.pin.pp{width:46px;height:46px;margin:-3px;--g:26px}
+.pin.pp i{width:44px;height:44px;overflow:hidden;background:var(--card)}
+.pin.pp i img{width:100%;height:100%;object-fit:cover;display:block}
+.pin.pp em{position:absolute;right:-2px;bottom:-2px;display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#fff;border:2px solid var(--c);font-style:normal;font-size:10px;line-height:1}
+.pin.pp.on i{width:56px;height:56px}
+.pin.pp.on b{bottom:54px}
+.pin.shut>:is(i,em){opacity:.45}
+.pin.shut u{color:var(--soft)}
+.pin.shut img{filter:grayscale(1)}
 /* 바탕 지도는 연하게 깔아서, 우리가 고른 가게 점과 이름이 먼저 눈에 들어오게 한다 */
 .leaflet-tile-pane{opacity:.5;filter:saturate(.45)}
 :root[data-theme=dark] .leaflet-tile-pane{opacity:.6}
@@ -93,7 +122,7 @@ header p{margin:6px 0 0;font-size:16px;opacity:.92}
 .clu{position:relative;display:grid;place-items:center;width:44px;height:44px;cursor:pointer;--c:var(--s);--g:calc(var(--d,34px) / 2 + 4px)}
 .clu i{display:grid;place-items:center;width:var(--d,34px);height:var(--d,34px);border-radius:50%;background:var(--s);color:#fff;border:2.5px solid #fff;box-shadow:0 0 0 2px var(--s),0 2px 6px rgb(0 0 0/.4);font:800 15px/1 -apple-system,BlinkMacSystemFont,sans-serif;font-style:normal}
 /* 숫자 묶음 목록: 지도 칸 안에 다 들어가게 줄을 납작하게. 넘치면 아래 끝을 흐리게 해서 더 있다는 걸 보여 준다 */
-.pick{list-style:none;margin:4px 0 0;padding:0;grid-column:1/-1;display:grid;gap:4px;max-height:calc(min(54vh,560px) - 116px);overflow:auto;overscroll-behavior:contain}
+.pick{list-style:none;margin:4px 0 0;padding:0;grid-column:1/-1;display:grid;gap:4px;max-height:calc(min(60vh,600px) - 116px);overflow:auto;overscroll-behavior:contain}
 .pick.tail{-webkit-mask-image:linear-gradient(#000 calc(100% - 28px),transparent);mask-image:linear-gradient(#000 calc(100% - 28px),transparent)}
 .pick button{display:flex;align-items:center;gap:10px;width:100%;min-height:42px;padding:3px 12px;border-radius:12px;border:1px solid var(--hair);background:var(--bg);text-align:left;cursor:pointer}
 .pick button>span:last-child{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -180,6 +209,46 @@ footer p{margin:0 0 6px}
 #tx-ko{margin:0;font-size:16px;color:#555}
 .chip.near[aria-pressed=true]{background:var(--road);border-color:var(--road);color:var(--onroad)}
 .chip.near.busy{opacity:.55}
+/* 점원에게 보여주기: 기사님 화면처럼 흰 바탕. 위쪽 큰 글자 칸은 고정, 아래 말 목록만 넘긴다. */
+#talk{position:fixed;inset:0;z-index:20;background:#fff;color:#111;display:flex;flex-direction:column;padding:12px 16px 0}
+#talk[hidden]{display:none}
+#talk .top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+#talk .top span{font-size:14px;color:#555;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#talk .x{flex:none;color:#333;background:#eee}
+.tkbig{flex:none;height:min(34vh,300px);display:flex;flex-direction:column;justify-content:center;gap:6px;border-bottom:2px solid #E2E2E2;padding-bottom:10px}
+#tk-zh{margin:0;font-size:64px;font-weight:800;line-height:1.15;text-wrap:balance;overflow-wrap:normal}
+#tk-zh.hint{font-size:20px!important;font-weight:600;color:#888}
+#tk-ko{margin:0;font-size:17px;color:#555;min-height:1.4em}
+.tklist{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:10px 0 24px}
+.tklist h4{margin:12px 0 6px;font-size:14px;color:#666}
+.tklist h4:first-child{margin-top:2px}
+.tkg{display:flex;flex-wrap:wrap;gap:8px}
+.tkp{display:flex;flex-direction:column;align-items:flex-start;gap:1px;min-height:48px;padding:6px 12px;border-radius:12px;border:1.5px solid #D5DCD7;background:#F6F8F6;color:#111;font:inherit;text-align:left;cursor:pointer}
+.tkp span{font-size:15px;font-weight:700}
+.tkp small{font-size:13px;color:#555}
+.tkp[aria-pressed=true]{border-color:#C2371F;background:#FFF1EE}
+.tkmenu{margin-top:14px;padding:10px 12px;border-radius:12px;background:#F6F8F6;font-size:14px;line-height:1.5;color:#333}
+.tkmenu b{display:block;font-size:13px;color:#666;margin-bottom:2px}
+/* 펼친 카드 위쪽 안내: 찾는 법, 줄 서기 */
+.tips{display:grid;gap:8px}
+.tip{border-radius:12px;background:var(--bg);padding:9px 12px;font-size:15px;line-height:1.5}
+.tip b{display:block;font-size:13px;color:var(--soft);margin-bottom:2px}
+.tip p{margin:0}
+.tip p+p{margin-top:4px}
+.tip em{font-style:normal;font-weight:700}
+.tip .peak{color:var(--soon);font-weight:700}
+.tip .peak[hidden]{display:none}
+/* 내 근처에서 가게 가까이(400m 안) 오면 접힌 카드에도 찾는 법이 뜬다 */
+.findnow{margin:6px 0 0;padding:6px 9px;border-radius:9px;background:var(--bg);font-size:14px;line-height:1.45}
+.findnow b{color:var(--road)}
+.acts>:last-child:nth-child(even){grid-column:1/-1}
+.chip.opennow[aria-pressed=true]{background:var(--ok);border-color:var(--ok);color:var(--onroad)}
+/* 영업 중 표시(상하이 시간 기준): 초록 영업 중, 주황 곧 닫아요, 회색 문 닫음 */
+/* 이름 주의: .open은 펼친 카드(.card.open)가 쓰니 영업 표시는 .stat */
+.stat{margin:4px 0 0;font-size:14px;font-weight:700;line-height:1.35;display:flex;align-items:center;gap:6px}
+.stat i{flex:none;width:8px;height:8px;border-radius:50%;background:currentColor}
+.stat span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.s-on{color:var(--ok)}.s-soon{color:var(--soon)}.s-off{color:var(--soft)}
 .dist{margin:4px 0 0;font-size:15px;font-weight:700;color:var(--road)}
 .nearby{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;color:var(--soft);margin-top:-2px}
 .nearby>span{margin-right:2px;font-weight:600}
@@ -192,7 +261,6 @@ footer p{margin:0 0 6px}
 .locbtn[aria-pressed=true]{color:#1A73E8}
 .prep{display:grid;gap:10px;padding:14px;margin-top:10px;border-radius:14px;background:var(--bg);border:1px solid var(--hair)}
 .prep p{margin:0;font-size:15px}
-.gbtn{margin-left:auto;flex:none;display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:22px;border:1.5px solid rgb(255 255 255/.85);color:#fff;text-decoration:none;font-weight:700;font-size:15px;white-space:nowrap}
 #guide{position:fixed;inset:0;z-index:15;background:var(--bg);overflow:auto;overscroll-behavior:contain}
 #guide[hidden]{display:none}
 .gtop{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;padding:8px 10px 8px 20px;background:var(--top);color:#fff}
@@ -225,11 +293,7 @@ footer p{margin:0 0 6px}
 <body>
 <header><div class="wrap">
   <div class="plate" lang="zh-CN" aria-hidden="true">上海</div>
-  <div>
-    <h1>넷이서 상하이</h1>
-    <p>가고 싶은 곳 <span id="total">30</span>곳이에요. 버튼을 누르면 고덕지도(高德地图)로 넘어가요.</p>
-  </div>
-  <a class="gbtn" href="#guide" id="gopen">설정 방법</a>
+  <h1>넷이서 상하이</h1>
 </div></header>
 
 <div class="bar" id="bar">
@@ -241,7 +305,8 @@ footer p{margin:0 0 6px}
 </div>
 
 <section class="mapbox" aria-label="장소 지도">
-  <div id="map" role="region" aria-label="상하이 지도. 두 손가락으로 확대하고, 점을 누르면 그 장소가 떠요. 숫자는 가까이 모인 곳이고, 누르면 목록이 떠요."></div>
+  <div id="map" role="region" aria-label="상하이 지도. 두 손가락으로 확대하고, 점을 누르면 아래 카드가 그 장소로 넘어가요. 숫자는 가까이 모인 곳이고, 누르면 목록이 떠요."></div>
+  <div class="deck" id="deck" role="list" aria-label="지도에 나온 가게. 옆으로 넘기면 지도가 따라가요" hidden></div>
   <div class="peek" id="peek" hidden></div>
 </section>
 
@@ -254,6 +319,7 @@ footer p{margin:0 0 6px}
 </div></main>
 
 <footer><div class="wrap">
+  <p><a href="#guide" id="gopen">설정 방법</a>: 고덕지도 앱 깔기, 인터넷 없이 열리게 저장하기, 위치 허용</p>
   <p>평점은 구글지도 기준이에요. 가격과 시간은 12월 중순에 확인한 내용이라 바뀔 수 있어요.</p>
   <p>사진은 대부분 그 음식이나 분위기를 보여 주는 예시 사진이에요(위키미디어 공용). 찍은 사람과 이용 조건은 장소마다 ‘더 보기’에 있어요.</p>
   <p>지도 자료 © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> 기여자</p>
@@ -295,13 +361,16 @@ footer p{margin:0 0 6px}
 
     <h2 class="gsub">이렇게 써요</h2>
     <dl class="guse">
-      <div><dt>가게 카드</dt><dd>이름이나 사진을 누르면 펼쳐져요. 가는 길, 기사님께 보여주기, 걸어서 가까운 곳, 더 보기가 나와요. 다시 누르면 접혀요.</dd></div>
+      <div><dt>가게 카드</dt><dd>이름이나 사진을 누르면 펼쳐져요. 찾는 법과 줄 서기 메모, 가는 길, 기사님께 보여주기, 점원에게 보여주기, 중국어 이름 복사, 걸어서 가까운 곳, 더 보기가 나와요. 다시 누르면 접혀요.</dd></div>
       <div><dt>고덕지도로 열기</dt><dd>고덕지도 앱에서 그 가게 자리가 바로 열려요. 아이폰은 ‘Amap에서 열겠습니까?’가 뜨면 ‘열기’. 앱이 안 열리면 가게의 ‘더 보기’ → ‘고덕지도 웹으로 보기’.</dd></div>
       <div><dt>가는 길</dt><dd>고덕지도 앱에서 내 위치부터 지하철·버스 길을 찾아 줘요.</dd></div>
+      <div><dt>점원에게 보여주기</dt><dd>식당이나 카페에서 쓸 중국어 말(4명이에요, 고수 빼 주세요, 번호표 받았어요, 계산할게요 등)이 모여 있어요. 누르면 위에 크게 떠요. 화면을 점원에게 그대로 보여 주세요.</dd></div>
+      <div><dt>중국어 이름 복사</dt><dd>따종디엔핑, 위챗, 알리페이, 디디는 중국어로만 찾아져요. 복사해서 검색칸에 붙여 넣으세요. 번호표 받기나 택시 목적지 넣을 때 편해요.</dd></div>
       <div><dt>기사님께 보여주기</dt><dd>택시에서 기사님께 화면을 그대로 보여 주세요. 중국어 가게 이름과 주소가 크게 나와요.</dd></div>
       <div><dt>📍 내 근처</dt><dd>지금 있는 곳에서 가까운 순으로 줄을 세우고, 걸어서 몇 분인지 보여 줘요. 다시 누르면 꺼져요.</dd></div>
       <div><dt>걸어서 가까운 곳</dt><dd>가게마다 근처에 같이 들르기 좋은 곳이 나와요. 누르면 그 가게로 넘어가요.</dd></div>
-      <div><dt>지도</dt><dd>점 테두리 색은 동네, 점 안 그림은 종류(🍴 밥, ☕ 카페·간식, 📷 볼거리, 🌙 쉬기·밤)예요. 가까이 모인 곳은 숫자 동그라미로 묶여 있어요. 누르면 거기 있는 가게 목록이 뜨고, 확대하면 풀려요.</dd></div>
+      <div><dt>지도</dt><dd>점 테두리 색은 동네, 점 안 그림은 종류(🍴 밥, ☕ 카페·간식, 📷 볼거리, 🌙 쉬기·밤)예요. 확대하면 점이 가게 사진으로 바뀌어요. 가까이 모인 곳은 숫자 동그라미로 묶여 있고, 누르면 거기 있는 가게 목록이 떠요. 지도 아래 카드를 옆으로 넘기면 지도가 그 가게로 따라가고, 카드를 누르면 자세히 볼 수 있어요. 왼쪽 위 네모 버튼은 지도를 화면 가득 크게 보여 줘요.</dd></div>
+      <div><dt>영업 중</dt><dd>상하이 시간으로 지금 열었는지 보여 줘요. 문 닫은 곳은 지도에서 흐려져요. 출처마다 시간이 달라서 대략이에요. ‘🕒 지금 여는 곳’을 누르면 시간을 아는 곳 중 지금 연 곳만 보여 줘요.</dd></div>
     </dl>
     <button class="btn main gdone" id="g-done" type="button">장소 보러 가기</button>
   </div>
@@ -315,15 +384,22 @@ footer p{margin:0 0 6px}
   </div>
   <p id="tx-ko"></p>
 </div>
+<div id="talk" hidden role="dialog" aria-modal="true" aria-labelledby="tk-title">
+  <div class="top"><span id="tk-title">점원에게 이 화면을 보여 주세요</span><button class="x" id="tk-close" aria-label="닫기">✕</button></div>
+  <div class="tkbig" id="tkbig" aria-live="polite">
+    <p id="tk-zh" lang="zh-CN"></p>
+    <p id="tk-ko"></p>
+  </div>
+  <div class="tklist" id="tk-list"></div>
+</div>
 <div class="toast" id="toast" hidden role="status"></div>
 
 <script src="leaflet/leaflet.min.js"></script>
-<script type="application/json" id="data">{"places":[{"id":"jianbing","sign":"杂粮煎饼","ko":"지엔빙 부스","zh":"山东杂粮煎饼(德仁里店)","addr":"黄浦区广西北路430号","hood":"people","kind":"cafe","pitch":"아침에 먹는 길거리 지엔빙","price":"기본 ¥6, 세트 ¥29","hours":"06:00~18:00, 재료가 떨어지면 일찍 닫아요","amap":"山东杂粮煎饼(德仁里店)","memos":[["찾는 법","인민광장역 19번 출구에서 430m쯤. 빨간 ‘东北人家’ 식당 앞 오른쪽 작은 부스예요."],["웨이팅","번호표 없이 줄만 서요. 9시 15~30분, 10시대 15분 정도예요. 하나에 1분 남짓 걸려요."],["주문","줄 서면 한국어 메뉴판을 줘요. 알리페이 QR을 찍고 금액을 직접 입력한 다음 화면을 보여주세요. 위챗과 현금도 돼요."],["주의","앉을 자리가 없어요. 아주 뜨겁고, 식으면 눅눅해져요. 양이 많아 반씩 나눠 먹기 좋아요. 갑자기 쉬었다는 후기가 1건 있어요."],["영상 메모","곽범 2일차 아침. 상추, 감자채, 햄, 고기, 옥수수소시지, 치즈 세트 29위안."]],"gcj":[31.234328,121.481408],"xy":[658,-1806],"photo":{"note":"지엔빙 예시 사진이에요. 이 가게에서 찍은 건 아니에요.","by":"Amazingloong","lic":"CC BY-SA 4.0","licURL":"https://creativecommons.org/licenses/by-sa/4.0","page":"https://commons.wikimedia.org/wiki/File:%E6%B5%99%E6%B1%9F%E5%8F%B0%E5%B7%9E%E9%85%92%E5%BA%97%E7%9A%84%E5%A4%A9%E6%B4%A5%E7%85%8E%E9%A5%BC%E9%A6%83%E5%AD%90.jpg","year":"2023"}},{"id":"laolao","sign":"上海姥姥","ko":"그랜드마더","zh":"上海姥姥家常饭馆","addr":"黄浦区九江路399号 华盛大厦2楼","hood":"people","kind":"meal","pitch":"달큰한 홍소육과 마파두부","price":"1인 ¥100~150","hours":"10:30~21:30, 구글에는 22:00까지","rating":4.0,"caution":"옛 주소로 데려간 택시가 있었어요. 꼭 九江路399号로 가세요.","amap":"上海姥姥家常饭馆(九江路新店)","memos":[["찾는 법","난징둥루역 4번 출구 근처. 1층에서 엘리베이터를 타고 2층으로 가요."],["웨이팅","옮긴 뒤로는 거의 없어요. 일요일 12시, 토요일 밤에도 바로 들어간 후기가 있어요."],["메뉴","홍소육 88, 마파두부 36, 청경채(生炒时蔬) 30, 흰밥 3위안. 홍소육이 아주 달다는 평이 많아요."],["주의","생수는 유료예요. 이전 뒤 가격이 올랐다는 현지 주재원 댓글이 있어요."],["영상 메모","곽범 최종 1위 맛집, 2일차 점심."]],"gcj":[31.233802,121.486948],"xy":[1187,-1749],"photo":{"note":"홍소육 예시 사진이에요. 이 가게에서 찍은 건 아니에요.","by":"N509FZ","lic":"CC BY-SA 4.0","licURL":"https://creativecommons.org/licenses/by-sa/4.0","page":"https://commons.wikimedia.org/wiki/File:Red_braised_pork_(20141106191221).JPG","year":"2014"}},{"id":"gaolaojiu","sign":"高老九火锅","ko":"가오라오주 훠궈","zh":"重庆高老九火锅","addr":"黄浦区九江路399号 华盛大厦2楼","hood":"people","kind":"meal","pitch":"새벽 2시까지 하는 반반 훠궈","price":"1인 ¥110~140","hours":"11:00~다음날 02:00, 구글에는 22:00까지","rating":4.6,"amap":"重庆高老九火锅","memos":[["친구 메모","난징둥루역 도보 1분, 새벽 2시까지 여는 현지 인기 훠궈집이에요. 맑은탕, 매운탕 반반이 되고 다섯 명도 앉기 편해요."],["찾는 법","南京东路역 4번 출구에서 약 70m. 그랜드마더와 같은 건물 2층이에요."],["웨이팅","저녁 피크엔 1시간 가까이 기다려요. 오후 4시쯤은 바로 들어가요."],["주문","테이블 QR(위챗)로 주문해요. 소스바 약 7위안, 물티슈도 돈을 받아요. 나눠서 계산은 안 돼요. 빨간 국물은 마라가 아주 세요."],["참고","밤 10시 넘어 가면 먼저 전화해 보세요. 021-6330-9993"]],"photo":{"note":"반반 훠궈 예시 사진이에요. 이 가게에서 찍은 건 아니에요.","by":"Jpatokal","lic":"CC BY-SA 4.0","licURL":"https://creativecommons.org/licenses/by-sa/4.0","page":"https://commons.wikimedia.org/wiki/File:Chengdu_double_hotpot.jpg","year":"2022"},"gcj":[31.233741,121.486946],"xy":[1187,-1743]},{"id":"zhuangshi","sign":"庄氏隆兴","ko":"좡스룽싱","zh":"庄氏隆兴·蟹粉面道","addr":"黄浦区浙江中路441号","hood":"people","kind":"meal","pitch":"게살을 비벼 먹는 황금면","price":"게살면 ¥168","hours":"10:30~21:00이 안전해요. 출처마다 달라요","rating":4.4,"amap":"庄氏隆兴","memos":[["웨이팅","대부분 바로 들어가요. 점심과 저녁 피크에는 10~30분 기다린 후기도 있어요. 17시쯤 1차로 먹고 양꼬치로 넘어가는 동선을 추천한 후기가 있어요."],["주문","테이블 QR(알리페이, 위챗)로 주문하고 한국어 메뉴가 있어요. 예약은 필요 없어요."],["메뉴","蟹粉黄金捞面 168위안, 면 리필이 돼요. 식초를 넣어 비벼 먹어요."],["주의","양에 비해 비싸다는 평이 많아요. 외벽 공사로 간판이 가려져 있었다는 후기가 있어요. 2층은 천장이 낮고 좁아요."],["영상 메모","곽범 1일차 저녁. 최근 먹은 면 중 최고라고 했어요."]],"gcj":[31.23481,121.481976],"xy":[712,-1860],"photo":{"note":"게살국수 예시 사진이에요. 이 가게에서 찍은 건 아니에요.","by":"Zicheng zic","lic":"CC BY 4.0","licURL":"https://creativecommons.org/licenses/by/4.0","page":"https://commons.wikimedia.org/wiki/File:%E8%8B%8F%E5%B7%9E%E8%9F%B9%E7%B2%89%E9%9D%A2.jpg","year":"2025"}},{"id":"henjiu1","sign":"很久以前","ko":"헌지우이치엔 제일백화점","zh":"很久以前羊肉串(南京路第一百货店)","addr":"黄浦区南京东路830号 第一百货B馆6楼","hood":"people","kind":"meal","pitch":"줄이 제일 긴 양꼬치","price":"1인 ¥99~120","hours":"11:00~다음날 03:00","caution":"예약은 안 돼요. 알리페이로 번호표를 받아요. 가게에서 50km 안이면 공항에서도 받아져요.","amap":"很久以前羊肉串","memos":[["웨이팅","11시 오픈런은 바로 들어가요. 평일 14시에 접수하고 16:40에 들어간 후기, 17:30에 접수하고 5시간 기다린 후기가 있어요. 정오가 지나 당일 접수가 끝난 날도 있었어요."],["번호표 받기","위챗이나 알리페이에서 很久以前羊肉串 검색, 번호받기, 인원, 第一百货店 순서예요. 매장 50km 안에서만 되고, 차례를 놓치면 사라져요."],["찾는 법","B관 6층, 하이디라오 바로 위예요. 22시 뒤에는 西藏中路 쪽 KFC 옆 유리문으로 들어가 엘리베이터를 타요."],["메뉴","양꼬치 12개 69.8위안. 곽범 순위는 연유토스트 꼬치, 닭날개, 버섯 순서예요. 테이블 QR에서 한국어 번역이 돼요."],["주의","숯불이라 아주 더워요. 기다리는 동안 팝콘과 아이스크림을 줘요."]],"gcj":[31.232923,121.479278],"xy":[454,-1650],"photo":{"note":"양꼬치 예시 사진이에요. 이 가게에서 찍은 건 아니에요.","by":"Guilhem Vellut","lic":"CC BY 2.0","licURL":"https://creativecommons.org/licenses/by/2.0","page":"https://commons.wikimedia.org/wiki/File:Lamb_skewers,_Iris,_183_Rue_Saint-Martin,_Paris_001.jpg","year":"2017"}},{"id":"haidilao","sign":"海底捞火锅","ko":"하이디라오","zh":"海底捞火锅(人民广场店)","addr":"黄浦区南京东路830号 第一百货B馆5楼","hood":"people","kind":"meal","pitch":"아침 7시까지 여는 훠궈","price":"1인 ¥100~250","hours":"10:00~다음날 07:00. 구글의 22:30 마감은 옛 정보로 보여요","rating":4.4,"amap":"海底捞火锅","memos":[["웨이팅","평일 저녁 20:30, 밤 11시에도 바로 들어간 후기가 있어요. 금, 토 저녁은 20~30분, 주말 늦은 저녁은 1시간 30분 기다린 후기가 있어요."],["예약","따종디엔핑(大众点评) 앱은 한국 번호로 예약할 수 있어요."],["찾는 법","밤 10시 뒤에는 백화점 정문이 닫혀요. 난징둥루 KFC 옆 문의 엘리베이터로 올라가요."],["주문","태블릿으로 주문하고 사진과 영어 메뉴가 있어요. 마라탕은 한국보다 훨씬 매워요. 토마토탕, 버섯탕과 섞어 시키세요."],["팁","기다리는 동안 네일 서비스와 간식이 무료예요. 소스바에 스위트칠리는 없어요."]],"gcj":[31.233622,121.479223],"xy":[449,-1727],"photo":{"note":"하이디라오에서 찍은 사진이에요. 지점은 다를 수 있어요.","by":"Yelderberry","lic":"CC BY-SA 4.0","licURL":"https://creativecommons.org/licenses/by-sa/4.0","page":"https://commons.wikimedia.org/wiki/File:Haidilao_2026-02-04_1.jpg","year":"2026"}},{"id":"banzhuo","sign":"半酌","ko":"반줘 꼬치집","zh":"半酌烧烤小酒馆(南京东路店)","addr":"黄浦区山西南路278号","hood":"people","kind":"rest","pitch":"새벽 3시까지 맥주와 꼬치","price":"꼬치 ¥4.9, 맥주 ¥16 안팎","hours":"17:00~다음날 03:00","amap":"半酌烧烤小酒馆","caution":"구글 지도에는 같은 주소의 만두집(沪上名饺)으로 저장돼 있어요. 고덕지도에서는 半酌烧烤小酒馆으로 찾으세요.","memos":[["친구 메모","가게 이름은 하프 어 드링크. 새벽 3시까지 하는 맥주, 꼬치, 가지구이 맛집이에요."],["웨이팅","금요일과 주말 저녁엔 20분~1시간 기다려요."],["주문","알리페이 QR로 주문하고 최소 주문 개수가 있어요. 부추구이 16위안."],["참고","시끄러운 편이에요. 인민광장점(西藏中路500号)도 있어요."]],"photo":{"note":"꼬치 예시 사진이에요. 이 가게에서 찍은 건 아니에요.","by":"Alpha from Melbourne, Australia","lic":"CC BY-SA 2.0","licURL":"https://creativecommons.org/licenses/by-sa/2.0","page":"https://commons.wikimedia.org/wiki/File:%E6%96%B0%E7%96%86%E7%BE%8A%E8%82%89%E4%B8%B2.jpg","year":"2007"},"gcj":[31.236495,121.486291],"xy":[1124,-2048]},{"id":"hongkuijia","sign":"红盔甲","ko":"훙쿠이자","zh":"红盔甲·小龙虾(人民广场店)","addr":"黄浦区金陵东路500号 亚龙国际广场2楼","hood":"people","kind":"meal","pitch":"새벽까지 먹는 마라롱샤","price":"1인 ¥130~190","hours":"11:00~14:00, 16:30~다음날 02:30. 02:00 마감이라는 글도 있어요","rating":4.8,"caution":"이름이 비슷한 天钥桥路 지점과 헷갈리지 마세요.","amap":"红盔甲","memos":[["웨이팅","22~24시는 거의 없어요. 첫날 밤에 도착해서 가기 좋아요. 18:30에는 10명쯤, 20:30에는 30분 기다린 후기가 있어요."],["찾는 법","8, 14호선 大世界역 2번 출구와 이어져요. 건물 안 에스컬레이터로 2층에 가요."],["메뉴","마라롱샤 21마리 185~198, 마늘롱샤 178, 옥수수튀김 38, XO볶음밥 42, 생맥주 28~30위안."],["주문","테이블 QR에서 한국어 번역이 돼요. 껍질 까주기는 무료지만 붐비면 안 해줄 수 있어 주문할 때 같이 부탁하세요."],["주의","짜고 얼얼해요. 자리세 1인 3위안쯤, 물티슈는 유료예요. 1월은 롱샤 비수기예요."]],"gcj":[31.224885,121.484406],"xy":[944,-761],"photo":{"note":"마라롱샤 예시 사진이에요. 이 가게에서 찍은 건 아니에요.","by":"Anagoria","lic":"CC BY 3.0","licURL":"https://creativecommons.org/licenses/by/3.0","page":"https://commons.wikimedia.org/wiki/File:20190908_130127_Shrimp_Dish_in_a_Restaurant_in_SheXian,_Hebei,_China_anagoria.jpg","year":"2019"}},{"id":"xiaoyang","sign":"小杨生煎","ko":"샤오양셩지엔","zh":"小杨生煎(上海宁波路店)","addr":"黄浦区宁波路178号","hood":"people","kind":"meal","pitch":"바닥이 바삭한 육즙 만두","price":"1인 ¥20~35","hours":"24시간. 구글의 06:30~21:00은 틀렸다는 후기가 있어요","amap":"小杨生煎","memos":[["찾는 법","난징둥루역 6번 출구에서 80m예요."],["주문","빈자리에 앉아 테이블 QR로 주문해요. 꼭 매장 식사(堂食)를 고르세요. 포장(打包)을 누르면 매장에서 못 먹는다는 후기가 있어요."],["메뉴","셩지엔 4개 12, 6개 18위안, 세 가지 맛 6개(三拼生煎) 31.5위안. 추천은 藤椒大虾生煎, 鸭血粉丝汤이에요."],["주의","육즙이 아주 뜨거워요. 작게 구멍을 내고 식혀 드세요. 화장실이 없고 바닥이 미끄러워요. 완탕면에 고수가 들어간다는 후기가 있어요."]],"gcj":[31.237279,121.488244],"xy":[1311,-2135],"photo":{"note":"셩지엔 예시 사진이에요. 이 가게에서 찍은 건 아니에요.","by":"Riblet15","lic":"CC BY-SA 4.0","licURL":"https://creativecommons.org/licenses/by-sa/4.0","page":"https://commons.wikimedia.org/wiki/File:Sheng_jian_bao_-_Cheung_Hing_Kee,_Hong_Kong_(2024).jpg","year":"2024"}},{"id":"dahuchun","sign":"大壶春","ko":"다후춘","zh":"大壶春(四川中路店)","addr":"黄浦区四川中路136号","hood":"people","kind":"meal","pitch":"아침에 먹는 새우·고기 셩지엔","price":"1인 ¥30 정도","hours":"07:00~19:30 정도","rating":4.3,"amap":"大壶春(四川中路店)","caution":"구글 지도 주소(四川南路11号)는 틀렸어요. 꼭 四川中路136号로 가세요.","memos":[["친구 메모","미슐랭 맛집. 새우나 고기 셩지엔을 아침 메뉴로 추천해요."],["찾는 법","南京东路역에서 걸어서 10~15분."],["주문","카운터에서 주문하고 번호표를 받아요. 셩지엔 4개 11~15위안."],["참고","미쉐린 빕구르망(2026)이에요. 육즙이 터지는 스타일은 아니에요. 불친절하다는 후기가 있어요."]],"photo":{"note":"셩지엔 예시 사진이에요. 이 가게에서 찍은 건 아니에요.","by":"Fumikas Sagisavas","lic":"CC0","licURL":"http://creativecommons.org/publicdomain/zero/1.0/deed.en","page":"https://commons.wikimedia.org/wiki/File:Mini_fried_pork_buns.jpg","year":"2024"},"gcj":[31.232751,121.493664],"xy":[1829,-1635]},{"id":"jingyunhua","sign":"京云华","ko":"징윈화","zh":"京云华","addr":"黄浦区南京西路2-68号 新世界城9楼","hood":"people","kind":"meal","pitch":"3~4인 북경오리 파티팩","price":"파티팩 10만원 미만","rating":4.5,"amap":"京云华","memos":[["친구 메모","북경오리 3~4인 파티팩이 10만원 미만이에요."]],"gcj":[31.232577,121.47777],"xy":[310,-1611],"photo":{"note":"북경오리 예시 사진이에요. 이 가게에서 찍은 건 아니에요.","by":"Peachyeung316","lic":"CC BY-SA 4.0","licURL":"https://creativecommons.org/licenses/by-sa/4.0","page":"https://commons.wikimedia.org/wiki/File:A_dish_of_Peking_Duck_from_Fu_Dong_Kwok_Restaurant_in_Sha_Tin.jpg","year":"2023"}},{"id":"lailai","sign":"莱莱小吃","ko":"라이라이","zh":"莱莱小吃汤包馆","addr":"黄浦区天津路504号","hood":"people","kind":"meal","pitch":"미슐랭에 오른 샤오롱바오","price":"1인 ¥50~100","hours":"08:00~21:30","rating":4.4,"amap":"莱莱小笼","memos":[["친구 메모","미슐랭 샤오롱바오 딤섬. 숙소에서는 거리가 좀 있어요."]],"gcj":[31.234222,121.481809],"xy":[696,-1794],"photo":{"note":"샤오롱바오 예시 사진이에요. 이 가게에서 찍은 건 아니에요.","by":"Maksym Kozlenko","lic":"CC BY-SA 4.0","licURL":"https://creativecommons.org/licenses/by-sa/4.0","page":"https://commons.wikimedia.org/wiki/File:2019-02-22_Xiaolongbao_in_%22Taste_Of_Shanghai%22_restaurant,_Sydney,_Australia.jpg","year":"2019"}},{"id":"jiajia","sign":"佳家汤包","ko":"자자탕바오","zh":"佳家汤包","addr":"黄浦区黄河路127号","hood":"people","kind":"meal","pitch":"상하이의 김밥천국","price":"1인 ¥50~100","hours":"07:30~20:30","rating":4.3,"memos":[["친구 메모","딤섬, 게살국수 등 여러 음식이 저렴해요."],["웨이팅","아침 8시 전후엔 바로 들어가고, 9시가 넘으면 줄이 생겨요."],["메뉴","탕바오 20~28위안, 게살국수 89위안. 게 메뉴는 일찍 떨어질 수 있어요. 화장실이 없어요."]],"gcj":[31.233176,121.47486],"xy":[32,-1676],"photo":{"note":"샤오롱바오 예시 사진이에요. 이 가게에서 찍은 건 아니에요.","by":"FASTILY","lic":"CC BY-SA 4.0","licURL":"https://creativecommons.org/licenses/by-sa/4.0","page":"https://commons.wikimedia.org/wiki/File:Xiaolongbao_2_2018-12-05.jpg","year":"2018"},"caution":"구글 지도 핀(黄河路90号)은 다른 가게예요. 127号로 가세요."},{"id":"nanjingroad","sign":"南京路","ko":"난징루 보행가","zh":"南京路步行街","addr":"黄浦区南京东路步行街","hood":"people","kind":"sight","pitch":"간식과 쇼핑몰이 이어지는 거리","hours":"거리는 24시간","rating":4.6,"memos":[["친구 메모","길거리 음식과 쇼핑몰이 많아요."]],"gcj":[31.232764,121.479402],"xy":[466,-1632],"photo":{"note":"2026년 7월에 찍은 난징루예요.","by":"Radosław Botev","lic":"CC BY 3.0 pl","licURL":"https://creativecommons.org/licenses/by/3.0/pl/deed.en","page":"https://commons.wikimedia.org/wiki/File:Shanghai_Nanjing_Road_(2).jpg","year":"2026"}},{"id":"peoplesquare","sign":"人民广场","ko":"인민광장","zh":"人民广场","addr":"黄浦区人民广场","hood":"people","kind":"sight","pitch":"동선의 한가운데","rating":4.4,"memos":[],"gcj":[31.227707,121.480661],"xy":[587,-1072],"photo":{"note":"2017년에 찍은 인민광장이에요.","by":"King of Hearts","lic":"CC BY-SA 4.0","licURL":"https://creativecommons.org/licenses/by-sa/4.0","page":"https://commons.wikimedia.org/wiki/File:People%27s_Square_Shanghai_November_2017_001.jpg","year":"2017"}},{"id":"luckin","sign":"瑞幸咖啡","ko":"루이싱 커피","zh":"瑞幸咖啡","addr":"黄浦区南京西路388号 仙乐斯广场1楼","hood":"people","kind":"cafe","pitch":"중국 대표 커피 체인","price":"1인 ¥1~50","rating":4.4,"memos":[["친구 메모","중국의 대형 커피집이에요."]],"gcj":[31.229447,121.473952],"xy":[-54,-1263],"photo":{"note":"루이싱 커피 음료예요. 지점은 다를 수 있어요.","by":"茅野ふたば","lic":"CC BY-SA 4.0","licURL":"https://creativecommons.org/licenses/by-sa/4.0","page":"https://commons.wikimedia.org/wiki/File:%E5%8D%A1%E5%B8%83%E5%A5%87%E8%AF%BA%E5%92%8C%E6%9F%A0C%E7%BE%8E%E5%BC%8F%EF%BC%8820250709_145726%EF%BC%89.jpg","year":"2025"}},{"id":"miniso","sign":"名创优品","ko":"미니소","zh":"名创优品","addr":"黄浦区南京东路479号 3楼","hood":"people","kind":"sight","pitch":"캐릭터 굿즈가 많은 큰 미니소","caution":"큰 매장(MINISO LAND)은 南京东路479号 3층이에요. 구글 지도 핀(154号)과 달라요.","amap":"MINISO LAND","memos":[["참고","캐릭터 굿즈 위주이고 줄이 있을 수 있어요. 택스리펀이 되는지는 확인하지 못했어요."]],"gcj":[31.234056,121.485643],"xy":[1062,-1777],"photo":{"note":"정저우에 있는 다른 미니소 지점이에요.","by":"Windmemories","lic":"CC BY-SA 4.0","licURL":"https://creativecommons.org/licenses/by-sa/4.0","page":"https://commons.wikimedia.org/wiki/File:20211209_Miniso_shop_at_Muse_Park.jpg","year":"2021"},"hours":"10:00~22:00"},{"id":"laojishi","sign":"老吉士","ko":"라오지스","zh":"老吉士(兴业太古汇店)","addr":"静安区石门一路288号 兴业太古汇3楼L383","hood":"jingan","kind":"meal","pitch":"동파육, 유린기, 파기름면","price":"1인 ¥150~350","rating":4.7,"memos":[["친구 메모","동파육, 유린기, 파기름 볶음면. 유린기 추천. 향신료가 강하지 않아 중국 향이 부담스러워도 먹기 쉬워요."],["웨이팅","0~20분. 예약할 수 있어요."],["메뉴","홍소육 138, 파기름면 38, 오이무침 38위안. 메뉴에 유린기라는 이름은 없어요. 비슷한 건 辣子鸡예요."]],"gcj":[31.226402,121.467772],"xy":[-644,-923],"photo":{"note":"동파육 예시 사진이에요. 이 가게에서 찍은 건 아니에요.","by":"Ewan Munro","lic":"CC BY-SA 2.0","licURL":"https://creativecommons.org/licenses/by-sa/2.0","page":"https://commons.wikimedia.org/wiki/File:Chilli_Cool,_Bloomsbury,_London_(4318455302).jpg","year":"2010"},"hours":"11:00~14:00, 16:30~21:00","caution":"구글에는 2층으로 나오지만 3층 L383이에요."},{"id":"jingansi","sign":"静安寺","ko":"징안쓰","zh":"静安寺","addr":"静安区南京西路1686号","hood":"jingan","kind":"sight","pitch":"빌딩 숲 속 황금 지붕 절","price":"입장 ¥50","hours":"07:30~17:00, 16:30쯤 입장 마감","rating":4.5,"amap":"静安寺","memos":[["친구 메모","쇼핑하기 좋고 구경하기 좋은 동네예요."],["찾는 법","静安寺역 바로 위예요."],["팁","입장료에 향 3개가 들어 있고 QR로 내요. 황금 지붕은 육교나 징안공원에서 공짜로 잘 보여요. 久光, 嘉里中心 쇼핑과 묶어 가기 좋아요."],["주의","법당 안은 사진 금지예요. 2026년 10월에 본전 일부가 공사 중이었다는 후기가 있어요."]],"photo":{"note":"2009년에 찍은 징안쓰예요.","by":"Jakub Hałun","lic":"CC BY-SA 4.0","licURL":"https://creativecommons.org/licenses/by-sa/4.0","page":"https://commons.wikimedia.org/wiki/File:0371_Shanghai_Jing%27an_Temple_20090627.jpg","year":"2009"},"gcj":[31.22163,121.449875],"xy":[-2353,-390]},{"id":"papito","sign":"PAPITO","ko":"파피토","zh":"PAPITO","addr":"徐汇区长乐路1035号","hood":"xintiandi","kind":"cafe","pitch":"누텔라 크레페","price":"크레페 ¥45~50","caution":"泰兴路 가게는 1년 넘게 문을 닫았어요. 长乐路1035号점으로 가세요.","memos":[["친구 메모","누텔라 크레페. 이영광 원툴."],["메뉴","바나나초코, 딸기초코 45위안, 햄치즈 50위안. 포장해 가는 손님이 많아요."]],"gcj":[31.213459,121.448932],"xy":[-2443,516],"photo":{"note":"누텔라 크레페 예시 사진이에요. 이 가게에서 찍은 건 아니에요.","by":"Freedom Wizard","lic":"CC BY 3.0","licURL":"https://creativecommons.org/licenses/by/3.0","page":"https://commons.wikimedia.org/wiki/File:FW_Crepe.jpg","year":"2009"},"hours":"08:00~22:00","amap":"PAPITO"},{"id":"yuxingji","sign":"裕兴记","ko":"위싱지","zh":"裕兴记","addr":"静安区威海路830号","hood":"jingan","kind":"meal","pitch":"숙소에서 걸어가는 게살국수","price":"1인 ¥50~300","rating":4.6,"caution":"메모에는 인민광장 근처라고 적혀 있지만, 저장된 지점은 징안 쪽이에요.","amap":"裕兴记","memos":[],"gcj":[31.223338,121.460702],"xy":[-1319,-582],"photo":{"note":"게살국수 예시 사진이에요. 이 가게에서 찍은 건 아니에요.","by":"Zicheng zic","lic":"CC BY 4.0","licURL":"https://creativecommons.org/licenses/by/4.0","page":"https://commons.wikimedia.org/wiki/File:%E8%8B%8F%E5%B7%9E%E8%9F%B9%E7%B2%89%E9%9D%A2.jpg","year":"2025"}},{"id":"theshed","sign":"THE SHED","ko":"더 셰드","zh":"The Shed","addr":"静安区陕西北路698号","hood":"jingan","kind":"rest","pitch":"외국인과 현지인이 섞이는 펍","price":"1인 ¥50~100","rating":4.4,"memos":[["메뉴","생맥주 40~60위안, 해피아워엔 30~50위안. 당구와 다트가 있는 스포츠바예요. 외국 카드가 되는지는 확인하지 못했어요."]],"gcj":[31.232703,121.454677],"xy":[-1895,-1618],"photo":{"note":"맥주 예시 사진이에요. 이 가게에서 찍은 건 아니에요.","by":"Draceane","lic":"CC BY-SA 4.0","licURL":"https://creativecommons.org/licenses/by-sa/4.0","page":"https://commons.wikimedia.org/wiki/File:Cervecer%C3%ADa_La_Can%C3%ADbal,_20251119_200252.jpg","year":"2025"},"hours":"평일 15:00~다음날 02:00, 주말 11:00부터"},{"id":"linzheng","sign":"临时政府","ko":"대한민국 임시정부","zh":"大韩民国临时政府旧址","addr":"黄浦区马当路306弄4号","hood":"xintiandi","kind":"sight","pitch":"장부출가생불환","rating":4.7,"caution":"쉬는 날과 입장 마감 시간은 아직 확인하지 못했어요.","memos":[],"gcj":[31.215283,121.479202],"xy":[447,305],"photo":{"note":"청사 안 김구 선생 집무실이에요. 2024년에 찍었어요.","by":"Yumeto","lic":"CC BY-SA 4.0","licURL":"https://creativecommons.org/licenses/by-sa/4.0","page":"https://commons.wikimedia.org/wiki/File:20240621_Office_of_Kim_Ku.jpg","year":"2024"}},{"id":"yeshanghai","sign":"夜上海","ko":"예상하이","zh":"夜上海","addr":"黄浦区湖滨路168号 无限极荟3楼307","hood":"xintiandi","kind":"meal","pitch":"사진 잘 나오는 북경오리","price":"1인 ¥250~300","hours":"11:00~14:30, 17:00~21:30","rating":3.7,"amap":"夜上海","memos":[["친구 메모","조금 비싼 오리지만 사진 찍기 좋고 퀄리티가 조금 더 좋아요."],["예약","오리는 미리 주문해 두는 게 좋아요. 전화 +86 21 6311 2323. 한 마리 298위안, 반 마리 168위안."],["주의","카드는 안 된다는 정보가 있어요. 미쉐린 별 가게는 아니에요."]],"gcj":[31.218928,121.482532],"xy":[765,-100],"photo":{"note":"북경오리 예시 사진이에요. 이 가게에서 찍은 건 아니에요.","by":"Feuille d-Acacias","lic":"CC BY-SA 4.0","licURL":"https://creativecommons.org/licenses/by-sa/4.0","page":"https://commons.wikimedia.org/wiki/File:Canard_laqu%C3%A9_sp%C3%A9cialit%C3%A9_de_P%C3%A9kin_(Beijin).jpg","year":"2023"},"caution":"예전 자리(黄陂南路338号)에서 옮겼어요. 꼭 湖滨路168号 无限极荟 3층으로 가세요."},{"id":"greenmassage","sign":"青籁养身","ko":"그린마사지","zh":"青籁养身","addr":"黄浦区太仓路58号","hood":"xintiandi","kind":"rest","pitch":"걷다 지친 날의 마사지","rating":4.5,"amap":"青籁养身(新天地店)","memos":[["친구 메모","외국인 상대라 조금 비싸다고 해요. 하지만 건전해요."],["참고","징안 上海商城 东峰 8층(南京西路1376号)에도 지점이 있어요. 10:00~23:30."],["주의","시작, 끝나는 시간을 꼭 확인하세요. 늦게 시작해서 15분 손해 본 후기가 있어요. 전신 코스에 발마사지는 안 들어가요."]],"gcj":[31.22006,121.481862],"xy":[701,-225],"photo":{"note":"마사지 침대 예시 사진이에요. 이 가게에서 찍은 건 아니에요.","by":"Azoma","lic":"CC BY-SA 4.0","licURL":"https://creativecommons.org/licenses/by-sa/4.0","page":"https://commons.wikimedia.org/wiki/File:Thai_Massage_Tables.jpg","year":"2023"},"hours":"10:30~다음날 01:00","price":"90분 약 ¥700","caution":"淮海中路 K11점은 문을 닫았어요. 신천지 太仓路58号점이에요. 넷이 같이 받으려면 전화로 미리 예약하세요. 021-5386-0222"},{"id":"mietal","sign":"MIETAL","ko":"미탈핸즈","zh":"MIETAL HANDS","addr":"黄浦区南昌路234号","hood":"xintiandi","kind":"cafe","pitch":"감성적인 라떼아트 카페","price":"1인 ¥1~100","rating":4.5,"memos":[["친구 메모","감성적인 커피와 음료. 리뷰도 괜찮고 낭만 좋음."],["찾는 법","淮海中路역(13호선)에서 걸어서 5분쯤. 저녁엔 문을 닫아요."],["메뉴","피스타치오 더티 약 42, 비엔나 45, 플랫화이트 34위안. 좁고 시끄러워요. 넷이면 오전이 좋아요."]],"gcj":[31.215932,121.469545],"xy":[-475,236],"photo":{"note":"라떼아트 예시 사진이에요. 이 가게에서 찍은 건 아니에요.","by":"Mike Peel","lic":"CC BY-SA 4.0","licURL":"https://creativecommons.org/licenses/by-sa/4.0","page":"https://commons.wikimedia.org/wiki/File:At_Vienna_2025_480.jpg","year":"2025"},"hours":"08:30~19:30","amap":"铁手咖啡"},{"id":"peets","sign":"皮爷咖啡","ko":"피츠커피","zh":"皮爷咖啡","addr":"徐汇区东湖路9号","hood":"xintiandi","kind":"cafe","pitch":"치즈라떼 맛집","price":"1인 ¥1~100","hours":"09:00~22:00","rating":4.5,"amap":"皮爷咖啡","memos":[],"gcj":[31.214482,121.458313],"xy":[-1547,400],"photo":{"note":"상하이 신천지에 있는 다른 지점이에요.","by":"Juan Antonio Segal","lic":"CC BY 2.0","licURL":"https://creativecommons.org/licenses/by/2.0","page":"https://commons.wikimedia.org/wiki/File:Peet%27s_Coffee_at_Xintiandi,_Shanghai,_China_(54272979833).jpg","year":"2024"}},{"id":"wukang","sign":"武康大楼","ko":"우캉맨션","zh":"武康大楼","addr":"徐汇区淮海中路1850号","hood":"far","kind":"sight","pitch":"가로수길에 선 뱃머리 모양 옛 아파트","price":"무료, 겉에서만 봐요","rating":4.4,"amap":"武康大楼","memos":[["친구 메모","근처에 유럽풍 건물이 있고 가로수길이 예뻐요."],["찾는 법","交通大学역에서 걸어서 5~10분. 라오지스 톈핑루가 바로 옆이에요."],["팁","사람이 사는 건물이라 안에는 못 들어가요. 사진은 건너편 횡단보도나 대각선 우체국 옆 공터에서 찍어요. 사람이 많아서 평일 오전이 좋아요."],["참고","화장실은 우캉루 관광안내소(武康路393号甲, 평일 09:00~17:00)에 있어요."]],"photo":{"note":"2019년에 찍은 우캉맨션이에요.","by":"N509FZ","lic":"CC BY-SA 4.0","licURL":"https://creativecommons.org/licenses/by-sa/4.0","page":"https://commons.wikimedia.org/wiki/File:Wukang_Mansion_(20191114161507).jpg","year":"2019"},"gcj":[31.202595,121.442931],"xy":[-3015,1721]},{"id":"jesse","sign":"老吉士","ko":"라오지스 톈핑루","zh":"老吉士酒家(天平路店)","addr":"徐汇区天平路41号","hood":"far","kind":"meal","pitch":"구글 이름은 제시 레스토랑","price":"1인 ¥100~300","rating":3.5,"memos":[["친구 메모","상하이 본토 가정식. 한국어 메뉴판이 있고 홍소육, 중국식 치킨이 있어요."],["참고","숙소 근처 라오지스와 같은 이름의 다른 지점이에요."]],"gcj":[31.20115,121.442604],"xy":[-3047,1881],"photo":{"note":"라오지스에서 2016년에 찍은 홍소육이에요.","by":"bryan...","lic":"CC BY-SA 2.0","licURL":"https://creativecommons.org/licenses/by-sa/2.0","page":"https://commons.wikimedia.org/wiki/File:Food_%E8%80%81%E5%90%89%E5%A3%AB,_%E4%B8%8A%E6%B5%B7%E8%8F%9C,_%E6%BB%AC%E8%8F%9C,_%E6%9C%AC%E5%B9%AB%E8%8F%9C,_%E4%B8%8A%E6%B5%B7,_%E4%B8%AD%E8%8F%AF%E4%BA%BA%E6%B0%91%E5%85%B1%E5%92%8C%E5%9C%8B,_%E4%B8%AD%E5%9C%8B,_Shanghai,_People%27s_Republic_of_China,_PRC,_China_(30166079710).jpg","year":"2016"}},{"id":"henjiu3","sign":"很久以前","ko":"헌지우이치엔 푸둥","zh":"很久以前羊肉串(昌里路店)","addr":"浦东新区上南路1210号","hood":"far","kind":"meal","pitch":"강 건너 푸둥 지점","price":"1인 ¥50~100","rating":4.8,"amap":"很久以前羊肉串","memos":[["친구 메모","어린 양 꼬치. 가격은 적당하지만 웨이팅이 있을 수 있어요. 오픈런 추천."]],"gcj":[31.171454,121.499428],"xy":[2380,5155],"photo":{"note":"난징둥루 길거리 꼬치 예시 사진이에요. 이 가게에서 찍은 건 아니에요.","by":"Benlisquare","lic":"CC BY-SA 4.0","licURL":"https://creativecommons.org/licenses/by-sa/4.0","page":"https://commons.wikimedia.org/wiki/File:BBQ_skewer_vendor_on_East_Nanjing_Road.jpg","year":"2025"}}],"tiles":["-1/-1_-1","-1/-1_-2","-1/-1_-3","-1/-1_-4","-1/-1_0","-1/-1_1","-1/-2_-1","-1/-2_-2","-1/-2_-3","-1/-2_-4","-1/-2_0","-1/-2_1","-1/-3_-1","-1/-3_-2","-1/-3_-3","-1/-3_-4","-1/-3_0","-1/-3_1","-1/-4_-1","-1/-4_-2","-1/-4_-3","-1/-4_-4","-1/-4_0","-1/-4_1","-1/0_-1","-1/0_-2","-1/0_-3","-1/0_-4","-1/0_0","-1/0_1","-1/1_-1","-1/1_-2","-1/1_-3","-1/1_-4","-1/1_0","-1/1_1","-1/1_4","-1/1_5","-1/2_-1","-1/2_-2","-1/2_-3","-1/2_-4","-1/2_0","-1/2_1","-1/2_4","-1/2_5","-1/3_-1","-1/3_-2","-1/3_-3","-1/3_-4","-1/3_0","-1/3_1","-2/-1_-1","-2/-1_-2","-2/-1_0","-2/-1_1","-2/-1_2","-2/-2_-1","-2/-2_-2","-2/-2_0","-2/-2_1","-2/-2_2","-2/0_-1","-2/0_-2","-2/0_0","-2/0_1","-2/0_2","-2/1_-1","-2/1_-2","-2/1_0","-2/1_1","-2/1_2","-3/-1_-1","-3/-1_-2","-3/-1_0","-3/-1_1","-3/-2_-1","-3/-2_-2","-3/-2_0","-3/-2_1","-3/0_-1","-3/0_-2","-3/0_0","-3/0_1","-3/1_-1","-3/1_-2","-3/1_0","-3/1_1","0/-1_-1","0/-1_-2","0/-1_-3","0/-1_-4","0/-1_-5","0/-1_-6","0/-1_0","0/-1_1","0/-2_-1","0/-2_-2","0/-2_-3","0/-2_-4","0/-2_-5","0/-2_-6","0/-2_0","0/-2_1","0/-3_-1","0/-3_-2","0/-3_-3","0/-3_-4","0/-3_-5","0/-3_-6","0/-3_0","0/-3_1","0/-4_-1","0/-4_-2","0/-4_-3","0/-4_-4","0/-4_-5","0/-4_-6","0/-4_0","0/-4_1","0/-5_-1","0/-5_-2","0/-5_-3","0/-5_-4","0/-5_-5","0/-5_-6","0/-5_0","0/-5_1","0/-6_2","0/-6_3","0/-6_4","0/-7_2","0/-7_3","0/-7_4","0/0_-1","0/0_-2","0/0_-3","0/0_-4","0/0_-5","0/0_-6","0/0_0","0/0_1","0/1_-1","0/1_-2","0/1_-3","0/1_-4","0/1_-5","0/1_-6","0/1_0","0/1_1","0/2_-1","0/2_-2","0/2_-3","0/2_-4","0/2_-5","0/2_-6","0/2_0","0/2_1","0/3_-1","0/3_-2","0/3_-3","0/3_-4","0/3_-5","0/3_-6","0/3_0","0/3_1","0/3_10","0/3_9","0/4_10","0/4_9","0/5_10","0/5_9"],"save":{"files":["tiles/l-1/-1_-1.jpg","tiles/l-1/-1_-2.jpg","tiles/l-1/-1_-3.jpg","tiles/l-1/-1_-4.jpg","tiles/l-1/-1_0.jpg","tiles/l-1/-1_1.jpg","tiles/l-1/-2_-1.jpg","tiles/l-1/-2_-2.jpg","tiles/l-1/-2_-3.jpg","tiles/l-1/-2_-4.jpg","tiles/l-1/-2_0.jpg","tiles/l-1/-2_1.jpg","tiles/l-1/-3_-1.jpg","tiles/l-1/-3_-2.jpg","tiles/l-1/-3_-3.jpg","tiles/l-1/-3_-4.jpg","tiles/l-1/-3_0.jpg","tiles/l-1/-3_1.jpg","tiles/l-1/-4_-1.jpg","tiles/l-1/-4_-2.jpg","tiles/l-1/-4_-3.jpg","tiles/l-1/-4_-4.jpg","tiles/l-1/-4_0.jpg","tiles/l-1/-4_1.jpg","tiles/l-1/0_-1.jpg","tiles/l-1/0_-2.jpg","tiles/l-1/0_-3.jpg","tiles/l-1/0_-4.jpg","tiles/l-1/0_0.jpg","tiles/l-1/0_1.jpg","tiles/l-1/1_-1.jpg","tiles/l-1/1_-2.jpg","tiles/l-1/1_-3.jpg","tiles/l-1/1_-4.jpg","tiles/l-1/1_0.jpg","tiles/l-1/1_1.jpg","tiles/l-1/1_4.jpg","tiles/l-1/1_5.jpg","tiles/l-1/2_-1.jpg","tiles/l-1/2_-2.jpg","tiles/l-1/2_-3.jpg","tiles/l-1/2_-4.jpg","tiles/l-1/2_0.jpg","tiles/l-1/2_1.jpg","tiles/l-1/2_4.jpg","tiles/l-1/2_5.jpg","tiles/l-1/3_-1.jpg","tiles/l-1/3_-2.jpg","tiles/l-1/3_-3.jpg","tiles/l-1/3_-4.jpg","tiles/l-1/3_0.jpg","tiles/l-1/3_1.jpg","tiles/l-2/-1_-1.jpg","tiles/l-2/-1_-2.jpg","tiles/l-2/-1_0.jpg","tiles/l-2/-1_1.jpg","tiles/l-2/-1_2.jpg","tiles/l-2/-2_-1.jpg","tiles/l-2/-2_-2.jpg","tiles/l-2/-2_0.jpg","tiles/l-2/-2_1.jpg","tiles/l-2/-2_2.jpg","tiles/l-2/0_-1.jpg","tiles/l-2/0_-2.jpg","tiles/l-2/0_0.jpg","tiles/l-2/0_1.jpg","tiles/l-2/0_2.jpg","tiles/l-2/1_-1.jpg","tiles/l-2/1_-2.jpg","tiles/l-2/1_0.jpg","tiles/l-2/1_1.jpg","tiles/l-2/1_2.jpg","tiles/l-3/-1_-1.jpg","tiles/l-3/-1_-2.jpg","tiles/l-3/-1_0.jpg","tiles/l-3/-1_1.jpg","tiles/l-3/-2_-1.jpg","tiles/l-3/-2_-2.jpg","tiles/l-3/-2_0.jpg","tiles/l-3/-2_1.jpg","tiles/l-3/0_-1.jpg","tiles/l-3/0_-2.jpg","tiles/l-3/0_0.jpg","tiles/l-3/0_1.jpg","tiles/l-3/1_-1.jpg","tiles/l-3/1_-2.jpg","tiles/l-3/1_0.jpg","tiles/l-3/1_1.jpg","tiles/l0/-1_-1.jpg","tiles/l0/-1_-2.jpg","tiles/l0/-1_-3.jpg","tiles/l0/-1_-4.jpg","tiles/l0/-1_-5.jpg","tiles/l0/-1_-6.jpg","tiles/l0/-1_0.jpg","tiles/l0/-1_1.jpg","tiles/l0/-2_-1.jpg","tiles/l0/-2_-2.jpg","tiles/l0/-2_-3.jpg","tiles/l0/-2_-4.jpg","tiles/l0/-2_-5.jpg","tiles/l0/-2_-6.jpg","tiles/l0/-2_0.jpg","tiles/l0/-2_1.jpg","tiles/l0/-3_-1.jpg","tiles/l0/-3_-2.jpg","tiles/l0/-3_-3.jpg","tiles/l0/-3_-4.jpg","tiles/l0/-3_-5.jpg","tiles/l0/-3_-6.jpg","tiles/l0/-3_0.jpg","tiles/l0/-3_1.jpg","tiles/l0/-4_-1.jpg","tiles/l0/-4_-2.jpg","tiles/l0/-4_-3.jpg","tiles/l0/-4_-4.jpg","tiles/l0/-4_-5.jpg","tiles/l0/-4_-6.jpg","tiles/l0/-4_0.jpg","tiles/l0/-4_1.jpg","tiles/l0/-5_-1.jpg","tiles/l0/-5_-2.jpg","tiles/l0/-5_-3.jpg","tiles/l0/-5_-4.jpg","tiles/l0/-5_-5.jpg","tiles/l0/-5_-6.jpg","tiles/l0/-5_0.jpg","tiles/l0/-5_1.jpg","tiles/l0/-6_2.jpg","tiles/l0/-6_3.jpg","tiles/l0/-6_4.jpg","tiles/l0/-7_2.jpg","tiles/l0/-7_3.jpg","tiles/l0/-7_4.jpg","tiles/l0/0_-1.jpg","tiles/l0/0_-2.jpg","tiles/l0/0_-3.jpg","tiles/l0/0_-4.jpg","tiles/l0/0_-5.jpg","tiles/l0/0_-6.jpg","tiles/l0/0_0.jpg","tiles/l0/0_1.jpg","tiles/l0/1_-1.jpg","tiles/l0/1_-2.jpg","tiles/l0/1_-3.jpg","tiles/l0/1_-4.jpg","tiles/l0/1_-5.jpg","tiles/l0/1_-6.jpg","tiles/l0/1_0.jpg","tiles/l0/1_1.jpg","tiles/l0/2_-1.jpg","tiles/l0/2_-2.jpg","tiles/l0/2_-3.jpg","tiles/l0/2_-4.jpg","tiles/l0/2_-5.jpg","tiles/l0/2_-6.jpg","tiles/l0/2_0.jpg","tiles/l0/2_1.jpg","tiles/l0/3_-1.jpg","tiles/l0/3_-2.jpg","tiles/l0/3_-3.jpg","tiles/l0/3_-4.jpg","tiles/l0/3_-5.jpg","tiles/l0/3_-6.jpg","tiles/l0/3_0.jpg","tiles/l0/3_1.jpg","tiles/l0/3_10.jpg","tiles/l0/3_9.jpg","tiles/l0/4_10.jpg","tiles/l0/4_9.jpg","tiles/l0/5_10.jpg","tiles/l0/5_9.jpg","tiles/d-1/-1_-1.jpg","tiles/d-1/-1_-2.jpg","tiles/d-1/-1_-3.jpg","tiles/d-1/-1_-4.jpg","tiles/d-1/-1_0.jpg","tiles/d-1/-1_1.jpg","tiles/d-1/-2_-1.jpg","tiles/d-1/-2_-2.jpg","tiles/d-1/-2_-3.jpg","tiles/d-1/-2_-4.jpg","tiles/d-1/-2_0.jpg","tiles/d-1/-2_1.jpg","tiles/d-1/-3_-1.jpg","tiles/d-1/-3_-2.jpg","tiles/d-1/-3_-3.jpg","tiles/d-1/-3_-4.jpg","tiles/d-1/-3_0.jpg","tiles/d-1/-3_1.jpg","tiles/d-1/-4_-1.jpg","tiles/d-1/-4_-2.jpg","tiles/d-1/-4_-3.jpg","tiles/d-1/-4_-4.jpg","tiles/d-1/-4_0.jpg","tiles/d-1/-4_1.jpg","tiles/d-1/0_-1.jpg","tiles/d-1/0_-2.jpg","tiles/d-1/0_-3.jpg","tiles/d-1/0_-4.jpg","tiles/d-1/0_0.jpg","tiles/d-1/0_1.jpg","tiles/d-1/1_-1.jpg","tiles/d-1/1_-2.jpg","tiles/d-1/1_-3.jpg","tiles/d-1/1_-4.jpg","tiles/d-1/1_0.jpg","tiles/d-1/1_1.jpg","tiles/d-1/1_4.jpg","tiles/d-1/1_5.jpg","tiles/d-1/2_-1.jpg","tiles/d-1/2_-2.jpg","tiles/d-1/2_-3.jpg","tiles/d-1/2_-4.jpg","tiles/d-1/2_0.jpg","tiles/d-1/2_1.jpg","tiles/d-1/2_4.jpg","tiles/d-1/2_5.jpg","tiles/d-1/3_-1.jpg","tiles/d-1/3_-2.jpg","tiles/d-1/3_-3.jpg","tiles/d-1/3_-4.jpg","tiles/d-1/3_0.jpg","tiles/d-1/3_1.jpg","tiles/d-2/-1_-1.jpg","tiles/d-2/-1_-2.jpg","tiles/d-2/-1_0.jpg","tiles/d-2/-1_1.jpg","tiles/d-2/-1_2.jpg","tiles/d-2/-2_-1.jpg","tiles/d-2/-2_-2.jpg","tiles/d-2/-2_0.jpg","tiles/d-2/-2_1.jpg","tiles/d-2/-2_2.jpg","tiles/d-2/0_-1.jpg","tiles/d-2/0_-2.jpg","tiles/d-2/0_0.jpg","tiles/d-2/0_1.jpg","tiles/d-2/0_2.jpg","tiles/d-2/1_-1.jpg","tiles/d-2/1_-2.jpg","tiles/d-2/1_0.jpg","tiles/d-2/1_1.jpg","tiles/d-2/1_2.jpg","tiles/d-3/-1_-1.jpg","tiles/d-3/-1_-2.jpg","tiles/d-3/-1_0.jpg","tiles/d-3/-1_1.jpg","tiles/d-3/-2_-1.jpg","tiles/d-3/-2_-2.jpg","tiles/d-3/-2_0.jpg","tiles/d-3/-2_1.jpg","tiles/d-3/0_-1.jpg","tiles/d-3/0_-2.jpg","tiles/d-3/0_0.jpg","tiles/d-3/0_1.jpg","tiles/d-3/1_-1.jpg","tiles/d-3/1_-2.jpg","tiles/d-3/1_0.jpg","tiles/d-3/1_1.jpg","tiles/d0/-1_-1.jpg","tiles/d0/-1_-2.jpg","tiles/d0/-1_-3.jpg","tiles/d0/-1_-4.jpg","tiles/d0/-1_-5.jpg","tiles/d0/-1_-6.jpg","tiles/d0/-1_0.jpg","tiles/d0/-1_1.jpg","tiles/d0/-2_-1.jpg","tiles/d0/-2_-2.jpg","tiles/d0/-2_-3.jpg","tiles/d0/-2_-4.jpg","tiles/d0/-2_-5.jpg","tiles/d0/-2_-6.jpg","tiles/d0/-2_0.jpg","tiles/d0/-2_1.jpg","tiles/d0/-3_-1.jpg","tiles/d0/-3_-2.jpg","tiles/d0/-3_-3.jpg","tiles/d0/-3_-4.jpg","tiles/d0/-3_-5.jpg","tiles/d0/-3_-6.jpg","tiles/d0/-3_0.jpg","tiles/d0/-3_1.jpg","tiles/d0/-4_-1.jpg","tiles/d0/-4_-2.jpg","tiles/d0/-4_-3.jpg","tiles/d0/-4_-4.jpg","tiles/d0/-4_-5.jpg","tiles/d0/-4_-6.jpg","tiles/d0/-4_0.jpg","tiles/d0/-4_1.jpg","tiles/d0/-5_-1.jpg","tiles/d0/-5_-2.jpg","tiles/d0/-5_-3.jpg","tiles/d0/-5_-4.jpg","tiles/d0/-5_-5.jpg","tiles/d0/-5_-6.jpg","tiles/d0/-5_0.jpg","tiles/d0/-5_1.jpg","tiles/d0/-6_2.jpg","tiles/d0/-6_3.jpg","tiles/d0/-6_4.jpg","tiles/d0/-7_2.jpg","tiles/d0/-7_3.jpg","tiles/d0/-7_4.jpg","tiles/d0/0_-1.jpg","tiles/d0/0_-2.jpg","tiles/d0/0_-3.jpg","tiles/d0/0_-4.jpg","tiles/d0/0_-5.jpg","tiles/d0/0_-6.jpg","tiles/d0/0_0.jpg","tiles/d0/0_1.jpg","tiles/d0/1_-1.jpg","tiles/d0/1_-2.jpg","tiles/d0/1_-3.jpg","tiles/d0/1_-4.jpg","tiles/d0/1_-5.jpg","tiles/d0/1_-6.jpg","tiles/d0/1_0.jpg","tiles/d0/1_1.jpg","tiles/d0/2_-1.jpg","tiles/d0/2_-2.jpg","tiles/d0/2_-3.jpg","tiles/d0/2_-4.jpg","tiles/d0/2_-5.jpg","tiles/d0/2_-6.jpg","tiles/d0/2_0.jpg","tiles/d0/2_1.jpg","tiles/d0/3_-1.jpg","tiles/d0/3_-2.jpg","tiles/d0/3_-3.jpg","tiles/d0/3_-4.jpg","tiles/d0/3_-5.jpg","tiles/d0/3_-6.jpg","tiles/d0/3_0.jpg","tiles/d0/3_1.jpg","tiles/d0/3_10.jpg","tiles/d0/3_9.jpg","tiles/d0/4_10.jpg","tiles/d0/4_9.jpg","tiles/d0/5_10.jpg","tiles/d0/5_9.jpg","photos/f_banzhuo.jpg","photos/f_dahuchun.jpg","photos/f_gaolaojiu.jpg","photos/f_greenmassage.jpg","photos/f_haidilao.jpg","photos/f_henjiu1.jpg","photos/f_henjiu3.jpg","photos/f_hongkuijia.jpg","photos/f_jesse.jpg","photos/f_jiajia.jpg","photos/f_jianbing.jpg","photos/f_jingansi.jpg","photos/f_jingyunhua.jpg","photos/f_lailai.jpg","photos/f_laojishi.jpg","photos/f_laolao.jpg","photos/f_linzheng.jpg","photos/f_luckin.jpg","photos/f_mietal.jpg","photos/f_miniso.jpg","photos/f_nanjingroad.jpg","photos/f_papito.jpg","photos/f_peets.jpg","photos/f_peoplesquare.jpg","photos/f_theshed.jpg","photos/f_wukang.jpg","photos/f_xiaoyang.jpg","photos/f_yeshanghai.jpg","photos/f_yuxingji.jpg","photos/f_zhuangshi.jpg","photos/m_banzhuo.jpg","photos/m_dahuchun.jpg","photos/m_gaolaojiu.jpg","photos/m_greenmassage.jpg","photos/m_haidilao.jpg","photos/m_henjiu1.jpg","photos/m_henjiu3.jpg","photos/m_hongkuijia.jpg","photos/m_jesse.jpg","photos/m_jiajia.jpg","photos/m_jianbing.jpg","photos/m_jingansi.jpg","photos/m_jingyunhua.jpg","photos/m_lailai.jpg","photos/m_laojishi.jpg","photos/m_laolao.jpg","photos/m_linzheng.jpg","photos/m_luckin.jpg","photos/m_mietal.jpg","photos/m_miniso.jpg","photos/m_nanjingroad.jpg","photos/m_papito.jpg","photos/m_peets.jpg","photos/m_peoplesquare.jpg","photos/m_theshed.jpg","photos/m_wukang.jpg","photos/m_xiaoyang.jpg","photos/m_yeshanghai.jpg","photos/m_yuxingji.jpg","photos/m_zhuangshi.jpg"],"mb":43}}</script>
+<script type="application/json" id="data">{"places":[{"id":"jianbing","sign":"杂粮煎饼","ko":"지엔빙 부스","zh":"山东杂粮煎饼(德仁里店)","addr":"黄浦区广西北路430号","hood":"people","kind":"cafe","pitch":"아침에 먹는 길거리 지엔빙","price":"기본 ¥6, 세트 ¥29","hours":"06:00~18:00, 재료가 떨어지면 일찍 닫아요","amap":"山东杂粮煎饼(德仁里店)","memos":[["찾는 법","인민광장역 19번 출구에서 430m쯤. 빨간 ‘东北人家’ 식당 앞 오른쪽 작은 부스예요."],["웨이팅","번호표 없이 줄만 서요. 9시 15~30분, 10시대 15분 정도예요. 하나에 1분 남짓 걸려요."],["주문","줄 서면 한국어 메뉴판을 줘요. 알리페이 QR을 찍고 금액을 직접 입력한 다음 화면을 보여주세요. 위챗과 현금도 돼요."],["주의","앉을 자리가 없어요. 아주 뜨겁고, 식으면 눅눅해져요. 양이 많아 반씩 나눠 먹기 좋아요. 갑자기 쉬었다는 후기가 1건 있어요."],["영상 메모","곽범 2일차 아침. 상추, 감자채, 햄, 고기, 옥수수소시지, 치즈 세트 29위안."]],"gcj":[31.234328,121.481408],"xy":[658,-1806],"photo":{"note":"지엔빙 예시 사진이에요. 이 가게에서 찍은 건 아니에요.","by":"Amazingloong","lic":"CC BY-SA 4.0","licURL":"https://creativecommons.org/licenses/by-sa/4.0","page":"https://commons.wikimedia.org/wiki/File:%E6%B5%99%E6%B1%9F%E5%8F%B0%E5%B7%9E%E9%85%92%E5%BA%97%E7%9A%84%E5%A4%A9%E6%B4%A5%E7%85%8E%E9%A5%BC%E9%A6%83%E5%AD%90.jpg","year":"2023"}},{"id":"laolao","sign":"上海姥姥","ko":"그랜드마더","zh":"上海姥姥家常饭馆","addr":"黄浦区九江路399号 华盛大厦2楼","hood":"people","kind":"meal","pitch":"달큰한 홍소육과 마파두부","price":"1인 ¥100~150","hours":"10:30~21:30, 구글에는 22:00까지","rating":4.0,"caution":"옛 주소로 데려간 택시가 있었어요. 꼭 九江路399号로 가세요.","amap":"上海姥姥家常饭馆(九江路新店)","memos":[["찾는 법","난징둥루역 4번 출구 근처. 1층에서 엘리베이터를 타고 2층으로 가요."],["웨이팅","옮긴 뒤로는 거의 없어요. 일요일 12시, 토요일 밤에도 바로 들어간 후기가 있어요."],["메뉴","홍소육 88, 마파두부 36, 청경채(生炒时蔬) 30, 흰밥 3위안. 홍소육이 아주 달다는 평이 많아요."],["주의","생수는 유료예요. 이전 뒤 가격이 올랐다는 현지 주재원 댓글이 있어요."],["영상 메모","곽범 최종 1위 맛집, 2일차 점심."]],"gcj":[31.233802,121.486948],"xy":[1187,-1749],"photo":{"note":"홍소육 예시 사진이에요. 이 가게에서 찍은 건 아니에요.","by":"N509FZ","lic":"CC BY-SA 4.0","licURL":"https://creativecommons.org/licenses/by-sa/4.0","page":"https://commons.wikimedia.org/wiki/File:Red_braised_pork_(20141106191221).JPG","year":"2014"}},{"id":"gaolaojiu","sign":"高老九火锅","ko":"가오라오주 훠궈","zh":"重庆高老九火锅","addr":"黄浦区九江路399号 华盛大厦2楼","hood":"people","kind":"meal","pitch":"새벽 2시까지 하는 반반 훠궈","price":"1인 ¥110~140","hours":"11:00~다음날 02:00, 구글에는 22:00까지","rating":4.6,"amap":"重庆高老九火锅","memos":[["친구 메모","난징둥루역 도보 1분, 새벽 2시까지 여는 현지 인기 훠궈집이에요. 맑은탕, 매운탕 반반이 되고 다섯 명도 앉기 편해요."],["찾는 법","南京东路역 4번 출구에서 약 70m. 그랜드마더와 같은 건물 2층이에요."],["웨이팅","저녁 피크엔 1시간 가까이 기다려요. 오후 4시쯤은 바로 들어가요."],["주문","테이블 QR(위챗)로 주문해요. 소스바 약 7위안, 물티슈도 돈을 받아요. 나눠서 계산은 안 돼요. 빨간 국물은 마라가 아주 세요."],["참고","밤 10시 넘어 가면 먼저 전화해 보세요. 021-6330-9993"]],"photo":{"note":"반반 훠궈 예시 사진이에요. 이 가게에서 찍은 건 아니에요.","by":"Jpatokal","lic":"CC BY-SA 4.0","licURL":"https://creativecommons.org/licenses/by-sa/4.0","page":"https://commons.wikimedia.org/wiki/File:Chengdu_double_hotpot.jpg","year":"2022"},"gcj":[31.233741,121.486946],"xy":[1187,-1743]},{"id":"zhuangshi","sign":"庄氏隆兴","ko":"좡스룽싱","zh":"庄氏隆兴·蟹粉面道","addr":"黄浦区浙江中路441号","hood":"people","kind":"meal","pitch":"게살을 비벼 먹는 황금면","price":"게살면 ¥168","hours":"10:30~21:00이 안전해요. 출처마다 달라요","rating":4.4,"amap":"庄氏隆兴","memos":[["웨이팅","대부분 바로 들어가요. 점심과 저녁 피크에는 10~30분 기다린 후기도 있어요. 17시쯤 1차로 먹고 양꼬치로 넘어가는 동선을 추천한 후기가 있어요."],["주문","테이블 QR(알리페이, 위챗)로 주문하고 한국어 메뉴가 있어요. 예약은 필요 없어요."],["메뉴","蟹粉黄金捞面 168위안, 면 리필이 돼요. 식초를 넣어 비벼 먹어요."],["주의","양에 비해 비싸다는 평이 많아요. 외벽 공사로 간판이 가려져 있었다는 후기가 있어요. 2층은 천장이 낮고 좁아요."],["영상 메모","곽범 1일차 저녁. 최근 먹은 면 중 최고라고 했어요."]],"gcj":[31.23481,121.481976],"xy":[712,-1860],"photo":{"note":"게살국수 예시 사진이에요. 이 가게에서 찍은 건 아니에요.","by":"Zicheng zic","lic":"CC BY 4.0","licURL":"https://creativecommons.org/licenses/by/4.0","page":"https://commons.wikimedia.org/wiki/File:%E8%8B%8F%E5%B7%9E%E8%9F%B9%E7%B2%89%E9%9D%A2.jpg","year":"2025"}},{"id":"henjiu1","sign":"很久以前","ko":"헌지우이치엔 제일백화점","zh":"很久以前羊肉串(南京路第一百货店)","addr":"黄浦区南京东路830号 第一百货B馆6楼","hood":"people","kind":"meal","pitch":"줄이 제일 긴 양꼬치","price":"1인 ¥99~120","hours":"11:00~다음날 03:00","caution":"예약은 안 돼요. 알리페이로 번호표를 받아요. 가게에서 50km 안이면 공항에서도 받아져요.","amap":"很久以前羊肉串","memos":[["웨이팅","11시 오픈런은 바로 들어가요. 평일 14시에 접수하고 16:40에 들어간 후기, 17:30에 접수하고 5시간 기다린 후기가 있어요. 정오가 지나 당일 접수가 끝난 날도 있었어요."],["번호표 받기","위챗이나 알리페이에서 很久以前羊肉串 검색, 번호받기, 인원, 第一百货店 순서예요. 매장 50km 안에서만 되고, 차례를 놓치면 사라져요."],["찾는 법","B관 6층, 하이디라오 바로 위예요. 22시 뒤에는 西藏中路 쪽 KFC 옆 유리문으로 들어가 엘리베이터를 타요."],["메뉴","양꼬치 12개 69.8위안. 곽범 순위는 연유토스트 꼬치, 닭날개, 버섯 순서예요. 테이블 QR에서 한국어 번역이 돼요."],["주의","숯불이라 아주 더워요. 기다리는 동안 팝콘과 아이스크림을 줘요."]],"gcj":[31.232923,121.479278],"xy":[454,-1650],"photo":{"note":"양꼬치 예시 사진이에요. 이 가게에서 찍은 건 아니에요.","by":"Guilhem Vellut","lic":"CC BY 2.0","licURL":"https://creativecommons.org/licenses/by/2.0","page":"https://commons.wikimedia.org/wiki/File:Lamb_skewers,_Iris,_183_Rue_Saint-Martin,_Paris_001.jpg","year":"2017"}},{"id":"haidilao","sign":"海底捞火锅","ko":"하이디라오","zh":"海底捞火锅(人民广场店)","addr":"黄浦区南京东路830号 第一百货B馆5楼","hood":"people","kind":"meal","pitch":"아침 7시까지 여는 훠궈","price":"1인 ¥100~250","hours":"10:00~다음날 07:00. 구글의 22:30 마감은 옛 정보로 보여요","rating":4.4,"amap":"海底捞火锅","memos":[["웨이팅","평일 저녁 20:30, 밤 11시에도 바로 들어간 후기가 있어요. 금, 토 저녁은 20~30분, 주말 늦은 저녁은 1시간 30분 기다린 후기가 있어요."],["예약","따종디엔핑(大众点评) 앱은 한국 번호로 예약할 수 있어요."],["찾는 법","밤 10시 뒤에는 백화점 정문이 닫혀요. 난징둥루 KFC 옆 문의 엘리베이터로 올라가요."],["주문","태블릿으로 주문하고 사진과 영어 메뉴가 있어요. 마라탕은 한국보다 훨씬 매워요. 토마토탕, 버섯탕과 섞어 시키세요."],["팁","기다리는 동안 네일 서비스와 간식이 무료예요. 소스바에 스위트칠리는 없어요."]],"gcj":[31.233622,121.479223],"xy":[449,-1727],"photo":{"note":"하이디라오에서 찍은 사진이에요. 지점은 다를 수 있어요.","by":"Yelderberry","lic":"CC BY-SA 4.0","licURL":"https://creativecommons.org/licenses/by-sa/4.0","page":"https://commons.wikimedia.org/wiki/File:Haidilao_2026-02-04_1.jpg","year":"2026"}},{"id":"banzhuo","sign":"半酌","ko":"반줘 꼬치집","zh":"半酌烧烤小酒馆(南京东路店)","addr":"黄浦区山西南路278号","hood":"people","kind":"rest","pitch":"새벽 3시까지 맥주와 꼬치","price":"꼬치 ¥4.9, 맥주 ¥16 안팎","hours":"17:00~다음날 03:00","amap":"半酌烧烤小酒馆","caution":"구글 지도에는 같은 주소의 만두집(沪上名饺)으로 저장돼 있어요. 고덕지도에서는 半酌烧烤小酒馆으로 찾으세요.","memos":[["친구 메모","가게 이름은 하프 어 드링크. 새벽 3시까지 하는 맥주, 꼬치, 가지구이 맛집이에요."],["웨이팅","금요일과 주말 저녁엔 20분~1시간 기다려요."],["주문","알리페이 QR로 주문하고 최소 주문 개수가 있어요. 부추구이 16위안."],["참고","시끄러운 편이에요. 인민광장점(西藏中路500号)도 있어요."]],"photo":{"note":"꼬치 예시 사진이에요. 이 가게에서 찍은 건 아니에요.","by":"Alpha from Melbourne, Australia","lic":"CC BY-SA 2.0","licURL":"https://creativecommons.org/licenses/by-sa/2.0","page":"https://commons.wikimedia.org/wiki/File:%E6%96%B0%E7%96%86%E7%BE%8A%E8%82%89%E4%B8%B2.jpg","year":"2007"},"gcj":[31.236495,121.486291],"xy":[1124,-2048]},{"id":"hongkuijia","sign":"红盔甲","ko":"훙쿠이자","zh":"红盔甲·小龙虾(人民广场店)","addr":"黄浦区金陵东路500号 亚龙国际广场2楼","hood":"people","kind":"meal","pitch":"새벽까지 먹는 마라롱샤","price":"1인 ¥130~190","hours":"11:00~14:00, 16:30~다음날 02:30. 02:00 마감이라는 글도 있어요","rating":4.8,"caution":"이름이 비슷한 天钥桥路 지점과 헷갈리지 마세요.","amap":"红盔甲","memos":[["웨이팅","22~24시는 거의 없어요. 첫날 밤에 도착해서 가기 좋아요. 18:30에는 10명쯤, 20:30에는 30분 기다린 후기가 있어요."],["찾는 법","8, 14호선 大世界역 2번 출구와 이어져요. 건물 안 에스컬레이터로 2층에 가요."],["메뉴","마라롱샤 21마리 185~198, 마늘롱샤 178, 옥수수튀김 38, XO볶음밥 42, 생맥주 28~30위안."],["주문","테이블 QR에서 한국어 번역이 돼요. 껍질 까주기는 무료지만 붐비면 안 해줄 수 있어 주문할 때 같이 부탁하세요."],["주의","짜고 얼얼해요. 자리세 1인 3위안쯤, 물티슈는 유료예요. 1월은 롱샤 비수기예요."]],"gcj":[31.224885,121.484406],"xy":[944,-761],"photo":{"note":"마라롱샤 예시 사진이에요. 이 가게에서 찍은 건 아니에요.","by":"Anagoria","lic":"CC BY 3.0","licURL":"https://creativecommons.org/licenses/by/3.0","page":"https://commons.wikimedia.org/wiki/File:20190908_130127_Shrimp_Dish_in_a_Restaurant_in_SheXian,_Hebei,_China_anagoria.jpg","year":"2019"}},{"id":"xiaoyang","sign":"小杨生煎","ko":"샤오양셩지엔","zh":"小杨生煎(上海宁波路店)","addr":"黄浦区宁波路178号","hood":"people","kind":"meal","pitch":"바닥이 바삭한 육즙 만두","price":"1인 ¥20~35","hours":"24시간. 구글의 06:30~21:00은 틀렸다는 후기가 있어요","amap":"小杨生煎","memos":[["찾는 법","난징둥루역 6번 출구에서 80m예요."],["주문","빈자리에 앉아 테이블 QR로 주문해요. 꼭 매장 식사(堂食)를 고르세요. 포장(打包)을 누르면 매장에서 못 먹는다는 후기가 있어요."],["메뉴","셩지엔 4개 12, 6개 18위안, 세 가지 맛 6개(三拼生煎) 31.5위안. 추천은 藤椒大虾生煎, 鸭血粉丝汤이에요."],["주의","육즙이 아주 뜨거워요. 작게 구멍을 내고 식혀 드세요. 화장실이 없고 바닥이 미끄러워요. 완탕면에 고수가 들어간다는 후기가 있어요."]],"gcj":[31.237279,121.488244],"xy":[1311,-2135],"photo":{"note":"셩지엔 예시 사진이에요. 이 가게에서 찍은 건 아니에요.","by":"Riblet15","lic":"CC BY-SA 4.0","licURL":"https://creativecommons.org/licenses/by-sa/4.0","page":"https://commons.wikimedia.org/wiki/File:Sheng_jian_bao_-_Cheung_Hing_Kee,_Hong_Kong_(2024).jpg","year":"2024"}},{"id":"dahuchun","sign":"大壶春","ko":"다후춘","zh":"大壶春(四川中路店)","addr":"黄浦区四川中路136号","hood":"people","kind":"meal","pitch":"아침에 먹는 새우·고기 셩지엔","price":"1인 ¥30 정도","hours":"07:00~19:30 정도","rating":4.3,"amap":"大壶春(四川中路店)","caution":"구글 지도 주소(四川南路11号)는 틀렸어요. 꼭 四川中路136号로 가세요.","memos":[["친구 메모","미슐랭 맛집. 새우나 고기 셩지엔을 아침 메뉴로 추천해요."],["찾는 법","南京东路역에서 걸어서 10~15분."],["주문","카운터에서 주문하고 번호표를 받아요. 셩지엔 4개 11~15위안."],["참고","미쉐린 빕구르망(2026)이에요. 육즙이 터지는 스타일은 아니에요. 불친절하다는 후기가 있어요."]],"photo":{"note":"셩지엔 예시 사진이에요. 이 가게에서 찍은 건 아니에요.","by":"Fumikas Sagisavas","lic":"CC0","licURL":"http://creativecommons.org/publicdomain/zero/1.0/deed.en","page":"https://commons.wikimedia.org/wiki/File:Mini_fried_pork_buns.jpg","year":"2024"},"gcj":[31.232751,121.493664],"xy":[1829,-1635]},{"id":"jingyunhua","sign":"京云华","ko":"징윈화","zh":"京云华","addr":"黄浦区南京西路2-68号 新世界城9楼","hood":"people","kind":"meal","pitch":"3~4인 북경오리 파티팩","price":"파티팩 10만원 미만","rating":4.5,"amap":"京云华","memos":[["친구 메모","북경오리 3~4인 파티팩이 10만원 미만이에요."]],"gcj":[31.232577,121.47777],"xy":[310,-1611],"photo":{"note":"북경오리 예시 사진이에요. 이 가게에서 찍은 건 아니에요.","by":"Peachyeung316","lic":"CC BY-SA 4.0","licURL":"https://creativecommons.org/licenses/by-sa/4.0","page":"https://commons.wikimedia.org/wiki/File:A_dish_of_Peking_Duck_from_Fu_Dong_Kwok_Restaurant_in_Sha_Tin.jpg","year":"2023"}},{"id":"lailai","sign":"莱莱小吃","ko":"라이라이","zh":"莱莱小吃汤包馆","addr":"黄浦区天津路504号","hood":"people","kind":"meal","pitch":"미슐랭에 오른 샤오롱바오","price":"1인 ¥50~100","hours":"08:00~21:30","rating":4.4,"amap":"莱莱小笼","memos":[["친구 메모","미슐랭 샤오롱바오 딤섬."]],"gcj":[31.234222,121.481809],"xy":[696,-1794],"photo":{"note":"샤오롱바오 예시 사진이에요. 이 가게에서 찍은 건 아니에요.","by":"Maksym Kozlenko","lic":"CC BY-SA 4.0","licURL":"https://creativecommons.org/licenses/by-sa/4.0","page":"https://commons.wikimedia.org/wiki/File:2019-02-22_Xiaolongbao_in_%22Taste_Of_Shanghai%22_restaurant,_Sydney,_Australia.jpg","year":"2019"}},{"id":"jiajia","sign":"佳家汤包","ko":"자자탕바오","zh":"佳家汤包","addr":"黄浦区黄河路127号","hood":"people","kind":"meal","pitch":"상하이의 김밥천국","price":"1인 ¥50~100","hours":"07:30~20:30","rating":4.3,"memos":[["친구 메모","딤섬, 게살국수 등 여러 음식이 저렴해요."],["웨이팅","아침 8시 전후엔 바로 들어가고, 9시가 넘으면 줄이 생겨요."],["메뉴","탕바오 20~28위안, 게살국수 89위안. 게 메뉴는 일찍 떨어질 수 있어요. 화장실이 없어요."]],"gcj":[31.233176,121.47486],"xy":[32,-1676],"photo":{"note":"샤오롱바오 예시 사진이에요. 이 가게에서 찍은 건 아니에요.","by":"FASTILY","lic":"CC BY-SA 4.0","licURL":"https://creativecommons.org/licenses/by-sa/4.0","page":"https://commons.wikimedia.org/wiki/File:Xiaolongbao_2_2018-12-05.jpg","year":"2018"},"caution":"구글 지도 핀(黄河路90号)은 다른 가게예요. 127号로 가세요."},{"id":"nanjingroad","sign":"南京路","ko":"난징루 보행가","zh":"南京路步行街","addr":"黄浦区南京东路步行街","hood":"people","kind":"sight","pitch":"간식과 쇼핑몰이 이어지는 거리","hours":"거리는 24시간","rating":4.6,"memos":[["친구 메모","길거리 음식과 쇼핑몰이 많아요."]],"gcj":[31.232764,121.479402],"xy":[466,-1632],"photo":{"note":"2026년 7월에 찍은 난징루예요.","by":"Radosław Botev","lic":"CC BY 3.0 pl","licURL":"https://creativecommons.org/licenses/by/3.0/pl/deed.en","page":"https://commons.wikimedia.org/wiki/File:Shanghai_Nanjing_Road_(2).jpg","year":"2026"}},{"id":"peoplesquare","sign":"人民广场","ko":"인민광장","zh":"人民广场","addr":"黄浦区人民广场","hood":"people","kind":"sight","pitch":"동선의 한가운데","rating":4.4,"memos":[],"gcj":[31.227707,121.480661],"xy":[587,-1072],"photo":{"note":"2017년에 찍은 인민광장이에요.","by":"King of Hearts","lic":"CC BY-SA 4.0","licURL":"https://creativecommons.org/licenses/by-sa/4.0","page":"https://commons.wikimedia.org/wiki/File:People%27s_Square_Shanghai_November_2017_001.jpg","year":"2017"}},{"id":"luckin","sign":"瑞幸咖啡","ko":"루이싱 커피","zh":"瑞幸咖啡","addr":"黄浦区南京西路388号 仙乐斯广场1楼","hood":"people","kind":"cafe","pitch":"중국 대표 커피 체인","price":"1인 ¥1~50","rating":4.4,"memos":[["친구 메모","중국의 대형 커피집이에요."]],"gcj":[31.229447,121.473952],"xy":[-54,-1263],"photo":{"note":"루이싱 커피 음료예요. 지점은 다를 수 있어요.","by":"茅野ふたば","lic":"CC BY-SA 4.0","licURL":"https://creativecommons.org/licenses/by-sa/4.0","page":"https://commons.wikimedia.org/wiki/File:%E5%8D%A1%E5%B8%83%E5%A5%87%E8%AF%BA%E5%92%8C%E6%9F%A0C%E7%BE%8E%E5%BC%8F%EF%BC%8820250709_145726%EF%BC%89.jpg","year":"2025"}},{"id":"miniso","sign":"名创优品","ko":"미니소","zh":"名创优品","addr":"黄浦区南京东路479号 3楼","hood":"people","kind":"sight","pitch":"캐릭터 굿즈가 많은 큰 미니소","caution":"큰 매장(MINISO LAND)은 南京东路479号 3층이에요. 구글 지도 핀(154号)과 달라요.","amap":"MINISO LAND","memos":[["참고","캐릭터 굿즈 위주이고 줄이 있을 수 있어요. 택스리펀이 되는지는 확인하지 못했어요."]],"gcj":[31.234056,121.485643],"xy":[1062,-1777],"photo":{"note":"정저우에 있는 다른 미니소 지점이에요.","by":"Windmemories","lic":"CC BY-SA 4.0","licURL":"https://creativecommons.org/licenses/by-sa/4.0","page":"https://commons.wikimedia.org/wiki/File:20211209_Miniso_shop_at_Muse_Park.jpg","year":"2021"},"hours":"10:00~22:00"},{"id":"laojishi","sign":"老吉士","ko":"라오지스","zh":"老吉士(兴业太古汇店)","addr":"静安区石门一路288号 兴业太古汇3楼L383","hood":"jingan","kind":"meal","pitch":"동파육, 유린기, 파기름면","price":"1인 ¥150~350","rating":4.7,"memos":[["친구 메모","동파육, 유린기, 파기름 볶음면. 유린기 추천. 향신료가 강하지 않아 중국 향이 부담스러워도 먹기 쉬워요."],["웨이팅","0~20분. 예약할 수 있어요."],["메뉴","홍소육 138, 파기름면 38, 오이무침 38위안. 메뉴에 유린기라는 이름은 없어요. 비슷한 건 辣子鸡예요."]],"gcj":[31.226402,121.467772],"xy":[-644,-923],"photo":{"note":"동파육 예시 사진이에요. 이 가게에서 찍은 건 아니에요.","by":"Ewan Munro","lic":"CC BY-SA 2.0","licURL":"https://creativecommons.org/licenses/by-sa/2.0","page":"https://commons.wikimedia.org/wiki/File:Chilli_Cool,_Bloomsbury,_London_(4318455302).jpg","year":"2010"},"hours":"11:00~14:00, 16:30~21:00","caution":"구글에는 2층으로 나오지만 3층 L383이에요."},{"id":"jingansi","sign":"静安寺","ko":"징안쓰","zh":"静安寺","addr":"静安区南京西路1686号","hood":"jingan","kind":"sight","pitch":"빌딩 숲 속 황금 지붕 절","price":"입장 ¥50","hours":"07:30~17:00, 16:30쯤 입장 마감","rating":4.5,"amap":"静安寺","memos":[["친구 메모","쇼핑하기 좋고 구경하기 좋은 동네예요."],["찾는 법","静安寺역 바로 위예요."],["팁","입장료에 향 3개가 들어 있고 QR로 내요. 황금 지붕은 육교나 징안공원에서 공짜로 잘 보여요. 久光, 嘉里中心 쇼핑과 묶어 가기 좋아요."],["주의","법당 안은 사진 금지예요. 2026년 10월에 본전 일부가 공사 중이었다는 후기가 있어요."]],"photo":{"note":"2009년에 찍은 징안쓰예요.","by":"Jakub Hałun","lic":"CC BY-SA 4.0","licURL":"https://creativecommons.org/licenses/by-sa/4.0","page":"https://commons.wikimedia.org/wiki/File:0371_Shanghai_Jing%27an_Temple_20090627.jpg","year":"2009"},"gcj":[31.22163,121.449875],"xy":[-2353,-390]},{"id":"papito","sign":"PAPITO","ko":"파피토","zh":"PAPITO","addr":"徐汇区长乐路1035号","hood":"xintiandi","kind":"cafe","pitch":"누텔라 크레페","price":"크레페 ¥45~50","caution":"泰兴路 가게는 1년 넘게 문을 닫았어요. 长乐路1035号점으로 가세요.","memos":[["친구 메모","누텔라 크레페. 이영광 원툴."],["메뉴","바나나초코, 딸기초코 45위안, 햄치즈 50위안. 포장해 가는 손님이 많아요."]],"gcj":[31.213459,121.448932],"xy":[-2443,516],"photo":{"note":"누텔라 크레페 예시 사진이에요. 이 가게에서 찍은 건 아니에요.","by":"Freedom Wizard","lic":"CC BY 3.0","licURL":"https://creativecommons.org/licenses/by/3.0","page":"https://commons.wikimedia.org/wiki/File:FW_Crepe.jpg","year":"2009"},"hours":"08:00~22:00","amap":"PAPITO"},{"id":"yuxingji","sign":"裕兴记","ko":"위싱지","zh":"裕兴记","addr":"静安区威海路830号","hood":"jingan","kind":"meal","pitch":"게살국수 집","price":"1인 ¥50~300","rating":4.6,"caution":"메모에는 인민광장 근처라고 적혀 있지만, 저장된 지점은 징안 쪽이에요.","amap":"裕兴记","memos":[],"gcj":[31.223338,121.460702],"xy":[-1319,-582],"photo":{"note":"게살국수 예시 사진이에요. 이 가게에서 찍은 건 아니에요.","by":"Zicheng zic","lic":"CC BY 4.0","licURL":"https://creativecommons.org/licenses/by/4.0","page":"https://commons.wikimedia.org/wiki/File:%E8%8B%8F%E5%B7%9E%E8%9F%B9%E7%B2%89%E9%9D%A2.jpg","year":"2025"}},{"id":"theshed","sign":"THE SHED","ko":"더 셰드","zh":"The Shed","addr":"静安区陕西北路698号","hood":"jingan","kind":"rest","pitch":"외국인과 현지인이 섞이는 펍","price":"1인 ¥50~100","rating":4.4,"memos":[["메뉴","생맥주 40~60위안, 해피아워엔 30~50위안. 당구와 다트가 있는 스포츠바예요. 외국 카드가 되는지는 확인하지 못했어요."]],"gcj":[31.232703,121.454677],"xy":[-1895,-1618],"photo":{"note":"맥주 예시 사진이에요. 이 가게에서 찍은 건 아니에요.","by":"Draceane","lic":"CC BY-SA 4.0","licURL":"https://creativecommons.org/licenses/by-sa/4.0","page":"https://commons.wikimedia.org/wiki/File:Cervecer%C3%ADa_La_Can%C3%ADbal,_20251119_200252.jpg","year":"2025"},"hours":"평일 15:00~다음날 02:00, 주말 11:00부터"},{"id":"linzheng","sign":"临时政府","ko":"대한민국 임시정부","zh":"大韩民国临时政府旧址","addr":"黄浦区马当路306弄4号","hood":"xintiandi","kind":"sight","pitch":"장부출가생불환","rating":4.7,"caution":"쉬는 날과 입장 마감 시간은 아직 확인하지 못했어요.","memos":[],"gcj":[31.215283,121.479202],"xy":[447,305],"photo":{"note":"청사 안 김구 선생 집무실이에요. 2024년에 찍었어요.","by":"Yumeto","lic":"CC BY-SA 4.0","licURL":"https://creativecommons.org/licenses/by-sa/4.0","page":"https://commons.wikimedia.org/wiki/File:20240621_Office_of_Kim_Ku.jpg","year":"2024"}},{"id":"yeshanghai","sign":"夜上海","ko":"예상하이","zh":"夜上海","addr":"黄浦区湖滨路168号 无限极荟3楼307","hood":"xintiandi","kind":"meal","pitch":"사진 잘 나오는 북경오리","price":"1인 ¥250~300","hours":"11:00~14:30, 17:00~21:30","rating":3.7,"amap":"夜上海","memos":[["친구 메모","조금 비싼 오리지만 사진 찍기 좋고 퀄리티가 조금 더 좋아요."],["예약","오리는 미리 주문해 두는 게 좋아요. 전화 +86 21 6311 2323. 한 마리 298위안, 반 마리 168위안."],["주의","카드는 안 된다는 정보가 있어요. 미쉐린 별 가게는 아니에요."]],"gcj":[31.218928,121.482532],"xy":[765,-100],"photo":{"note":"북경오리 예시 사진이에요. 이 가게에서 찍은 건 아니에요.","by":"Feuille d-Acacias","lic":"CC BY-SA 4.0","licURL":"https://creativecommons.org/licenses/by-sa/4.0","page":"https://commons.wikimedia.org/wiki/File:Canard_laqu%C3%A9_sp%C3%A9cialit%C3%A9_de_P%C3%A9kin_(Beijin).jpg","year":"2023"},"caution":"예전 자리(黄陂南路338号)에서 옮겼어요. 꼭 湖滨路168号 无限极荟 3층으로 가세요."},{"id":"greenmassage","sign":"青籁养身","ko":"그린마사지","zh":"青籁养身","addr":"黄浦区太仓路58号","hood":"xintiandi","kind":"rest","pitch":"걷다 지친 날의 마사지","rating":4.5,"amap":"青籁养身(新天地店)","memos":[["친구 메모","외국인 상대라 조금 비싸다고 해요. 하지만 건전해요."],["참고","징안 上海商城 东峰 8층(南京西路1376号)에도 지점이 있어요. 10:00~23:30."],["주의","시작, 끝나는 시간을 꼭 확인하세요. 늦게 시작해서 15분 손해 본 후기가 있어요. 전신 코스에 발마사지는 안 들어가요."]],"gcj":[31.22006,121.481862],"xy":[701,-225],"photo":{"note":"마사지 침대 예시 사진이에요. 이 가게에서 찍은 건 아니에요.","by":"Azoma","lic":"CC BY-SA 4.0","licURL":"https://creativecommons.org/licenses/by-sa/4.0","page":"https://commons.wikimedia.org/wiki/File:Thai_Massage_Tables.jpg","year":"2023"},"hours":"10:30~다음날 01:00","price":"90분 약 ¥700","caution":"淮海中路 K11점은 문을 닫았어요. 신천지 太仓路58号점이에요. 넷이 같이 받으려면 전화로 미리 예약하세요. 021-5386-0222"},{"id":"mietal","sign":"MIETAL","ko":"미탈핸즈","zh":"MIETAL HANDS","addr":"黄浦区南昌路234号","hood":"xintiandi","kind":"cafe","pitch":"감성적인 라떼아트 카페","price":"1인 ¥1~100","rating":4.5,"memos":[["친구 메모","감성적인 커피와 음료. 리뷰도 괜찮고 낭만 좋음."],["찾는 법","淮海中路역(13호선)에서 걸어서 5분쯤. 저녁엔 문을 닫아요."],["메뉴","피스타치오 더티 약 42, 비엔나 45, 플랫화이트 34위안. 좁고 시끄러워요. 넷이면 오전이 좋아요."]],"gcj":[31.215932,121.469545],"xy":[-475,236],"photo":{"note":"라떼아트 예시 사진이에요. 이 가게에서 찍은 건 아니에요.","by":"Mike Peel","lic":"CC BY-SA 4.0","licURL":"https://creativecommons.org/licenses/by-sa/4.0","page":"https://commons.wikimedia.org/wiki/File:At_Vienna_2025_480.jpg","year":"2025"},"hours":"08:30~19:30","amap":"铁手咖啡"},{"id":"peets","sign":"皮爷咖啡","ko":"피츠커피","zh":"皮爷咖啡","addr":"徐汇区东湖路9号","hood":"xintiandi","kind":"cafe","pitch":"치즈라떼 맛집","price":"1인 ¥1~100","hours":"09:00~22:00","rating":4.5,"amap":"皮爷咖啡","memos":[],"gcj":[31.214482,121.458313],"xy":[-1547,400],"photo":{"note":"상하이 신천지에 있는 다른 지점이에요.","by":"Juan Antonio Segal","lic":"CC BY 2.0","licURL":"https://creativecommons.org/licenses/by/2.0","page":"https://commons.wikimedia.org/wiki/File:Peet%27s_Coffee_at_Xintiandi,_Shanghai,_China_(54272979833).jpg","year":"2024"}},{"id":"wukang","sign":"武康大楼","ko":"우캉맨션","zh":"武康大楼","addr":"徐汇区淮海中路1850号","hood":"far","kind":"sight","pitch":"가로수길에 선 뱃머리 모양 옛 아파트","price":"무료, 겉에서만 봐요","rating":4.4,"amap":"武康大楼","memos":[["친구 메모","근처에 유럽풍 건물이 있고 가로수길이 예뻐요."],["찾는 법","交通大学역에서 걸어서 5~10분. 라오지스 톈핑루가 바로 옆이에요."],["팁","사람이 사는 건물이라 안에는 못 들어가요. 사진은 건너편 횡단보도나 대각선 우체국 옆 공터에서 찍어요. 사람이 많아서 평일 오전이 좋아요."],["참고","화장실은 우캉루 관광안내소(武康路393号甲, 평일 09:00~17:00)에 있어요."]],"photo":{"note":"2019년에 찍은 우캉맨션이에요.","by":"N509FZ","lic":"CC BY-SA 4.0","licURL":"https://creativecommons.org/licenses/by-sa/4.0","page":"https://commons.wikimedia.org/wiki/File:Wukang_Mansion_(20191114161507).jpg","year":"2019"},"gcj":[31.202595,121.442931],"xy":[-3015,1721]},{"id":"jesse","sign":"老吉士","ko":"라오지스 톈핑루","zh":"老吉士酒家(天平路店)","addr":"徐汇区天平路41号","hood":"far","kind":"meal","pitch":"구글 이름은 제시 레스토랑","price":"1인 ¥100~300","rating":3.5,"memos":[["친구 메모","상하이 본토 가정식. 한국어 메뉴판이 있고 홍소육, 중국식 치킨이 있어요."],["참고","목록에 있는 징안 라오지스와 같은 이름의 다른 지점이에요."]],"gcj":[31.20115,121.442604],"xy":[-3047,1881],"photo":{"note":"라오지스에서 2016년에 찍은 홍소육이에요.","by":"bryan...","lic":"CC BY-SA 2.0","licURL":"https://creativecommons.org/licenses/by-sa/2.0","page":"https://commons.wikimedia.org/wiki/File:Food_%E8%80%81%E5%90%89%E5%A3%AB,_%E4%B8%8A%E6%B5%B7%E8%8F%9C,_%E6%BB%AC%E8%8F%9C,_%E6%9C%AC%E5%B9%AB%E8%8F%9C,_%E4%B8%8A%E6%B5%B7,_%E4%B8%AD%E8%8F%AF%E4%BA%BA%E6%B0%91%E5%85%B1%E5%92%8C%E5%9C%8B,_%E4%B8%AD%E5%9C%8B,_Shanghai,_People%27s_Republic_of_China,_PRC,_China_(30166079710).jpg","year":"2016"}},{"id":"henjiu3","sign":"很久以前","ko":"헌지우이치엔 푸둥","zh":"很久以前羊肉串(昌里路店)","addr":"浦东新区上南路1210号","hood":"far","kind":"meal","pitch":"강 건너 푸둥 지점","price":"1인 ¥50~100","rating":4.8,"amap":"很久以前羊肉串","memos":[["친구 메모","어린 양 꼬치. 가격은 적당하지만 웨이팅이 있을 수 있어요. 오픈런 추천."]],"gcj":[31.171454,121.499428],"xy":[2380,5155],"photo":{"note":"난징둥루 길거리 꼬치 예시 사진이에요. 이 가게에서 찍은 건 아니에요.","by":"Benlisquare","lic":"CC BY-SA 4.0","licURL":"https://creativecommons.org/licenses/by-sa/4.0","page":"https://commons.wikimedia.org/wiki/File:BBQ_skewer_vendor_on_East_Nanjing_Road.jpg","year":"2025"}}],"tiles":["-1/-1_-1","-1/-1_-2","-1/-1_-3","-1/-1_-4","-1/-1_0","-1/-1_1","-1/-2_-1","-1/-2_-2","-1/-2_-3","-1/-2_-4","-1/-2_0","-1/-2_1","-1/-3_-1","-1/-3_-2","-1/-3_-3","-1/-3_-4","-1/-3_0","-1/-3_1","-1/-4_-1","-1/-4_-2","-1/-4_-3","-1/-4_-4","-1/-4_0","-1/-4_1","-1/0_-1","-1/0_-2","-1/0_-3","-1/0_-4","-1/0_0","-1/0_1","-1/1_-1","-1/1_-2","-1/1_-3","-1/1_-4","-1/1_0","-1/1_1","-1/1_4","-1/1_5","-1/2_-1","-1/2_-2","-1/2_-3","-1/2_-4","-1/2_0","-1/2_1","-1/2_4","-1/2_5","-1/3_-1","-1/3_-2","-1/3_-3","-1/3_-4","-1/3_0","-1/3_1","-2/-1_-1","-2/-1_-2","-2/-1_0","-2/-1_1","-2/-1_2","-2/-2_-1","-2/-2_-2","-2/-2_0","-2/-2_1","-2/-2_2","-2/0_-1","-2/0_-2","-2/0_0","-2/0_1","-2/0_2","-2/1_-1","-2/1_-2","-2/1_0","-2/1_1","-2/1_2","-3/-1_-1","-3/-1_-2","-3/-1_0","-3/-1_1","-3/-2_-1","-3/-2_-2","-3/-2_0","-3/-2_1","-3/0_-1","-3/0_-2","-3/0_0","-3/0_1","-3/1_-1","-3/1_-2","-3/1_0","-3/1_1","0/-1_-1","0/-1_-2","0/-1_-3","0/-1_-4","0/-1_-5","0/-1_-6","0/-1_0","0/-1_1","0/-2_-1","0/-2_-2","0/-2_-3","0/-2_-4","0/-2_-5","0/-2_-6","0/-2_0","0/-2_1","0/-3_-1","0/-3_-2","0/-3_-3","0/-3_-4","0/-3_-5","0/-3_-6","0/-3_0","0/-3_1","0/-4_-1","0/-4_-2","0/-4_-3","0/-4_-4","0/-4_-5","0/-4_-6","0/-4_0","0/-4_1","0/-5_-1","0/-5_-2","0/-5_-3","0/-5_-4","0/-5_-5","0/-5_-6","0/-5_0","0/-5_1","0/-6_2","0/-6_3","0/-6_4","0/-7_2","0/-7_3","0/-7_4","0/0_-1","0/0_-2","0/0_-3","0/0_-4","0/0_-5","0/0_-6","0/0_0","0/0_1","0/1_-1","0/1_-2","0/1_-3","0/1_-4","0/1_-5","0/1_-6","0/1_0","0/1_1","0/2_-1","0/2_-2","0/2_-3","0/2_-4","0/2_-5","0/2_-6","0/2_0","0/2_1","0/3_-1","0/3_-2","0/3_-3","0/3_-4","0/3_-5","0/3_-6","0/3_0","0/3_1","0/3_10","0/3_9","0/4_10","0/4_9","0/5_10","0/5_9"],"save":{"files":["tiles/l-1/-1_-1.jpg","tiles/l-1/-1_-2.jpg","tiles/l-1/-1_-3.jpg","tiles/l-1/-1_-4.jpg","tiles/l-1/-1_0.jpg","tiles/l-1/-1_1.jpg","tiles/l-1/-2_-1.jpg","tiles/l-1/-2_-2.jpg","tiles/l-1/-2_-3.jpg","tiles/l-1/-2_-4.jpg","tiles/l-1/-2_0.jpg","tiles/l-1/-2_1.jpg","tiles/l-1/-3_-1.jpg","tiles/l-1/-3_-2.jpg","tiles/l-1/-3_-3.jpg","tiles/l-1/-3_-4.jpg","tiles/l-1/-3_0.jpg","tiles/l-1/-3_1.jpg","tiles/l-1/-4_-1.jpg","tiles/l-1/-4_-2.jpg","tiles/l-1/-4_-3.jpg","tiles/l-1/-4_-4.jpg","tiles/l-1/-4_0.jpg","tiles/l-1/-4_1.jpg","tiles/l-1/0_-1.jpg","tiles/l-1/0_-2.jpg","tiles/l-1/0_-3.jpg","tiles/l-1/0_-4.jpg","tiles/l-1/0_0.jpg","tiles/l-1/0_1.jpg","tiles/l-1/1_-1.jpg","tiles/l-1/1_-2.jpg","tiles/l-1/1_-3.jpg","tiles/l-1/1_-4.jpg","tiles/l-1/1_0.jpg","tiles/l-1/1_1.jpg","tiles/l-1/1_4.jpg","tiles/l-1/1_5.jpg","tiles/l-1/2_-1.jpg","tiles/l-1/2_-2.jpg","tiles/l-1/2_-3.jpg","tiles/l-1/2_-4.jpg","tiles/l-1/2_0.jpg","tiles/l-1/2_1.jpg","tiles/l-1/2_4.jpg","tiles/l-1/2_5.jpg","tiles/l-1/3_-1.jpg","tiles/l-1/3_-2.jpg","tiles/l-1/3_-3.jpg","tiles/l-1/3_-4.jpg","tiles/l-1/3_0.jpg","tiles/l-1/3_1.jpg","tiles/l-2/-1_-1.jpg","tiles/l-2/-1_-2.jpg","tiles/l-2/-1_0.jpg","tiles/l-2/-1_1.jpg","tiles/l-2/-1_2.jpg","tiles/l-2/-2_-1.jpg","tiles/l-2/-2_-2.jpg","tiles/l-2/-2_0.jpg","tiles/l-2/-2_1.jpg","tiles/l-2/-2_2.jpg","tiles/l-2/0_-1.jpg","tiles/l-2/0_-2.jpg","tiles/l-2/0_0.jpg","tiles/l-2/0_1.jpg","tiles/l-2/0_2.jpg","tiles/l-2/1_-1.jpg","tiles/l-2/1_-2.jpg","tiles/l-2/1_0.jpg","tiles/l-2/1_1.jpg","tiles/l-2/1_2.jpg","tiles/l-3/-1_-1.jpg","tiles/l-3/-1_-2.jpg","tiles/l-3/-1_0.jpg","tiles/l-3/-1_1.jpg","tiles/l-3/-2_-1.jpg","tiles/l-3/-2_-2.jpg","tiles/l-3/-2_0.jpg","tiles/l-3/-2_1.jpg","tiles/l-3/0_-1.jpg","tiles/l-3/0_-2.jpg","tiles/l-3/0_0.jpg","tiles/l-3/0_1.jpg","tiles/l-3/1_-1.jpg","tiles/l-3/1_-2.jpg","tiles/l-3/1_0.jpg","tiles/l-3/1_1.jpg","tiles/l0/-1_-1.jpg","tiles/l0/-1_-2.jpg","tiles/l0/-1_-3.jpg","tiles/l0/-1_-4.jpg","tiles/l0/-1_-5.jpg","tiles/l0/-1_-6.jpg","tiles/l0/-1_0.jpg","tiles/l0/-1_1.jpg","tiles/l0/-2_-1.jpg","tiles/l0/-2_-2.jpg","tiles/l0/-2_-3.jpg","tiles/l0/-2_-4.jpg","tiles/l0/-2_-5.jpg","tiles/l0/-2_-6.jpg","tiles/l0/-2_0.jpg","tiles/l0/-2_1.jpg","tiles/l0/-3_-1.jpg","tiles/l0/-3_-2.jpg","tiles/l0/-3_-3.jpg","tiles/l0/-3_-4.jpg","tiles/l0/-3_-5.jpg","tiles/l0/-3_-6.jpg","tiles/l0/-3_0.jpg","tiles/l0/-3_1.jpg","tiles/l0/-4_-1.jpg","tiles/l0/-4_-2.jpg","tiles/l0/-4_-3.jpg","tiles/l0/-4_-4.jpg","tiles/l0/-4_-5.jpg","tiles/l0/-4_-6.jpg","tiles/l0/-4_0.jpg","tiles/l0/-4_1.jpg","tiles/l0/-5_-1.jpg","tiles/l0/-5_-2.jpg","tiles/l0/-5_-3.jpg","tiles/l0/-5_-4.jpg","tiles/l0/-5_-5.jpg","tiles/l0/-5_-6.jpg","tiles/l0/-5_0.jpg","tiles/l0/-5_1.jpg","tiles/l0/-6_2.jpg","tiles/l0/-6_3.jpg","tiles/l0/-6_4.jpg","tiles/l0/-7_2.jpg","tiles/l0/-7_3.jpg","tiles/l0/-7_4.jpg","tiles/l0/0_-1.jpg","tiles/l0/0_-2.jpg","tiles/l0/0_-3.jpg","tiles/l0/0_-4.jpg","tiles/l0/0_-5.jpg","tiles/l0/0_-6.jpg","tiles/l0/0_0.jpg","tiles/l0/0_1.jpg","tiles/l0/1_-1.jpg","tiles/l0/1_-2.jpg","tiles/l0/1_-3.jpg","tiles/l0/1_-4.jpg","tiles/l0/1_-5.jpg","tiles/l0/1_-6.jpg","tiles/l0/1_0.jpg","tiles/l0/1_1.jpg","tiles/l0/2_-1.jpg","tiles/l0/2_-2.jpg","tiles/l0/2_-3.jpg","tiles/l0/2_-4.jpg","tiles/l0/2_-5.jpg","tiles/l0/2_-6.jpg","tiles/l0/2_0.jpg","tiles/l0/2_1.jpg","tiles/l0/3_-1.jpg","tiles/l0/3_-2.jpg","tiles/l0/3_-3.jpg","tiles/l0/3_-4.jpg","tiles/l0/3_-5.jpg","tiles/l0/3_-6.jpg","tiles/l0/3_0.jpg","tiles/l0/3_1.jpg","tiles/l0/3_10.jpg","tiles/l0/3_9.jpg","tiles/l0/4_10.jpg","tiles/l0/4_9.jpg","tiles/l0/5_10.jpg","tiles/l0/5_9.jpg","tiles/d-1/-1_-1.jpg","tiles/d-1/-1_-2.jpg","tiles/d-1/-1_-3.jpg","tiles/d-1/-1_-4.jpg","tiles/d-1/-1_0.jpg","tiles/d-1/-1_1.jpg","tiles/d-1/-2_-1.jpg","tiles/d-1/-2_-2.jpg","tiles/d-1/-2_-3.jpg","tiles/d-1/-2_-4.jpg","tiles/d-1/-2_0.jpg","tiles/d-1/-2_1.jpg","tiles/d-1/-3_-1.jpg","tiles/d-1/-3_-2.jpg","tiles/d-1/-3_-3.jpg","tiles/d-1/-3_-4.jpg","tiles/d-1/-3_0.jpg","tiles/d-1/-3_1.jpg","tiles/d-1/-4_-1.jpg","tiles/d-1/-4_-2.jpg","tiles/d-1/-4_-3.jpg","tiles/d-1/-4_-4.jpg","tiles/d-1/-4_0.jpg","tiles/d-1/-4_1.jpg","tiles/d-1/0_-1.jpg","tiles/d-1/0_-2.jpg","tiles/d-1/0_-3.jpg","tiles/d-1/0_-4.jpg","tiles/d-1/0_0.jpg","tiles/d-1/0_1.jpg","tiles/d-1/1_-1.jpg","tiles/d-1/1_-2.jpg","tiles/d-1/1_-3.jpg","tiles/d-1/1_-4.jpg","tiles/d-1/1_0.jpg","tiles/d-1/1_1.jpg","tiles/d-1/1_4.jpg","tiles/d-1/1_5.jpg","tiles/d-1/2_-1.jpg","tiles/d-1/2_-2.jpg","tiles/d-1/2_-3.jpg","tiles/d-1/2_-4.jpg","tiles/d-1/2_0.jpg","tiles/d-1/2_1.jpg","tiles/d-1/2_4.jpg","tiles/d-1/2_5.jpg","tiles/d-1/3_-1.jpg","tiles/d-1/3_-2.jpg","tiles/d-1/3_-3.jpg","tiles/d-1/3_-4.jpg","tiles/d-1/3_0.jpg","tiles/d-1/3_1.jpg","tiles/d-2/-1_-1.jpg","tiles/d-2/-1_-2.jpg","tiles/d-2/-1_0.jpg","tiles/d-2/-1_1.jpg","tiles/d-2/-1_2.jpg","tiles/d-2/-2_-1.jpg","tiles/d-2/-2_-2.jpg","tiles/d-2/-2_0.jpg","tiles/d-2/-2_1.jpg","tiles/d-2/-2_2.jpg","tiles/d-2/0_-1.jpg","tiles/d-2/0_-2.jpg","tiles/d-2/0_0.jpg","tiles/d-2/0_1.jpg","tiles/d-2/0_2.jpg","tiles/d-2/1_-1.jpg","tiles/d-2/1_-2.jpg","tiles/d-2/1_0.jpg","tiles/d-2/1_1.jpg","tiles/d-2/1_2.jpg","tiles/d-3/-1_-1.jpg","tiles/d-3/-1_-2.jpg","tiles/d-3/-1_0.jpg","tiles/d-3/-1_1.jpg","tiles/d-3/-2_-1.jpg","tiles/d-3/-2_-2.jpg","tiles/d-3/-2_0.jpg","tiles/d-3/-2_1.jpg","tiles/d-3/0_-1.jpg","tiles/d-3/0_-2.jpg","tiles/d-3/0_0.jpg","tiles/d-3/0_1.jpg","tiles/d-3/1_-1.jpg","tiles/d-3/1_-2.jpg","tiles/d-3/1_0.jpg","tiles/d-3/1_1.jpg","tiles/d0/-1_-1.jpg","tiles/d0/-1_-2.jpg","tiles/d0/-1_-3.jpg","tiles/d0/-1_-4.jpg","tiles/d0/-1_-5.jpg","tiles/d0/-1_-6.jpg","tiles/d0/-1_0.jpg","tiles/d0/-1_1.jpg","tiles/d0/-2_-1.jpg","tiles/d0/-2_-2.jpg","tiles/d0/-2_-3.jpg","tiles/d0/-2_-4.jpg","tiles/d0/-2_-5.jpg","tiles/d0/-2_-6.jpg","tiles/d0/-2_0.jpg","tiles/d0/-2_1.jpg","tiles/d0/-3_-1.jpg","tiles/d0/-3_-2.jpg","tiles/d0/-3_-3.jpg","tiles/d0/-3_-4.jpg","tiles/d0/-3_-5.jpg","tiles/d0/-3_-6.jpg","tiles/d0/-3_0.jpg","tiles/d0/-3_1.jpg","tiles/d0/-4_-1.jpg","tiles/d0/-4_-2.jpg","tiles/d0/-4_-3.jpg","tiles/d0/-4_-4.jpg","tiles/d0/-4_-5.jpg","tiles/d0/-4_-6.jpg","tiles/d0/-4_0.jpg","tiles/d0/-4_1.jpg","tiles/d0/-5_-1.jpg","tiles/d0/-5_-2.jpg","tiles/d0/-5_-3.jpg","tiles/d0/-5_-4.jpg","tiles/d0/-5_-5.jpg","tiles/d0/-5_-6.jpg","tiles/d0/-5_0.jpg","tiles/d0/-5_1.jpg","tiles/d0/-6_2.jpg","tiles/d0/-6_3.jpg","tiles/d0/-6_4.jpg","tiles/d0/-7_2.jpg","tiles/d0/-7_3.jpg","tiles/d0/-7_4.jpg","tiles/d0/0_-1.jpg","tiles/d0/0_-2.jpg","tiles/d0/0_-3.jpg","tiles/d0/0_-4.jpg","tiles/d0/0_-5.jpg","tiles/d0/0_-6.jpg","tiles/d0/0_0.jpg","tiles/d0/0_1.jpg","tiles/d0/1_-1.jpg","tiles/d0/1_-2.jpg","tiles/d0/1_-3.jpg","tiles/d0/1_-4.jpg","tiles/d0/1_-5.jpg","tiles/d0/1_-6.jpg","tiles/d0/1_0.jpg","tiles/d0/1_1.jpg","tiles/d0/2_-1.jpg","tiles/d0/2_-2.jpg","tiles/d0/2_-3.jpg","tiles/d0/2_-4.jpg","tiles/d0/2_-5.jpg","tiles/d0/2_-6.jpg","tiles/d0/2_0.jpg","tiles/d0/2_1.jpg","tiles/d0/3_-1.jpg","tiles/d0/3_-2.jpg","tiles/d0/3_-3.jpg","tiles/d0/3_-4.jpg","tiles/d0/3_-5.jpg","tiles/d0/3_-6.jpg","tiles/d0/3_0.jpg","tiles/d0/3_1.jpg","tiles/d0/3_10.jpg","tiles/d0/3_9.jpg","tiles/d0/4_10.jpg","tiles/d0/4_9.jpg","tiles/d0/5_10.jpg","tiles/d0/5_9.jpg","photos/f_banzhuo.jpg","photos/f_dahuchun.jpg","photos/f_gaolaojiu.jpg","photos/f_greenmassage.jpg","photos/f_haidilao.jpg","photos/f_henjiu1.jpg","photos/f_henjiu3.jpg","photos/f_hongkuijia.jpg","photos/f_jesse.jpg","photos/f_jiajia.jpg","photos/f_jianbing.jpg","photos/f_jingansi.jpg","photos/f_jingyunhua.jpg","photos/f_lailai.jpg","photos/f_laojishi.jpg","photos/f_laolao.jpg","photos/f_linzheng.jpg","photos/f_luckin.jpg","photos/f_mietal.jpg","photos/f_miniso.jpg","photos/f_nanjingroad.jpg","photos/f_papito.jpg","photos/f_peets.jpg","photos/f_peoplesquare.jpg","photos/f_theshed.jpg","photos/f_wukang.jpg","photos/f_xiaoyang.jpg","photos/f_yeshanghai.jpg","photos/f_yuxingji.jpg","photos/f_zhuangshi.jpg","photos/m_banzhuo.jpg","photos/m_dahuchun.jpg","photos/m_gaolaojiu.jpg","photos/m_greenmassage.jpg","photos/m_haidilao.jpg","photos/m_henjiu1.jpg","photos/m_henjiu3.jpg","photos/m_hongkuijia.jpg","photos/m_jesse.jpg","photos/m_jiajia.jpg","photos/m_jianbing.jpg","photos/m_jingansi.jpg","photos/m_jingyunhua.jpg","photos/m_lailai.jpg","photos/m_laojishi.jpg","photos/m_laolao.jpg","photos/m_linzheng.jpg","photos/m_luckin.jpg","photos/m_mietal.jpg","photos/m_miniso.jpg","photos/m_nanjingroad.jpg","photos/m_papito.jpg","photos/m_peets.jpg","photos/m_peoplesquare.jpg","photos/m_theshed.jpg","photos/m_wukang.jpg","photos/m_xiaoyang.jpg","photos/m_yeshanghai.jpg","photos/m_yuxingji.jpg","photos/m_zhuangshi.jpg"],"mb":43}}</script>
 <script>
 {
 const D = JSON.parse(document.getElementById('data').textContent);
 const P = D.places, HAVE = new Set(D.tiles);
-document.getElementById('total').textContent = P.length;
 const HOOD = {people: '난징둥루', jingan: '징안', xintiandi: '신천지', far: '먼 동네'};
 const KIND = {meal: '밥', cafe: '카페, 간식', sight: '볼거리', rest: '쉬기, 밤'};
 const ICON = {meal: '🍴', cafe: '☕', sight: '📷', rest: '🌙'};
@@ -369,12 +445,48 @@ const howFar = m => m * 1.3 > 2500 ? `${meters(m)} · 지하철이나 택시` : 
 const NEAR = Object.fromEntries(P.map(p => [p.id, P.filter(q => q !== p).map(q => ({q, m: gap(p.xy, q.xy)}))
   .filter(o => o.m <= 900).sort((a, b) => a.m - b.m).slice(0, 3)]));
 
-let S = {hood: 'all', kind: 'all', q: '', pick: null, near: false, group: null};
+let S = {hood: 'all', kind: 'all', q: '', pick: null, near: false, group: null, openOnly: false};
 let me = null, watchId = null;
 const dist = p => S.near && me ? gap(me.xy, p.xy) : null;
+
+// 영업 중: 상하이 시간(UTC+8)으로 계산한다. 영업시간 글에서 "11:00~다음날 02:00" 같은 구간만 읽고,
+// ‘구글에는…’처럼 다른 출처를 적은 뒷부분은 안 본다. "주말 11:00부터"는 주말에 첫 구간 시작을 당긴다.
+// 시험용: 주소에 ?now=2027-01-05T13:00 을 붙이면 그 상하이 시각으로 본다.
+const NOW_Q = new URLSearchParams(location.search).get('now');
+const shNow = () => { const n = NOW_Q ? new Date(NOW_Q + 'Z') : new Date(Date.now() + 8 * 36e5); return {day: n.getUTCDay(), min: n.getUTCHours() * 60 + n.getUTCMinutes()}; };
+const HRS = Object.fromEntries(P.map(p => {
+  const h = p.hours || '';
+  if (/24시간/.test(h)) return [p.id, {all: true}];
+  const s = h.split('구글')[0];
+  const rs = [...s.matchAll(/(\d{1,2}):(\d{2})\s*~\s*(다음날\s*)?(\d{1,2}):(\d{2})/g)].map(m => {
+    const a = +m[1] * 60 + +m[2]; let b = +m[4] * 60 + +m[5]; if (m[3] || b <= a) b += 1440; return [a, b]; });
+  const we = s.match(/주말\s*(\d{1,2}):(\d{2})부터/);
+  return [p.id, rs.length ? {rs, we: we ? +we[1] * 60 + +we[2] : null} : null];
+}));
+function openState(p) {
+  const H = HRS[p.id]; if (!H) return null;
+  if (H.all) return {all: true, open: true};
+  const {day, min} = shNow();
+  const rs = d => H.rs.map(([a, b], i) => i === 0 && H.we != null && (d === 0 || d === 6) ? [H.we, b] : [a, b]);
+  // 어제 시작해서 자정을 넘긴 구간, 오늘 구간, 내일 구간을 오늘 0시 기준 분으로 늘어놓는다
+  const iv = [-1, 0, 1].flatMap(k => rs((day + 7 + k) % 7).map(([a, b]) => [a + k * 1440, b + k * 1440]));
+  const now = iv.find(([a, b]) => min >= a && min < b);
+  if (now) return {open: true, at: now[1], soon: now[1] - min <= 60};
+  const nx = iv.filter(([a]) => a > min).sort((x, y) => x[0] - y[0])[0];
+  return {open: false, at: nx ? nx[0] : null};
+}
+const hm = m => { const d = ((m % 1440) + 1440) % 1440; return String(Math.floor(d / 60)).padStart(2, '0') + ':' + String(d % 60).padStart(2, '0'); };
+const stText = s => !s ? null : s.all ? ['s-on', '24시간'] :
+  s.open ? [s.soon ? 's-soon' : 's-on', `${s.soon ? '곧 닫아요' : '영업 중'} · ${s.at >= 1440 && s.at % 1440 < 360 ? '새벽 ' : ''}${hm(s.at)}까지`] :
+  ['s-off', s.at == null ? '지금 문 닫았어요' : `문 닫음 · ${s.at >= 1440 ? '내일 ' : ''}${hm(s.at)}에 열어요`];
+const stamp = () => Object.fromEntries(P.map(p => [p.id, openState(p)]));
+let ST = stamp();
+const openHTML = p => { const x = stText(ST[p.id]); return x ? `<p class="stat ${x[0]}" data-o="${p.id}"><i></i><span>${x[1]}</span></p>` : ''; };
+const shut = p => ST[p.id]?.open === false, isOpen = p => ST[p.id]?.open === true;
+
 const shown = () => {
   const q = S.q.trim().toLowerCase();
-  const list = P.filter(p => (S.hood === 'all' || p.hood === S.hood) && (S.kind === 'all' || p.kind === S.kind) &&
+  const list = P.filter(p => (S.hood === 'all' || p.hood === S.hood) && (S.kind === 'all' || p.kind === S.kind) && (!S.openOnly || isOpen(p)) &&
     (!q || [p.ko, p.zh, p.sign, p.pitch, p.amap].join(' ').toLowerCase().includes(q)));
   return S.near && me ? list.sort((a, b) => dist(a) - dist(b)) : list;
 };
@@ -384,12 +496,13 @@ const count = (k, v) => P.filter(p => v === 'all' || p[k] === v).length;
 // 칩이 지도 점의 뜻풀이도 겸한다: 동네 칩 앞의 색 점 = 지도 점 테두리 색, 종류 칩 앞의 그림 = 지도 점 안의 그림
 const chip = (k, v, label) => `<button class="chip" data-${k}="${v}" ${k === 'hood' && v !== 'all' ? `style="--c:var(--h-${v})"` : ''} aria-pressed="false">${k === 'hood' && v !== 'all' ? '<span class="dot" aria-hidden="true"></span>' : ''}${k === 'kind' && v !== 'all' ? `<span class="ic" aria-hidden="true">${ICON[v]}</span>` : ''}${esc(label)}<i>${count(k, v)}</i></button>`;
 const NEAR_CHIP = '<button class="chip near" type="button" aria-pressed="false"><span class="ic" aria-hidden="true">📍</span>내 근처</button>';
+const OPEN_CHIP = '<button class="chip opennow" type="button" aria-pressed="false"><span class="ic" aria-hidden="true">🕒</span>지금 여는 곳</button>';
 const HOOD_CHIPS = chip('hood', 'all', '전체') + Object.entries(HOOD).map(([v, l]) => chip('hood', v, l)).join('');
 const KIND_CHIPS = chip('kind', 'all', '모든 종류') + Object.entries(KIND).map(([v, l]) => chip('kind', v, l)).join('');
 $('hoods').innerHTML = NEAR_CHIP + HOOD_CHIPS;
-$('kinds').innerHTML = KIND_CHIPS;
+$('kinds').innerHTML = OPEN_CHIP + KIND_CHIPS;
 // 아래로 내려가면 위에 붙는 얇은 막대: 같은 버튼들을 한 줄로 이어 놓는다
-$('minichips').innerHTML = NEAR_CHIP + HOOD_CHIPS + '<span class="sep" aria-hidden="true"></span>' + KIND_CHIPS;
+$('minichips').innerHTML = NEAR_CHIP + HOOD_CHIPS + '<span class="sep" aria-hidden="true"></span>' + OPEN_CHIP + KIND_CHIPS;
 const nears = () => document.querySelectorAll('.chip.near');
 
 // 옆으로 미는 줄: 더 밀어 볼 버튼이 있는 쪽 끝을 흐리게 하고 화살표(누르면 밀림)를 띄운다
@@ -427,8 +540,10 @@ const darkNow = () => { const t = document.documentElement.dataset.theme; return
 const BLANK = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
 const pins = {};
 let map = null, tiles = null, theme = darkNow() ? 'd' : 'l', first = true;
-const icon = (p, on) => L.divIcon({className: 'pinbox', iconSize: [40, 40], iconAnchor: [20, 20],
-  html: `<span class="pin${on ? ' on' : ''}" style="--c:var(--h-${p.hood})"><i>${ICON[p.kind] || ''}</i>${on ? `<b>${esc(p.ko)}</b>` : `<u>${esc(p.ko)}</u>`}</span>`});
+// 점: 멀리 볼 때는 종류 그림, 확대하면(PHOTO_Z부터) 가게 사진. 문 닫은 곳은 흐리게(shut)
+const PHOTO_Z = -2.25;
+const icon = (p, on, ph, off) => L.divIcon({className: 'pinbox', iconSize: [40, 40], iconAnchor: [20, 20],
+  html: `<span class="pin${on ? ' on' : ''}${ph ? ' pp' : ''}${off ? ' shut' : ''}" style="--c:var(--h-${p.hood})"><i>${ph ? `<img src="photos/m_${p.id}.jpg" alt="" decoding="async">` : ICON[p.kind] || ''}</i>${ph ? `<em>${ICON[p.kind] || ''}</em>` : ''}${on ? `<b>${esc(p.ko)}</b>` : `<u>${esc(p.ko)}</u>`}</span>`});
 if (window.L) {
   map = L.map('map', {crs: L.CRS.Simple, minZoom: -4, maxZoom: 1, zoomSnap: 0.25, zoomDelta: 0.5, wheelPxPerZoomLevel: 120,
     attributionControl: false, zoomControl: false, maxBounds: [[8192, -8192], [-8192, 8192]], maxBoundsViscosity: 0.8});
@@ -442,6 +557,13 @@ if (window.L) {
     return b;
   }});
   new Loc({position: 'topright'}).addTo(map);
+  const Full = L.Control.extend({onAdd() {
+    const b = L.DomUtil.create('button', 'locbtn leaflet-bar');
+    b.type = 'button'; b.id = 'fullbtn'; L.DomEvent.disableClickPropagation(b);
+    b.addEventListener('click', () => isFull() ? fullOff() : fullOn());
+    return b;
+  }});
+  new Full({position: 'topleft'}).addTo(map);
   L.control.attribution({position: 'bottomleft', prefix: false})
     .addAttribution('© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>').addTo(map);
   const Tiles = L.TileLayer.extend({getTileUrl: c => HAVE.has(`${c.z}/${c.x}_${c.y}`) ? `tiles/${theme}${c.z}/${c.x}_${c.y}.jpg` : BLANK});
@@ -456,11 +578,11 @@ if (window.L) {
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', retheme);
   for (const p of P) {
     const m = L.marker(at(p), {icon: icon(p, false), title: p.ko, keyboard: true});
-    m.on('click', e => { L.DomEvent.stopPropagation(e); S.pick = p.id; S.group = null; draw(); peek(); });
+    m.on('click', e => { L.DomEvent.stopPropagation(e); S.pick = p.id; S.group = null; draw(); peek(); deckMark(p.id, true); });
     pins[p.id] = m;
   }
   map.on('click', () => { if (S.pick || S.group) { S.pick = null; S.group = null; draw(); peek(); } });
-  map.on('zoomend', () => { recluster(); place(); });
+  map.on('zoomend', draw);
   map.on('moveend resize', place);
   const mapResize = new ResizeObserver(() => { map.invalidateSize(); if (needFit) { const l = needFit; needFit = null; fit(l); } });
   mapResize.observe($('map'));
@@ -484,12 +606,12 @@ function fit(list) {
   if (sz.x < 160 || sz.y < 200) { needFit = list; return; }
   if (S.near && me) {
     const pts = [[-me.xy[1], me.xy[0]], ...list.slice(0, 3).map(at)];
-    map.fitBounds(L.latLngBounds(pts), {paddingTopLeft: [40, 50], paddingBottomRight: [40, 120], maxZoom: 0, animate: !first});
+    map.fitBounds(L.latLngBounds(pts), {paddingTopLeft: [40, 50], paddingBottomRight: [40, 30 + deckH()], maxZoom: 0, animate: !first});
     first = false; return;
   }
-  const all = S.hood === 'all' && S.kind === 'all' && !S.q;
-  if (!list.length || all) map.fitBounds(L.latLngBounds(HOME.map(at)), {paddingTopLeft: [20, 34], paddingBottomRight: [62, 20], maxZoom: -0.5, animate: !first});
-  else map.fitBounds(L.latLngBounds(list.map(at)), {paddingTopLeft: [30, 40], paddingBottomRight: [30, 110], maxZoom: -0.5, animate: !first});
+  const all = S.hood === 'all' && S.kind === 'all' && !S.q && !S.openOnly, dh = deckH();
+  if (!list.length || all) map.fitBounds(L.latLngBounds(HOME.map(at)), {paddingTopLeft: [20, 34], paddingBottomRight: [62, 14 + dh], maxZoom: -0.5, animate: !first});
+  else map.fitBounds(L.latLngBounds(list.map(at)), {paddingTopLeft: [70, 50], paddingBottomRight: [70, 30 + dh], maxZoom: -0.5, animate: !first});
   first = false;
 }
 
@@ -497,20 +619,22 @@ const BY = Object.fromEntries(P.map(p => [p.id, p]));
 const pinOn = {};
 function draw() {
   if (!map) return;
+  const ph = map.getZoom() !== undefined && map.getZoom() >= PHOTO_Z;
   for (const p of P) {
-    const on = p.id === S.pick;
-    if (pinOn[p.id] !== on) { pins[p.id].setIcon(icon(p, on)); pins[p.id].setZIndexOffset(on ? 1000 : 0); pinOn[p.id] = on; }
+    const on = p.id === S.pick, off = shut(p), k = `${on}${ph}${off}`;
+    if (pinOn[p.id] !== k) { pins[p.id].setIcon(icon(p, on, ph, off)); pins[p.id].setZIndexOffset(on ? 1000 : 0); pinOn[p.id] = k; }
   }
   recluster();
   drawMe();
   place();
+  deckMark(S.pick);
 }
 
 // 겹치는 점 묶기: 같은 확대 단계의 화면 좌표에서 D px보다 가까운 점들을 한 묶음으로 한다(지도를 밀어도 안 바뀐다).
 // 점 하나가 누르는 자리 40px이라서, 그보다 가까우면 하나를 눌렀는데 다른 게 열린다.
 const isFar = z => z < -3.25;
 function grouping(ps, z) {
-  const D = isFar(z) ? 36 : 42, gs = [];
+  const D = isFar(z) ? 36 : z >= PHOTO_Z ? 50 : 42, gs = [];
   for (const p of ps) {
     const q = map.project(at(p), z), g = gs.find(g => g.q.distanceTo(q) < D);
     if (g) { g.ps.push(p); g.q = g.q.multiplyBy(g.ps.length - 1).add(q).divideBy(g.ps.length); } else gs.push({ps: [p], q});
@@ -629,12 +753,12 @@ const FONT = '-apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sa
 const labelW = {};
 function place() {
   if (!map || map.getZoom() === undefined) return;
-  const far = isFar(map.getZoom()), R = far ? 11 : 14, size = map.getSize();
+  const z = map.getZoom(), far = isFar(z), R = far ? 11 : z >= PHOTO_Z ? 23 : 14, size = map.getSize(), dh = deckH(), bottom = size.y - dh;
   $('map').classList.toggle('far', far);
   const at2 = ll => map.latLngToContainerPoint(ll);
   const items = [];
   // 화면 안에 있는 점과 묶음에만 이름을 붙인다(밖에 있는 점 이름이 가장자리에 걸리지 않게)
-  const inView = c => c.x >= 0 && c.x <= size.x && c.y >= 0 && c.y <= size.y;
+  const inView = c => c.x >= 0 && c.x <= size.x && c.y >= 0 && c.y <= bottom;
   for (const g of groups) if (g.ll && g.m?.getElement()) {
     const r = gSize(g.ps) / 2 + 2, rep = lead(g.ps), key = 'g:' + rep.id + ':' + g.ps.length;
     const w = labelW[key] ??= Math.ceil(textW(rep.ko, '700 14px ' + FONT) + textW(`외 ${g.ps.length - 1}곳`, '600 14px ' + FONT)) + 22;
@@ -650,7 +774,7 @@ function place() {
   const over = (b, o) => b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1];
   const dots = items.map(it => [it.c.x - it.r, it.c.y - it.r, it.c.x + it.r, it.c.y + it.r]);
   // 오른쪽 위 확대·축소·내 위치 버튼 자리와 왼쪽 아래 출처 글자 자리는 비워 둔다
-  const fixed = [[size.x - 60, 0, size.x, 166], [0, size.y - 22, 130, size.y]];
+  const fixed = [[size.x - 60, 0, size.x, 166], [0, 0, 60, 60], [0, bottom - 22, 130, bottom], [0, bottom, size.x, size.y]];
   const pick = items.find(it => it.id && it.id === S.pick);
   if (pick) fixed.push([pick.c.x - 90, pick.c.y - 62, pick.c.x + 90, pick.c.y - 18]);
   const H = 11;
@@ -704,15 +828,58 @@ function peek() {
     more(); ul.addEventListener('scroll', more, {passive: true});
     return;
   }
-  S.group = null;
-  const p = BY[S.pick];
-  if (!p) { el.hidden = true; return; }
-  el.hidden = false;
-  const d = dist(p);
-  el.innerHTML = `<div><b>${esc(p.ko)}</b><small>${d != null ? `<span style="color:var(--road);font-weight:700">📍 ${howFar(d)}</span> · ` : ''}<span lang="zh-CN">${esc(p.zh)}</span> · ${esc(p.pitch)}</small></div>
-    <button class="x" data-close aria-label="닫기">✕</button>
-    <div class="row"><a class="btn main" ${app('mark', p)}>고덕지도로 열기</a><button class="btn" data-go="${p.id}">자세히 보기</button></div>`;
+  // 가게 하나를 고르면 지도 아래 카드가 그 가게로 넘어간다(따로 창을 띄우지 않는다)
+  S.group = null; el.hidden = true;
 }
+
+// 지도 아래 가게 카드: 지금 목록(동네·종류·검색·내 근처 순서)과 같다. 옆으로 넘겨 멈추면 그 가게를 고르고 지도가 따라간다.
+// 누르면 아래 목록의 그 가게 카드가 펼쳐진다. 점을 누르면 카드가 그 가게로 넘어간다.
+const deck = $('deck');
+const deckH = () => deck.hidden ? 0 : deck.offsetHeight;
+function deckRender(list) {
+  deck.hidden = !map || !list.length;
+  deck.innerHTML = list.map(p => {
+    const d = dist(p), info = d != null ? '📍 ' + howFar(d) : [star(p), p.price || ''].filter(Boolean).join(' · ') || KIND[p.kind];
+    return `<div class="dk" role="listitem" data-dk="${p.id}" data-go="${p.id}" style="--c:var(--h-${p.hood})"><img src="photos/m_${p.id}.jpg" alt="" loading="lazy" width="66" height="66">
+      <div class="dkt"><button class="dkn" type="button" data-go="${p.id}">${esc(p.ko)}</button>${openHTML(p) || `<p class="dkp">${esc(p.pitch)}</p>`}
+      <div class="dkr"><small>${esc(info)}</small><a class="dka" ${app('mark', p)} aria-label="${esc(p.ko)} 고덕지도로 열기">고덕지도${OUT}</a></div></div></div>`;
+  }).join('');
+  deck.scrollLeft = 0;
+  document.querySelector('.mapbox').style.setProperty('--deck', deckH() + 'px');
+}
+let swiping = false, settleT;
+function deckMark(id, scroll) {
+  deck.querySelectorAll('.dk.on').forEach(e => e.classList.remove('on'));
+  const c = id && deck.querySelector(`[data-dk="${id}"]`); if (!c) return;
+  c.classList.add('on');
+  if (scroll) { swiping = false; deck.scrollTo({left: c.offsetLeft - 16, behavior: smooth()}); }
+}
+for (const ev of ['pointerdown', 'touchstart', 'wheel']) deck.addEventListener(ev, () => swiping = true, {passive: true});
+deck.addEventListener('scroll', () => { clearTimeout(settleT); settleT = setTimeout(settle, 160); }, {passive: true});
+function settle() {
+  if (!swiping || !map) return; swiping = false;
+  const cs = [...deck.children], x = deck.scrollLeft + 16;
+  const c = deck.scrollLeft >= deck.scrollWidth - deck.clientWidth - 2 ? cs.at(-1) : cs.reduce((b, e) => Math.abs(e.offsetLeft - x) < Math.abs(b.offsetLeft - x) ? e : b, cs[0]);
+  const id = c?.dataset.dk; if (!id || id === S.pick) return;
+  S.pick = id; S.group = null; draw(); peek();
+  map.panInside(at(BY[id]), {paddingTopLeft: [70, 70], paddingBottomRight: [70, deckH() + 40]});
+}
+
+// 지도 크게 보기: 화면 가득 채운다. 폰의 뒤로 가기로도 닫히게 기록을 하나 남긴다.
+const isFull = () => document.querySelector('.mapbox').classList.contains('full');
+const FULL_IC = on => `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${on ? 'M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5' : 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5'}"/></svg>`;
+function fullSync() {
+  const on = isFull(), b = $('fullbtn'); document.body.classList.toggle('mapfull', on);
+  if (b) { b.innerHTML = FULL_IC(on); b.title = on ? '지도 작게 보기' : '지도 크게 보기'; b.setAttribute('aria-label', b.title); }
+}
+function fullOn() { document.querySelector('.mapbox').classList.add('full'); history.pushState({full: 1}, ''); fullSync(); }
+function fullOff(fromBack) {
+  document.querySelector('.mapbox').classList.remove('full'); fullSync();
+  if (!fromBack && history.state?.full) history.back();
+}
+history.scrollRestoration = 'manual';
+addEventListener('popstate', () => { if (isFull() && !history.state?.full) fullOff(true); });
+fullSync();
 
 // 가게 카드. 처음엔 접혀 있고(OPEN에 없음), 이름이나 사진을 누르면 펼쳐진다. 다시 그려도 펼친 카드는 그대로 둔다.
 const OPEN = new Set();
@@ -720,10 +887,65 @@ const CHEV = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke
 const OUT = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>';
 const fz = p => Math.min(16, Math.floor(86 / [...p.sign].length) - 2);
 // 정보 줄: ‘·’로 나눈 덩어리를 하나씩 묶고, ‘·’는 앞 덩어리 끝에 붙여서 줄 첫머리에 오지 않게 한다
+const star = p => p.rating ? '★ ' + Number(p.rating).toFixed(1) : '';
 const metaLine = p => {
-  const a = [HOOD[p.hood], KIND[p.kind], p.rating ? '★ ' + p.rating : '', p.price || ''].filter(Boolean);
+  const a = [HOOD[p.hood], KIND[p.kind], star(p), p.price || ''].filter(Boolean);
   return a.map((t, i) => `<span>${esc(t)}${i < a.length - 1 ? ' ·' : ''}</span>`).join(' ');
 };
+// 펼친 카드 위쪽 안내: ‘더 보기’ 안에 있던 찾는 법, 웨이팅, 번호표 받기, 예약 메모를 앞으로 꺼낸다
+const memo = (p, k) => (p.memos || []).filter(([t]) => t === k).map(([, v]) => v);
+const TIPK = ['찾는 법', '웨이팅', '번호표 받기', '예약'];
+// 밥때(상하이 시간 11:30~13:30, 17:30~20:00)에는 줄이 길어진다
+const isPeak = () => { const m = shNow().min; return (m >= 690 && m < 810) || (m >= 1050 && m < 1200); };
+function tipsHTML(p) {
+  const f = memo(p, '찾는 법'), w = memo(p, '웨이팅'), n = memo(p, '번호표 받기'), r = memo(p, '예약');
+  const box = (h, ps) => `<div class="tip"><b>${h}</b>${ps.join('')}</div>`;
+  const out = [];
+  if (f.length) out.push(box('🧭 찾는 법', f.map(v => `<p>${esc(v)}</p>`)));
+  if (w.length || n.length || r.length) out.push(box('⏳ 줄 서기', [
+    w.length && p.kind === 'meal' ? `<p class="peak" data-peak${isPeak() ? '' : ' hidden'}>지금은 밥때라 평소보다 오래 기다릴 수 있어요.</p>` : '',
+    ...w.map(v => `<p>${esc(v)}</p>`), ...n.map(v => `<p><em>번호표:</em> ${esc(v)}</p>`), ...r.map(v => `<p><em>예약:</em> ${esc(v)}</p>`)]));
+  return out.length ? `<div class="tips">${out.join('')}</div>` : '';
+}
+// 점원에게 보여주기: 고르면 위에 크게 뜨는 중국어 말. 가게 종류에 맞는 묶음만 보여 준다.
+const TK = {
+  seat: ['자리', [['我们四个人。', '4명이에요'], ['有位子吗？', '자리 있어요?']]],
+  queue: ['줄 설 때', [['我已经取号了。', '번호표 받았어요'], ['还要等多久？', '얼마나 더 기다려요?'], ['我的号过了吗？', '제 번호 지나갔나요?']]],
+  order: ['주문', [['我要这个。', '이거 주세요'], ['有什么推荐的吗？', '추천 메뉴가 뭐예요?'], ['不要香菜。', '고수 빼 주세요'], ['不要辣。', '안 맵게 해 주세요'], ['微辣就好。', '조금만 맵게요'], ['在这里吃。', '여기서 먹을게요'], ['打包带走。', '포장해 주세요']]],
+  snack: ['주문', [['我要这个。', '이거 주세요'], ['有什么推荐的吗？', '추천 메뉴가 뭐예요?'], ['在这里吃。', '여기서 먹을게요'], ['打包带走。', '포장해 주세요']]],
+  pot: ['훠궈', [['要鸳鸯锅。', '반반 냄비로 주세요'], ['调料在哪里拿？', '소스는 어디서 가져와요?'], ['请加汤。', '국물 더 주세요']]],
+  drink: ['음료', [['要冰的。', '차갑게 주세요'], ['要热的。', '따뜻하게 주세요'], ['少糖。', '덜 달게 해 주세요']]],
+  beer: ['술', [['再来一瓶啤酒。', '맥주 한 병 더 주세요'], ['要冰的。', '차가운 걸로 주세요']]],
+  rub: ['마사지', [['轻一点。', '살살 해 주세요'], ['重一点。', '세게 해 주세요'], ['这里疼。', '여기가 아파요'], ['几点结束？', '몇 시에 끝나요?']]],
+  pay: ['계산', [['买单。', '계산할게요'], ['可以用支付宝吗？', '알리페이 돼요?'], ['可以刷卡吗？', '카드 돼요?']]],
+  etc: ['그 밖에', [['洗手间在哪里？', '화장실 어디예요?'], ['请给我一杯水。', '물 한 잔 주세요'], ['谢谢！', '고마워요!']]],
+};
+const tkSets = p => /养身|按摩|足疗/.test(p.zh) ? ['rub', 'pay', 'etc']
+  : p.kind === 'cafe' ? ['snack', 'drink', 'pay', 'etc']
+  : p.kind === 'rest' ? ['seat', 'order', 'beer', 'pay', 'etc']
+  : ['seat', 'queue', 'order', ...(/火锅/.test(p.zh) ? ['pot'] : []), 'pay', 'etc'];
+function talkFit() {
+  if ($('talk').hidden) return;
+  const z = $('tk-zh'); if (z.classList.contains('hint')) return;
+  // 짧은 말은 한 줄로(‘不要 / 辣。’처럼 끊기지 않게), 한 줄이면 너무 작아지는 긴 말만 두 줄로
+  const cap = Math.round(Math.min(110, innerWidth / 4)), H = $('tkbig').clientHeight - $('tk-ko').offsetHeight - 22;
+  if (fitText(z, 26, cap, H, true) < 56) fitText(z, 26, cap, H);
+}
+function talkSay(zh, ko) {
+  const z = $('tk-zh'); z.classList.toggle('hint', !zh); z.lang = zh ? 'zh-CN' : 'ko';
+  z.textContent = zh || '아래에서 할 말을 누르면 여기에 크게 떠요'; $('tk-ko').textContent = ko || '';
+  talkFit();
+}
+function talk(p) {
+  $('tk-title').textContent = '점원에게 이 화면을 보여 주세요 · ' + p.ko;
+  const mm = memo(p, '메뉴');
+  $('tk-list').innerHTML = tkSets(p).map(k => `<h4>${TK[k][0]}</h4><div class="tkg">${TK[k][1].map(([zh, ko]) =>
+    `<button class="tkp" type="button" aria-pressed="false" data-zh="${esc(zh)}" data-ko="${esc(ko)}"><span lang="zh-CN">${esc(zh)}</span><small>${esc(ko)}</small></button>`).join('')}</div>`).join('')
+    + (mm.length ? `<div class="tkmenu"><b>이 가게 메뉴 메모</b>${mm.map(esc).join('<br>')}</div>` : '');
+  $('talk').hidden = false; document.body.style.overflow = 'hidden'; $('tk-list').scrollTop = 0;
+  talkSay(); $('tk-close').focus();
+}
+const talkClose = () => { $('talk').hidden = true; document.body.style.overflow = ''; };
 const card = p => { const o = OPEN.has(p.id); return `<article class="card${o ? ' open' : ''}" id="c-${p.id}" style="--c:var(--h-${p.hood})">
   <div class="chead" data-tg="${p.id}">
     <div class="pic">
@@ -734,24 +956,29 @@ const card = p => { const o = OPEN.has(p.id); return `<article class="card${o ? 
       <h3><button class="tg" type="button" aria-expanded="${o}" aria-controls="x-${p.id}"><span>${esc(p.ko)}</span><span class="chev">${CHEV}</span></button></h3>
       <p class="zh" lang="zh-CN">${esc(p.zh)}</p>
       <p class="pitch">${esc(p.pitch)}</p>
+      ${openHTML(p)}
       <p class="meta">${metaLine(p)}</p>
       ${dist(p) != null ? `<p class="dist">📍 여기서 ${howFar(dist(p))}</p>` : ''}
+      ${dist(p) != null && dist(p) <= 400 && memo(p, '찾는 법').length ? `<p class="findnow"><b>🧭 찾는 법</b> ${esc(memo(p, '찾는 법')[0])}</p>` : ''}
       ${p.caution ? `<p class="warn">${esc(p.caution)}</p>` : ''}
     </div>
   </div>
   <div class="cbody" id="x-${p.id}"${o ? '' : ' hidden'}>
+    ${tipsHTML(p)}
     ${NEAR[p.id].length ? `<div class="nearby"><span>걸어서 가까운 곳</span>${NEAR[p.id].map(({q, m}) => `<button class="nb" type="button" data-go="${q.id}">${ICON[q.kind]} ${esc(q.ko)}<i>${walkMin(m)}분</i></button>`).join('')}</div>` : ''}
     <div class="acts">
       <a class="btn main" ${app('mark', p)}>고덕지도로 열기</a>
       <a class="btn" ${app('route', p)}>가는 길</a>
       <button class="btn" data-taxi="${p.id}">기사님께 보여주기</button>
+      ${p.kind === 'sight' ? '' : `<button class="btn" data-talk="${p.id}">점원에게 보여주기</button>`}
+      <button class="btn" data-copyzh="${p.id}">중국어 이름 복사</button>
     </div>
     <details>
       <summary>더 보기</summary>
       <dl>
         <div><dt>주소</dt><dd class="addr"><span lang="zh-CN">${esc(p.addr)}</span><button class="btn" data-copy="${p.id}">주소 복사</button></dd></div>
         ${p.hours ? `<div><dt>영업시간</dt><dd>${esc(p.hours)}</dd></div>` : ''}
-        ${(p.memos || []).map(([t, v]) => `<div><dt>${esc(t)}</dt><dd>${esc(v)}</dd></div>`).join('')}
+        ${(p.memos || []).filter(([t]) => !TIPK.includes(t)).map(([t, v]) => `<div><dt>${esc(t)}</dt><dd>${esc(v)}</dd></div>`).join('')}
       </dl>
       ${missing(p) ? '' : `<p><a ${app('find', p)}>고덕지도에서 이 가게 정보 찾기</a></p>`}
       <p><a href="${esc(mark(p))}" target="_blank" rel="noopener">앱이 안 열리면: 고덕지도 웹으로 보기</a></p>
@@ -780,13 +1007,24 @@ function render(refit = true) {
   document.querySelectorAll('[data-hood]').forEach(b => b.setAttribute('aria-pressed', b.dataset.hood === S.hood));
   document.querySelectorAll('[data-kind]').forEach(b => b.setAttribute('aria-pressed', b.dataset.kind === S.kind));
   nears().forEach(b => b.setAttribute('aria-pressed', S.near)); $('locbtn')?.setAttribute('aria-pressed', S.near);
+  document.querySelectorAll('.chip.opennow').forEach(b => b.setAttribute('aria-pressed', S.openOnly));
   $('count').innerHTML = `${S.near && me ? '가까운 순' : '장소'} <small>${list.length === P.length ? P.length + '곳' : P.length + '곳 중 ' + list.length + '곳'}</small>`;
   $('list').innerHTML = list.length ? list.map(card).join('') : '<p class="empty">맞는 곳이 없어요. 다른 동네나 종류를 골라 보세요.</p>';
+  deckRender(list);
   if (refit) fit(list);
-  draw(); peek();
+  draw(); peek(); deckMark(S.pick, true);
   window.claude?.hot?.snapshot?.(() => ({hood: S.hood, kind: S.kind, q: S.q}));
 }
 
+// 복사: 새 방식이 막히면(오래된 휴대폰, 권한) 숨은 글상자를 골라 복사하는 옛 방식으로 한 번 더
+async function copyText(s) {
+  try { await navigator.clipboard.writeText(s); return true; } catch {}
+  const ta = document.createElement('textarea'); ta.value = s; ta.setAttribute('readonly', '');
+  ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0;font-size:16px';
+  document.body.append(ta); ta.select(); ta.setSelectionRange(0, s.length);
+  let ok = false; try { ok = document.execCommand('copy'); } catch {}
+  ta.remove(); return ok;
+}
 let tt;
 function toast(t) { const el = $('toast'); el.textContent = t; el.hidden = false; clearTimeout(tt); tt = setTimeout(() => el.hidden = true, Math.min(7000, 1600 + t.length * 60)); }
 // 글자를 상자에 맞추기: 높이 maxH 안에 들어가고 옆으로 넘치지 않는 가장 큰 글자 크기(px)를 찾는다
@@ -818,7 +1056,8 @@ function taxi(p) {
 }
 addEventListener('resize', taxiFit);
 function go(id) {
-  if (!$('c-' + id)) { S.hood = 'all'; S.kind = 'all'; S.q = ''; $('q').value = ''; render(); }
+  if (isFull()) { fullOff(); setTimeout(() => go(id), 80); return; }
+  if (!$('c-' + id)) { S.hood = 'all'; S.kind = 'all'; S.q = ''; S.openOnly = false; $('q').value = ''; render(); }
   const el = $('c-' + id); if (!el) return;
   setOpen(id, true);
   el.scrollIntoView({behavior: smooth(), block: 'start'});
@@ -827,11 +1066,13 @@ function go(id) {
 
 $('q').addEventListener('input', e => { S.q = e.target.value; render(); });
 document.addEventListener('click', async e => {
-  const t = e.target.closest('a,.chip,[data-taxi],[data-copy],[data-go],[data-close],[data-pick],[data-zoom],[data-tg]'); if (!t || t.matches('a')) return;
+  const t = e.target.closest('a,.chip,[data-taxi],[data-copy],[data-copyzh],[data-talk],[data-go],[data-close],[data-pick],[data-zoom],[data-tg]'); if (!t || t.matches('a')) return;
   if (t.matches('.chip')) {
     // 동네·종류·내 근처 버튼(위쪽 두 줄과 얇은 막대가 같은 일을 한다)
     const fromMini = !!t.closest('#mini');
     if (t.matches('.near')) { S.near ? nearOff() : locate(); return; }
+    if (t.matches('.opennow')) S.openOnly = !S.openOnly;
+    else
     if (t.dataset.hood) S.hood = t.dataset.hood; else if (t.dataset.kind) S.kind = t.dataset.kind; else return;
     S.group = null; render();
     // 얇은 막대에서 골랐으면 목록 맨 위로 올려서 바뀐 목록이 바로 보이게 한다
@@ -839,15 +1080,27 @@ document.addEventListener('click', async e => {
     return;
   }
   if (t.dataset.close !== undefined) { S.pick = null; S.group = null; draw(); peek(); return; }
-  if (t.dataset.pick) { S.pick = t.dataset.pick; S.group = null; draw(); peek(); return; }
+  if (t.dataset.pick) { S.pick = t.dataset.pick; S.group = null; draw(); peek(); deckMark(S.pick, true); return; }
   if (t.dataset.zoom !== undefined) { zoomGroup((S.group || []).map(id => BY[id])); return; }
   if (t.dataset.go) { go(t.dataset.go); return; }
   if (t.dataset.tg) { setOpen(t.dataset.tg, !OPEN.has(t.dataset.tg), true); return; }
+  if (t.dataset.talk) { talk(BY[t.dataset.talk]); return; }
+  if (t.dataset.copyzh) {
+    toast(await copyText(BY[t.dataset.copyzh].zh) ? '중국어 이름을 복사했어요. 따종디엔핑, 디디, 알리페이 검색칸에 붙여 넣으세요.' : '복사가 안 됐어요. 카드의 중국어 이름을 길게 눌러 복사하세요.');
+    return;
+  }
   const p = BY[t.dataset.taxi || t.dataset.copy];
   if (t.dataset.taxi) taxi(p);
-  else try { await navigator.clipboard.writeText(p.addr); toast('주소를 복사했어요'); } catch { toast('주소를 길게 눌러 복사하세요'); }
+  else toast(await copyText(p.addr) ? '주소를 복사했어요' : '주소를 길게 눌러 복사하세요');
 });
 $('tx-close').addEventListener('click', () => $('taxi').hidden = true);
+$('tk-close').addEventListener('click', talkClose);
+$('tk-list').addEventListener('click', e => {
+  const b = e.target.closest('.tkp'); if (!b) return;
+  $('tk-list').querySelectorAll('.tkp[aria-pressed=true]').forEach(x => x.setAttribute('aria-pressed', 'false'));
+  b.setAttribute('aria-pressed', 'true'); talkSay(b.dataset.zh, b.dataset.ko);
+});
+addEventListener('resize', talkFit);
 let gFromLink = false;
 const guideSync = () => {
   const on = location.hash === '#guide';
@@ -863,7 +1116,21 @@ $('g-close').addEventListener('click', guideClose);
 $('g-done').addEventListener('click', guideClose);
 addEventListener('hashchange', guideSync);
 guideSync();
-addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (!$('taxi').hidden) $('taxi').hidden = true; else if (!$('guide').hidden) guideClose(); });
+addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (!$('talk').hidden) talkClose(); else if (!$('taxi').hidden) $('taxi').hidden = true; else if (!$('guide').hidden) guideClose(); else if (isFull()) fullOff(); });
+
+// 영업 중 표시는 30초마다 다시 계산해서, 바뀐 곳만 글자와 점을 고친다(‘지금 여는 곳’을 켰으면 목록도 다시)
+function tick() {
+  document.querySelectorAll('[data-peak]').forEach(el => el.hidden = !isPeak());
+  const n = stamp(), key = s => JSON.stringify(stText(s));
+  if (!P.some(p => key(n[p.id]) !== key(ST[p.id]))) return;
+  const memb = S.openOnly && P.some(p => (n[p.id]?.open === true) !== isOpen(p));
+  ST = n;
+  if (memb) { render(false); return; }
+  document.querySelectorAll('[data-o]').forEach(el => { const x = stText(ST[el.dataset.o]); if (x) { el.className = 'stat ' + x[0]; el.lastChild.textContent = x[1]; } });
+  draw();
+}
+setInterval(tick, 30000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });
 addEventListener('claude:export', e => e.detail.setRows('#list', P.map(p => ({
   '이름': p.ko, '중국어 이름': p.zh, '주소': p.addr, '동네': HOOD[p.hood], '종류': KIND[p.kind], '한 줄': p.pitch,
   '평점': p.rating ?? '', '가격': p.price ?? '', '주의': p.caution ?? '', '고덕지도': mark(p), '가는 길': route(p)
