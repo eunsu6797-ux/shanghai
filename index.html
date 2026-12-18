@@ -605,7 +605,10 @@ async function saveCheck() {
 }
 async function saveAll() {
   navigator.storage?.persist?.().catch(() => {});
-  await navigator.serviceWorker.ready.catch(() => {});
+  // 저장 일꾼(sw.js)이 켜져야 인터넷 없이 열린다. 5초 안에 안 켜지면 멈춰 있지 말고 알려 준다.
+  saveUI(0, '저장 준비 중…', '저장하는 중', true);
+  const reg = await Promise.race([navigator.serviceWorker.ready, new Promise(ok => setTimeout(() => ok(null), 5000))]);
+  if (!reg) { saveUI(null, '저장 기능을 켜지 못했어요. 페이지를 새로 고친 뒤 다시 눌러 보세요. 카톡 안에서 열었다면 사파리나 크롬으로 여세요.', '다시 해 보기'); return; }
   const c = await caches.open(FILES), have = new Set((await c.keys()).map(r => r.url));
   const todo = SAVE.files.filter(f => !have.has(abs(f)));
   let done = SAVE_N - todo.length, fail = 0;
