@@ -70,23 +70,35 @@ header p{margin:6px 0 0;font-size:16px;opacity:.92}
 .pin{position:relative;display:grid;place-items:center;width:40px;height:40px}
 .pin i{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#fff;border:3px solid var(--c);box-shadow:0 1px 4px rgb(0 0 0/.45);font-style:normal;font-size:14px;line-height:1}
 .pin.on i{width:36px;height:36px;font-size:19px;outline:3px solid var(--ink)}
-.pin u{position:absolute;top:50%;transform:translateY(-50%);display:none;white-space:nowrap;text-decoration:none;background:var(--card);color:var(--ink);font-size:13px;font-weight:700;line-height:18px;padding:1px 7px 1px 6px;border-left:3px solid var(--c);border-radius:4px 9px 9px 4px;box-shadow:0 1px 4px rgb(0 0 0/.3)}
-.pin u[data-side=r]{display:block;left:calc(50% + 17px)}
-.pin u[data-side=l]{display:block;right:calc(50% + 17px)}
-#map.far .pin i{width:20px;height:20px;border-width:2.5px;font-size:10px}
-#map.far .pin u[data-side=r]{left:calc(50% + 13px)}
-#map.far .pin u[data-side=l]{right:calc(50% + 13px)}
+/* 바탕 지도는 연하게 깔아서, 우리가 고른 가게 점과 이름이 먼저 눈에 들어오게 한다 */
+.leaflet-tile-pane{opacity:.5;filter:saturate(.45)}
+:root[data-theme=dark] .leaflet-tile-pane{opacity:.6}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .leaflet-tile-pane{opacity:.6}}
+/* 이름표: 점 오른쪽, 왼쪽, 아래, 위 중 빈 곳에 붙는다(place()가 고른다). --g는 점 가운데에서 이름표까지 거리 */
+.pin{--g:17px}
+:is(.pin,.clu) u{position:absolute;top:50%;transform:translateY(-50%);display:none;white-space:nowrap;text-decoration:none;background:var(--card);color:var(--ink);font-size:14px;font-weight:700;line-height:19px;padding:1px 7px 1px 6px;border-left:3px solid var(--c);border-radius:4px 9px 9px 4px;box-shadow:0 1px 4px rgb(0 0 0/.3)}
+:is(.pin,.clu) u[data-side=r]{display:block;left:calc(50% + var(--g))}
+:is(.pin,.clu) u[data-side=l]{display:block;right:calc(50% + var(--g))}
+:is(.pin,.clu) u[data-side=b]{display:block;top:calc(50% + var(--g) - 3px);left:50%;transform:translateX(calc(-50% + var(--dx,0px)))}
+:is(.pin,.clu) u[data-side=t]{display:block;top:auto;bottom:calc(50% + var(--g) - 3px);left:50%;transform:translateX(calc(-50% + var(--dx,0px)))}
+.clu u em{font-style:normal;font-weight:600;color:var(--soft);margin-left:4px}
+#map.far .pin{--g:13px}
+#map.far .pin i{width:22px;height:22px;border-width:2.5px;font-size:11px}
 .chip .dot{display:inline-block;width:11px;height:11px;border-radius:50%;background:var(--c);margin-right:6px;vertical-align:0}
 .chip[aria-pressed=true] .dot{background:#fff}
 .chip .ic{margin-right:5px;font-size:15px}
 .pin b{position:absolute;bottom:42px;left:50%;transform:translateX(-50%);white-space:nowrap;background:var(--card);color:var(--ink);font-size:15px;font-weight:800;padding:3px 10px;border-radius:10px;box-shadow:0 2px 8px rgb(0 0 0/.25)}
 .nomap{margin:0;padding:40px 20px;text-align:center;color:var(--soft)}
 /* 가까이 모인 점은 숫자 동그라미로 묶는다. 한 동네만 모였으면 그 동네 색, 섞였으면 짙은 색 */
-.clu{display:grid;place-items:center;width:44px;height:44px;cursor:pointer}
+.clu{position:relative;display:grid;place-items:center;width:44px;height:44px;cursor:pointer;--c:var(--s);--g:calc(var(--d,34px) / 2 + 4px)}
 .clu i{display:grid;place-items:center;width:var(--d,34px);height:var(--d,34px);border-radius:50%;background:var(--s);color:#fff;border:2.5px solid #fff;box-shadow:0 0 0 2px var(--s),0 2px 6px rgb(0 0 0/.4);font:800 15px/1 -apple-system,BlinkMacSystemFont,sans-serif;font-style:normal}
-.pick{list-style:none;margin:6px 0 0;padding:0;grid-column:1/-1;display:grid;gap:6px;max-height:min(46vh,260px);overflow:auto}
-.pick button{display:flex;align-items:center;gap:10px;width:100%;min-height:46px;padding:4px 12px;border-radius:12px;border:1px solid var(--hair);background:var(--bg);text-align:left;cursor:pointer}
-.pick .pi{display:grid;place-items:center;flex:none;width:28px;height:28px;border-radius:50%;background:#fff;border:3px solid var(--c);font-size:14px}
+/* 숫자 묶음 목록: 지도 칸 안에 다 들어가게 줄을 납작하게. 넘치면 아래 끝을 흐리게 해서 더 있다는 걸 보여 준다 */
+.pick{list-style:none;margin:4px 0 0;padding:0;grid-column:1/-1;display:grid;gap:4px;max-height:calc(min(54vh,560px) - 116px);overflow:auto;overscroll-behavior:contain}
+.pick.tail{-webkit-mask-image:linear-gradient(#000 calc(100% - 28px),transparent);mask-image:linear-gradient(#000 calc(100% - 28px),transparent)}
+.pick button{display:flex;align-items:center;gap:10px;width:100%;min-height:42px;padding:3px 12px;border-radius:12px;border:1px solid var(--hair);background:var(--bg);text-align:left;cursor:pointer}
+.pick button>span:last-child{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pick .pi{display:grid;place-items:center;flex:none;width:26px;height:26px;border-radius:50%;background:#fff;border:3px solid var(--c);font-size:13px}
+.zoomlink{display:inline-flex;align-items:center;min-height:30px;padding:0;margin:0;border:0;background:none;color:var(--road);font-size:15px;font-weight:700;cursor:pointer}
 .peek .pick b{font-size:16px}
 .peek .pick small{display:inline;margin-left:6px;font-size:13px;color:var(--soft)}
 .peek{position:absolute;z-index:2;left:12px;right:12px;bottom:12px;max-width:520px;margin:0 auto;background:var(--card);border-radius:16px;padding:12px 12px 12px 16px;box-shadow:0 6px 24px rgb(0 0 0/.18);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center}
@@ -96,8 +108,6 @@ header p{margin:6px 0 0;font-size:16px;opacity:.92}
 .peek .row{grid-column:1/-1;display:flex;gap:8px;margin-top:6px}
 .peek .row>*{flex:1}
 .x{width:44px;height:44px;border:0;border-radius:22px;background:transparent;font-size:22px;line-height:1;cursor:pointer;color:var(--soft)}
-.maphint.gone{opacity:0;transition:opacity .4s}
-.maphint{position:absolute;z-index:2;left:12px;top:10px;margin:0;font-size:13px;color:var(--soft);background:color-mix(in srgb,var(--land) 85%,transparent);padding:2px 8px;border-radius:8px;pointer-events:none}
 
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 14px;border-radius:12px;border:1.5px solid var(--road);background:transparent;color:var(--road);font-size:15px;font-weight:700;text-decoration:none;cursor:pointer;text-align:center;line-height:1.2}
 .btn.main{background:var(--road);color:var(--onroad)}
@@ -231,8 +241,7 @@ footer p{margin:0 0 6px}
 </div>
 
 <section class="mapbox" aria-label="장소 지도">
-  <div id="map" role="region" aria-label="상하이 지도. 두 손가락으로 확대하고, 점을 누르면 그 장소가 떠요. 숫자는 가까이 모인 곳이에요."></div>
-  <p class="maphint">숫자를 누르면 풀려요 · 점을 누르면 가게가 떠요</p>
+  <div id="map" role="region" aria-label="상하이 지도. 두 손가락으로 확대하고, 점을 누르면 그 장소가 떠요. 숫자는 가까이 모인 곳이고, 누르면 목록이 떠요."></div>
   <div class="peek" id="peek" hidden></div>
 </section>
 
@@ -292,7 +301,7 @@ footer p{margin:0 0 6px}
       <div><dt>기사님께 보여주기</dt><dd>택시에서 기사님께 화면을 그대로 보여 주세요. 중국어 가게 이름과 주소가 크게 나와요.</dd></div>
       <div><dt>📍 내 근처</dt><dd>지금 있는 곳에서 가까운 순으로 줄을 세우고, 걸어서 몇 분인지 보여 줘요. 다시 누르면 꺼져요.</dd></div>
       <div><dt>걸어서 가까운 곳</dt><dd>가게마다 근처에 같이 들르기 좋은 곳이 나와요. 누르면 그 가게로 넘어가요.</dd></div>
-      <div><dt>지도</dt><dd>점 테두리 색은 동네, 점 안 그림은 종류(🍴 밥, ☕ 카페·간식, 📷 볼거리, 🌙 쉬기·밤)예요. 가까이 모인 곳은 숫자 동그라미로 묶여 있어요. 누르거나 확대하면 풀려요.</dd></div>
+      <div><dt>지도</dt><dd>점 테두리 색은 동네, 점 안 그림은 종류(🍴 밥, ☕ 카페·간식, 📷 볼거리, 🌙 쉬기·밤)예요. 가까이 모인 곳은 숫자 동그라미로 묶여 있어요. 누르면 거기 있는 가게 목록이 뜨고, 확대하면 풀려요.</dd></div>
     </dl>
     <button class="btn main gdone" id="g-done" type="button">장소 보러 가기</button>
   </div>
@@ -453,12 +462,9 @@ if (window.L) {
   map.on('click', () => { if (S.pick || S.group) { S.pick = null; S.group = null; draw(); peek(); } });
   map.on('zoomend', () => { recluster(); place(); });
   map.on('moveend resize', place);
-  // 안내 글이 위쪽 이름표를 가리지 않게, 지도를 한 번 만지면 숨긴다.
-  $('map').addEventListener('pointerdown', () => document.querySelector('.maphint').classList.add('gone'), {once: true});
   const mapResize = new ResizeObserver(() => { map.invalidateSize(); if (needFit) { const l = needFit; needFit = null; fit(l); } });
   mapResize.observe($('map'));
 } else {
-  document.querySelector('.maphint').hidden = true;
   $('map').innerHTML = '<p class="nomap">지도를 불러오지 못했어요. 아래 목록의 고덕지도 버튼은 그대로 쓸 수 있어요.</p>';
 }
 
@@ -502,7 +508,7 @@ function draw() {
 
 // 겹치는 점 묶기: 같은 확대 단계의 화면 좌표에서 D px보다 가까운 점들을 한 묶음으로 한다(지도를 밀어도 안 바뀐다).
 // 점 하나가 누르는 자리 40px이라서, 그보다 가까우면 하나를 눌렀는데 다른 게 열린다.
-const isFar = z => z < -1.5;
+const isFar = z => z < -3.25;
 function grouping(ps, z) {
   const D = isFar(z) ? 36 : 42, gs = [];
   for (const p of ps) {
@@ -522,9 +528,14 @@ function grouping(ps, z) {
   return gs;
 }
 const MIX = '#33454A';
+// 묶음의 대표 이름: 볼거리(눈에 띄는 곳)를 먼저, 없으면 목록 순서대로 첫 곳. 이름표는 ‘대표 이름 외 N곳’
+const KORD = {sight: 0, meal: 1, cafe: 2, rest: 3};
+const lead = ps => [...ps].sort((a, b) => KORD[a.kind] - KORD[b.kind])[0];
+const gSize = ps => ps.length >= 10 ? 42 : ps.length >= 5 ? 38 : 34;
 const gIcon = ps => {
-  const s = new Set(ps.map(p => p.hood)).size === 1 ? SIGN[ps[0].hood] : MIX, d = ps.length >= 10 ? 42 : ps.length >= 5 ? 38 : 34;
-  return L.divIcon({className: 'pinbox', iconSize: [44, 44], iconAnchor: [22, 22], html: `<span class="clu" style="--s:${s};--d:${d}px"><i>${ps.length}</i></span>`});
+  const s = new Set(ps.map(p => p.hood)).size === 1 ? SIGN[ps[0].hood] : MIX;
+  return L.divIcon({className: 'pinbox', iconSize: [44, 44], iconAnchor: [22, 22],
+    html: `<span class="clu" style="--s:${s};--d:${gSize(ps)}px"><i>${ps.length}</i><u>${esc(lead(ps).ko)}<em>외 ${ps.length - 1}곳</em></u></span>`});
 };
 let groups = [], gMarks = [];
 function recluster() {
@@ -539,21 +550,27 @@ function recluster() {
     g.ll = map.unproject(g.q, z);
     const m = L.marker(g.ll, {icon: gIcon(g.ps), title: `${g.ps.length}곳: ${g.ps.map(p => p.ko).join(', ')}`, keyboard: true, zIndexOffset: 500});
     m.on('click', e => { L.DomEvent.stopPropagation(e); openGroup(g.ps); });
+    g.m = m;
     gMarks.push(m.addTo(map));
   }
   for (const p of P) { const m = pins[p.id]; if (!single.has(p.id)) m.remove(); else if (!map.hasLayer(m)) m.addTo(map); }
 }
-// 숫자를 누르면: 풀릴 만큼만 확대하고, 끝까지 확대해도 겹치면(같은 건물 등) 고르는 목록을 띄운다
-function openGroup(ps) {
-  const b = L.latLngBounds(ps.map(at)), z0 = map.getZoom(), top = map.getMaxZoom();
-  let z = null;
-  for (let t = z0 + 0.5; t <= top; t += 0.25) if (grouping(ps, t).length > 1) { z = t; break; }
-  if (z == null) { S.pick = null; S.group = ps.map(p => p.id); draw(); peek(); return; }
-  // 풀리는 단계보다 조금 더(이름표 자리), 다만 묶였던 곳이 다 화면에 들어가는 만큼까지만
-  const fitZ = map.getBoundsZoom(b, false, L.point(90, 170));
-  z = Math.max(z, Math.min(z + 0.75, fitZ, top));
+// 숫자를 누르면 거기 모인 가게 목록을 띄운다(이름을 보고 고르면 그 가게가 뜬다)
+function openGroup(ps) { S.pick = null; S.group = ps.map(p => p.id); draw(); peek(); }
+// 묶음이 풀릴 만큼만 확대한다. 끝까지 확대해도 겹치면(같은 건물 등) null
+function splitZoom(ps) {
+  const z0 = map.getZoom(), top = map.getMaxZoom();
+  for (let t = z0 + 0.5; t <= top; t += 0.25) if (grouping(ps, t).length > 1) {
+    // 풀리는 단계보다 조금 더(이름표 자리), 다만 묶였던 곳이 다 화면에 들어가는 만큼까지만
+    const fitZ = map.getBoundsZoom(L.latLngBounds(ps.map(at)), false, L.point(90, 170));
+    return Math.max(t, Math.min(t + 0.75, fitZ, top));
+  }
+  return null;
+}
+function zoomGroup(ps) {
+  const z = splitZoom(ps); if (z == null) return;
   S.group = null; peek();
-  map.flyTo(b.getCenter(), z, {duration: 0.5, animate: !matchMedia('(prefers-reduced-motion: reduce)').matches});
+  map.flyTo(L.latLngBounds(ps.map(at)).getCenter(), z, {duration: 0.5, animate: !matchMedia('(prefers-reduced-motion: reduce)').matches});
 }
 
 // 내 위치 점과 오차 범위(옅은 원). 지도 단위가 미터라서 오차(m)를 그대로 반지름으로 쓴다.
@@ -603,46 +620,88 @@ function nearOff() {
 // 내 근처를 켜면 목록 맨 위(가장 가까운 곳)가 보이게 지도 아래로 살짝 내려 준다
 function go1() { const c = document.querySelector('#list .card'); if (c && innerWidth < 900) toast(`가장 가까운 곳: ${c.querySelector('h3').textContent} · ${c.querySelector('.dist')?.textContent.replace('📍 여기서 ', '') || ''}`); }
 
-// 가게 이름표: 점 오른쪽에, 안 되면 왼쪽에 붙인다. 다른 이름표나 점과 겹치면 숨긴다.
-// 멀리 볼 때는 몇 개만, 확대할수록 더 많이 보인다. 고른 가게는 점 위에 큰 이름이 따로 뜬다.
+// 이름표: 가게 점과 숫자 묶음마다 오른쪽 → 왼쪽 → 아래 → 위 차례로 빈 곳을 찾아 붙인다.
+// 다른 이름표, 점, 지도 가장자리, 오른쪽 위 버튼과 겹치면 다음 자리를 보고, 다 막히면 숨긴다.
+// 숫자 묶음 이름표(‘누구 외 N곳’)를 먼저 놓는다. 이름 없는 숫자가 가장 헷갈리기 때문이다.
 const measure = document.createElement('canvas').getContext('2d');
+const textW = (s, font) => { measure.font = font; return measure.measureText(s).width; };
+const FONT = '-apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif';
 const labelW = {};
 function place() {
   if (!map || map.getZoom() === undefined) return;
-  const far = isFar(map.getZoom()), R = far ? 10 : 14, size = map.getSize();
+  const far = isFar(map.getZoom()), R = far ? 11 : 14, size = map.getSize();
   $('map').classList.toggle('far', far);
-  measure.font = '700 13px -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif';
-  // 이름표는 따로 떠 있는 점에만 붙이고, 숫자 묶음은 가리지 않게 피한다
-  const list = shown().filter(p => map.hasLayer(pins[p.id])), at2 = p => map.latLngToContainerPoint(at(p));
-  const dots = list.map(p => { const c = at2(p); return {p, c, b: [c.x - R, c.y - R, c.x + R, c.y + R]}; });
-  const lumps = groups.filter(g => g.ll).map(g => { const c = map.latLngToContainerPoint(g.ll); return [c.x - 21, c.y - 21, c.x + 21, c.y + 21]; });
+  const at2 = ll => map.latLngToContainerPoint(ll);
+  const items = [];
+  // 화면 안에 있는 점과 묶음에만 이름을 붙인다(밖에 있는 점 이름이 가장자리에 걸리지 않게)
+  const inView = c => c.x >= 0 && c.x <= size.x && c.y >= 0 && c.y <= size.y;
+  for (const g of groups) if (g.ll && g.m?.getElement()) {
+    const r = gSize(g.ps) / 2 + 2, rep = lead(g.ps), key = 'g:' + rep.id + ':' + g.ps.length;
+    const w = labelW[key] ??= Math.ceil(textW(rep.ko, '700 14px ' + FONT) + textW(`외 ${g.ps.length - 1}곳`, '600 14px ' + FONT)) + 22;
+    const u = g.m.getElement().querySelector('u'), c = at2(g.ll);
+    if (inView(c)) items.push({c, r, g: r + 2, w, u, big: g.ps.length}); else delete u.dataset.side;
+  }
+  items.sort((a, b) => b.big - a.big);
+  for (const p of shown()) if (map.hasLayer(pins[p.id])) {
+    const w = labelW[p.id] ??= Math.ceil(textW(p.ko, '700 14px ' + FONT)) + 18;
+    const u = pins[p.id].getElement()?.querySelector('u'), c = at2(at(p));
+    if (inView(c)) items.push({c, r: R, g: R + 3, w, u, id: p.id}); else if (u) delete u.dataset.side;
+  }
   const over = (b, o) => b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1];
-  const used = [], hit = (b, self) => b[0] < 2 || b[2] > size.x - 2 || used.some(u => over(b, u)) ||
-    dots.some(d => d.p !== self && over(b, d.b)) || lumps.some(o => over(b, o));
-  // 오른쪽 위 확대·축소·내 위치 버튼 자리는 비워 둔다
-  used.push([size.x - 60, 0, size.x, 166]);
-  const pick = dots.find(d => d.p.id === S.pick);
-  if (pick) used.push([pick.c.x - 90, pick.c.y - 62, pick.c.x + 90, pick.c.y - 18]);
-  for (const {p, c} of dots) {
-    const u = pins[p.id].getElement()?.querySelector('u');
-    if (!u) continue;
-    const w = labelW[p.id] ??= Math.ceil(measure.measureText(p.ko).width) + 18, gap = R + 3;
-    const right = [c.x + gap, c.y - 10, c.x + gap + w, c.y + 10], left = [c.x - gap - w, c.y - 10, c.x - gap, c.y + 10];
-    const side = !hit(right, p) ? 'r' : !hit(left, p) ? 'l' : '';
-    if (side) used.push(side === 'r' ? right : left);
-    if (side) u.dataset.side = side; else delete u.dataset.side;
+  const dots = items.map(it => [it.c.x - it.r, it.c.y - it.r, it.c.x + it.r, it.c.y + it.r]);
+  // 오른쪽 위 확대·축소·내 위치 버튼 자리와 왼쪽 아래 출처 글자 자리는 비워 둔다
+  const fixed = [[size.x - 60, 0, size.x, 166], [0, size.y - 22, 130, size.y]];
+  const pick = items.find(it => it.id && it.id === S.pick);
+  if (pick) fixed.push([pick.c.x - 90, pick.c.y - 62, pick.c.x + 90, pick.c.y - 18]);
+  const H = 11;
+  // 붙일 수 있는 자리: 오른쪽, 왼쪽, 아래 가운데, 위 가운데, 그다음 아래·위에서 왼쪽이나 오른쪽으로 비켜 앉기
+  // (비켜 앉아도 이름표가 점 바로 밑·위에 걸치게 해서 어느 점 이름인지 알 수 있게 한다)
+  const spotsOf = ({c, g, w}) => {
+    const out = [{s: 'r', r: [c.x + g, c.y - H, c.x + g + w, c.y + H], dx: 0}, {s: 'l', r: [c.x - g - w, c.y - H, c.x - g, c.y + H], dx: 0}];
+    const yb = [c.y + g - 3, c.y + g - 3 + 2 * H], yt = [c.y - g + 3 - 2 * H, c.y - g + 3];
+    for (const dx of [0, 8 - w / 2, w / 2 - 8]) for (const [s, y] of [['b', yb], ['t', yt]])
+      out.push({s, r: [c.x - w / 2 + dx, y[0], c.x + w / 2 + dx, y[1]], dx});
+    return out;
+  };
+  const placed = new Map();
+  const blocked = (b, i) => b[0] < 2 || b[2] > size.x - 2 || b[1] < 2 || b[3] > size.y - 2 || fixed.some(u => over(b, u)) || dots.some((d, j) => j !== i && over(b, d));
+  const hit = (b, i) => blocked(b, i) || [...placed.values()].some(r => over(b, r));
+  items.forEach((it, i) => {
+    if (!it.u) return;
+    it.sp = spotsOf(it); it.at = it.sp.find(o => !hit(o.r, i));
+    if (it.at) placed.set(i, it.at.r);
+  });
+  // 자리를 못 찾은 이름표: 막고 있는 이름표가 하나뿐이면 그 이름표를 다른 빈 자리로 옮겨 본다
+  items.forEach((it, i) => {
+    if (!it.u || placed.has(i)) return;
+    for (const sp of it.sp) {
+      const b = sp.r; if (blocked(b, i)) continue;
+      const by = [...placed].filter(([, r]) => over(b, r)); if (by.length !== 1) continue;
+      const [j, old] = by[0], o = items[j]; placed.delete(j);
+      const alt = o.sp.find(s2 => s2 !== o.at && !hit(s2.r, j) && !over(s2.r, b));
+      if (alt) { o.at = alt; placed.set(j, alt.r); it.at = sp; placed.set(i, b); break; }
+      placed.set(j, old);
+    }
+  });
+  for (const it of items) {
+    if (!it.u) continue;
+    if (!it.at) { delete it.u.dataset.side; continue; }
+    it.u.dataset.side = it.at.s; it.u.style.setProperty('--dx', it.at.dx + 'px');
   }
 }
 
 function peek() {
   const el = $('peek');
-  // 숫자 묶음을 끝까지 확대해도 겹칠 때(같은 건물 등): 그 자리에 있는 곳을 골라서 열게 한다
+  // 숫자 묶음을 눌렀을 때: 거기 모인 가게 이름 목록. 누르면 그 가게가 뜬다. 확대해서 풀 수 있으면 버튼도 단다.
   const grp = (S.group || []).map(id => BY[id]).filter(p => p && shown().includes(p));
   if (grp.length > 1) {
     el.hidden = false;
-    el.innerHTML = `<div><b>여기 ${grp.length}곳이 모여 있어요</b><small>같은 건물이거나 아주 가까워요. 골라 보세요.</small></div>
+    const canZoom = map && splitZoom(grp) != null;
+    el.innerHTML = `<div><b>여기 ${grp.length}곳이 모여 있어요</b>${canZoom ? '<button class="zoomlink" type="button" data-zoom>지도에서 크게 보기 ›</button>' : '<small>같은 건물이거나 아주 가까워요</small>'}</div>
       <button class="x" data-close aria-label="닫기">✕</button>
       <ul class="pick">${grp.map(p => `<li><button type="button" data-pick="${p.id}" style="--c:var(--h-${p.hood})"><span class="pi" aria-hidden="true">${ICON[p.kind]}</span><span><b>${esc(p.ko)}</b><small lang="zh-CN">${esc(p.zh)}</small></span></button></li>`).join('')}</ul>`;
+    const ul = el.querySelector('.pick'), more = () => ul.classList.toggle('tail', ul.scrollTop + ul.clientHeight < ul.scrollHeight - 2);
+    more(); ul.addEventListener('scroll', more, {passive: true});
     return;
   }
   S.group = null;
@@ -768,7 +827,7 @@ function go(id) {
 
 $('q').addEventListener('input', e => { S.q = e.target.value; render(); });
 document.addEventListener('click', async e => {
-  const t = e.target.closest('a,.chip,[data-taxi],[data-copy],[data-go],[data-close],[data-pick],[data-tg]'); if (!t || t.matches('a')) return;
+  const t = e.target.closest('a,.chip,[data-taxi],[data-copy],[data-go],[data-close],[data-pick],[data-zoom],[data-tg]'); if (!t || t.matches('a')) return;
   if (t.matches('.chip')) {
     // 동네·종류·내 근처 버튼(위쪽 두 줄과 얇은 막대가 같은 일을 한다)
     const fromMini = !!t.closest('#mini');
@@ -781,6 +840,7 @@ document.addEventListener('click', async e => {
   }
   if (t.dataset.close !== undefined) { S.pick = null; S.group = null; draw(); peek(); return; }
   if (t.dataset.pick) { S.pick = t.dataset.pick; S.group = null; draw(); peek(); return; }
+  if (t.dataset.zoom !== undefined) { zoomGroup((S.group || []).map(id => BY[id])); return; }
   if (t.dataset.go) { go(t.dataset.go); return; }
   if (t.dataset.tg) { setOpen(t.dataset.tg, !OPEN.has(t.dataset.tg), true); return; }
   const p = BY[t.dataset.taxi || t.dataset.copy];
