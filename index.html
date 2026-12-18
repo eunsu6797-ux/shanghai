@@ -79,13 +79,6 @@ header p{margin:6px 0 0;font-size:16px;opacity:.92}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 14px;border-radius:12px;border:1.5px solid var(--road);background:transparent;color:var(--road);font-size:15px;font-weight:700;text-decoration:none;cursor:pointer;text-align:center;line-height:1.2}
 .btn.main{background:var(--road);color:var(--onroad)}
 
-.how{background:var(--card);border-bottom:1px solid var(--hair)}
-.how .wrap{padding-block:20px;display:grid;gap:14px}
-.how h2{margin:0;font-size:20px}
-.steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
-.steps li{display:grid;grid-template-columns:30px minmax(0,1fr);gap:10px;align-items:start;font-size:15px;line-height:1.5}
-.steps span{width:30px;height:30px;border-radius:15px;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-weight:800;font-size:15px}
-.steps a{font-weight:700}
 
 main .wrap{padding-block:20px 8px}
 .head{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:14px}
@@ -145,9 +138,27 @@ footer p{margin:0 0 6px}
 @keyframes pulse{50%{box-shadow:0 0 0 10px rgb(26 115 232/.12),0 1px 4px rgb(0 0 0/.4)}}
 .locbtn{display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:4px;background:var(--card);color:var(--ink);cursor:pointer}
 .locbtn[aria-pressed=true]{color:#1A73E8}
-.prep{display:grid;gap:10px;padding:14px 16px;border-radius:14px;background:var(--bg);border:1px solid var(--hair)}
-.prep b{font-size:17px}
-.prep p{margin:4px 0 0;font-size:15px}
+.prep{display:grid;gap:10px;padding:14px;margin-top:10px;border-radius:14px;background:var(--bg);border:1px solid var(--hair)}
+.prep p{margin:0;font-size:15px}
+.gbtn{margin-left:auto;flex:none;display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:22px;border:1.5px solid rgb(255 255 255/.85);color:#fff;text-decoration:none;font-weight:700;font-size:15px;white-space:nowrap}
+#guide{position:fixed;inset:0;z-index:15;background:var(--bg);overflow:auto;overscroll-behavior:contain}
+#guide[hidden]{display:none}
+.gtop{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;padding:8px 10px 8px 20px;background:var(--top);color:#fff}
+.gtop h2{margin:0;font-size:20px}
+.gtop .x{color:#fff}
+.gbody{max-width:720px;margin:0 auto;padding:16px 16px 48px;display:grid;gap:12px}
+.gintro{margin:0;color:var(--soft);font-size:15px}
+.gstep{background:var(--card);border-radius:16px;padding:16px;display:grid;grid-template-columns:32px minmax(0,1fr);gap:6px 12px;align-items:center}
+.gstep>span{width:32px;height:32px;border-radius:16px;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-weight:800}
+.gstep h3{margin:0;font-size:18px}
+.gc{grid-column:2;font-size:15px}
+.gc p{margin:0}
+.gc ul{margin:6px 0 0;padding-left:18px;display:grid;gap:6px}
+.glinks{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px!important}
+.gsub{margin:14px 0 0;font-size:20px}
+.guse{background:var(--card);border-radius:16px;padding:16px;margin:0;gap:12px}
+.gdone{margin-top:6px}
+@media(max-width:380px){.gstep{grid-template-columns:minmax(0,1fr)}.gc{grid-column:1}}
 .prep .btn{justify-self:start;padding:0 20px}
 .prep .btn:disabled{opacity:.6;cursor:default}
 .meter{height:8px;border-radius:4px;background:var(--hair);overflow:hidden}
@@ -166,6 +177,7 @@ footer p{margin:0 0 6px}
     <h1>넷이서 상하이</h1>
     <p>가고 싶은 곳 26곳이에요. 버튼을 누르면 고덕지도(高德地图)로 넘어가요.</p>
   </div>
+  <a class="gbtn" href="#guide" id="gopen">설정 방법</a>
 </div></header>
 
 <div class="bar">
@@ -178,24 +190,6 @@ footer p{margin:0 0 6px}
   <p class="maphint">확대하면 이름이 더 보여요 · 점을 누르면 가게가 떠요</p>
   <div class="peek" id="peek" hidden></div>
 </section>
-
-<section class="how" aria-labelledby="how-h"><div class="wrap">
-  <div class="prep" id="prep">
-    <div><b>중국 가기 전에: 인터넷 없어도 열리게 저장</b>
-    <p id="save-msg">지도와 사진을 폰에 저장해 두면, 중국에서 인터넷이 안 될 때도 이 페이지가 열려요.</p></div>
-    <div class="meter" id="save-bar" hidden><i></i></div>
-    <button class="btn main" id="save" type="button">저장하기</button>
-    <p class="tip" id="save-tip" hidden></p>
-  </div>
-  <h2 id="how-h">이렇게 열려요</h2>
-  <ol class="steps">
-    <li><span>1</span><div>폰에 고덕지도 앱을 깔아 두세요. <a href="https://apps.apple.com/kr/app/id461703208" target="_blank" rel="noopener">아이폰 앱스토어</a> · <a href="https://play.google.com/store/apps/details?id=com.autonavi.minimap" target="_blank" rel="noopener">갤럭시 플레이스토어</a>. 로그인은 필요 없어요.</div></li>
-    <li><span>2</span><div><b>고덕지도로 열기</b>: 고덕지도 앱에서 그 자리가 바로 열려요. 아이폰은 ‘Amap에서 열겠습니까?’가 뜨면 ‘열기’를 누르세요. 앱이 안 열리면 가게의 ‘더 보기’에서 ‘고덕지도 웹으로 보기’를 누르세요.</div></li>
-    <li><span>3</span><div><b>가는 길</b>: 고덕지도 앱에서 내 위치부터 지하철·버스 길을 바로 찾아 줘요. 위쪽 <b>📍 내 근처</b>를 누르면 지금 있는 곳에서 가까운 순으로 보여요.</div></li>
-    <li><span>4</span><div>카톡 안에서 이 페이지를 열었다면, 화면의 메뉴에서 ‘다른 브라우저로 열기’를 눌러 사파리나 크롬으로 여세요.</div></li>
-    <li><span>5</span><div>중국에서는 와이파이를 끄고 eSIM 데이터로 여세요. 위에서 저장해 두면 인터넷이 안 될 때도 이 페이지와 지도는 열려요. 고덕지도 길 찾기는 인터넷이 있어야 해요.</div></li>
-  </ol>
-</div></section>
 
 <main><div class="wrap">
   <div class="head">
@@ -211,6 +205,52 @@ footer p{margin:0 0 6px}
   <p>지도 자료 © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> 기여자</p>
 </div></footer>
 
+<div id="guide" hidden role="dialog" aria-modal="true" aria-labelledby="g-h">
+  <div class="gtop"><h2 id="g-h">설정 방법</h2><button class="x" id="g-close" type="button" aria-label="닫기">✕</button></div>
+  <div class="gbody">
+    <p class="gintro">여행 전에 한 번만 해 두면 돼요. 아이폰·갤럭시 모두 같은 순서예요.</p>
+
+    <section class="gstep"><span>1</span><h3>고덕지도 앱 깔기</h3>
+      <div class="gc"><p>가게 위치와 길 찾기는 고덕지도(高德地图) 앱으로 열려요. 로그인은 필요 없어요.</p>
+      <p class="glinks"><a class="btn" href="https://apps.apple.com/kr/app/id461703208" target="_blank" rel="noopener">아이폰 앱스토어</a><a class="btn" href="https://play.google.com/store/apps/details?id=com.autonavi.minimap" target="_blank" rel="noopener">갤럭시 플레이스토어</a></p></div></section>
+
+    <section class="gstep"><span>2</span><h3>이 페이지를 홈 화면에 추가</h3>
+      <div class="gc"><p>앱처럼 아이콘을 눌러 바로 열 수 있어요.</p>
+      <ul><li><b>아이폰</b>: 사파리 아래 공유 버튼(□↑) → ‘홈 화면에 추가’ → ‘추가’</li>
+      <li><b>갤럭시</b>: 크롬 오른쪽 위 메뉴(⋮) → ‘홈 화면에 추가’(또는 ‘앱 설치’)</li>
+      <li>카톡으로 받은 링크라면 먼저 카톡 화면의 메뉴에서 ‘다른 브라우저로 열기’를 눌러 사파리나 크롬으로 여세요.</li></ul></div></section>
+
+    <section class="gstep"><span>3</span><h3>인터넷 없어도 열리게 저장</h3>
+      <div class="gc"><p>아이폰은 2번에서 만든 홈 화면 아이콘으로 열고 누르세요. 와이파이에서 하세요.</p>
+      <div class="prep" id="prep">
+        <p id="save-msg">지도와 사진을 폰에 저장해 두면, 중국에서 인터넷이 안 될 때도 이 페이지가 열려요.</p>
+        <div class="meter" id="save-bar" hidden><i></i></div>
+        <button class="btn main" id="save" type="button">저장하기</button>
+        <p class="tip" id="save-tip" hidden></p>
+      </div></div></section>
+
+    <section class="gstep"><span>4</span><h3>위치 허용</h3>
+      <div class="gc"><p>장소 화면 위쪽 <b>📍 내 근처</b>를 처음 누르면 위치를 써도 되는지 물어봐요. ‘허용’을 누르세요.</p>
+      <ul><li><b>아이폰</b>에서 안 물어보고 꺼져 있으면: 설정 → 개인정보 보호 및 보안 → 위치 서비스 → Safari 웹 사이트 → ‘앱을 사용하는 동안’</li>
+      <li><b>갤럭시</b>: 주소창 왼쪽 아이콘 → 권한 → 위치 허용</li></ul></div></section>
+
+    <section class="gstep"><span>5</span><h3>중국에 가서</h3>
+      <div class="gc"><ul><li>와이파이를 끄고 eSIM 데이터로 여세요. 중국 와이파이로는 이 페이지가 안 열릴 수 있어요.</li>
+      <li>3번에서 저장해 뒀으면 인터넷이 안 될 때도 페이지와 지도는 열려요.</li>
+      <li>고덕지도 길 찾기는 인터넷이 있어야 해요.</li></ul></div></section>
+
+    <h2 class="gsub">이렇게 써요</h2>
+    <dl class="guse">
+      <div><dt>고덕지도로 열기</dt><dd>고덕지도 앱에서 그 가게 자리가 바로 열려요. 아이폰은 ‘Amap에서 열겠습니까?’가 뜨면 ‘열기’. 앱이 안 열리면 가게의 ‘더 보기’ → ‘고덕지도 웹으로 보기’.</dd></div>
+      <div><dt>가는 길</dt><dd>고덕지도 앱에서 내 위치부터 지하철·버스 길을 찾아 줘요.</dd></div>
+      <div><dt>기사님께 보여주기</dt><dd>택시에서 기사님께 화면을 그대로 보여 주세요. 중국어 가게 이름과 주소가 크게 나와요.</dd></div>
+      <div><dt>📍 내 근처</dt><dd>지금 있는 곳에서 가까운 순으로 줄을 세우고, 걸어서 몇 분인지 보여 줘요. 다시 누르면 꺼져요.</dd></div>
+      <div><dt>걸어서 가까운 곳</dt><dd>가게마다 근처에 같이 들르기 좋은 곳이 나와요. 누르면 그 가게로 넘어가요.</dd></div>
+      <div><dt>지도</dt><dd>점 테두리 색은 동네, 점 안 그림은 종류(🍴 밥, ☕ 카페·간식, 📷 볼거리, 🌙 쉬기·밤)예요. 확대하면 이름이 더 보여요.</dd></div>
+    </dl>
+    <button class="btn main gdone" id="g-done" type="button">장소 보러 가기</button>
+  </div>
+</div>
 <div id="taxi" hidden role="dialog" aria-modal="true" aria-labelledby="tx-name">
   <div class="top"><span>기사님께 이 화면을 보여 주세요</span><button class="x" id="tx-close" aria-label="닫기">✕</button></div>
   <p class="ask" lang="zh-CN">师傅，请带我去这里</p>
@@ -518,7 +558,22 @@ document.addEventListener('click', async e => {
   else try { await navigator.clipboard.writeText(p.addr); toast('주소를 복사했어요'); } catch { toast('주소를 길게 눌러 복사하세요'); }
 });
 $('tx-close').addEventListener('click', () => $('taxi').hidden = true);
-addEventListener('keydown', e => { if (e.key === 'Escape') $('taxi').hidden = true; });
+let gFromLink = false;
+const guideSync = () => {
+  const on = location.hash === '#guide';
+  $('guide').hidden = !on; document.body.style.overflow = on ? 'hidden' : '';
+  if (on) { $('guide').scrollTop = 0; $('g-close').focus({preventScroll: true}); }
+};
+const guideClose = () => {
+  if (gFromLink) { gFromLink = false; history.back(); }
+  else { history.replaceState(null, '', location.pathname + location.search); guideSync(); }
+};
+$('gopen').addEventListener('click', () => gFromLink = true);
+$('g-close').addEventListener('click', guideClose);
+$('g-done').addEventListener('click', guideClose);
+addEventListener('hashchange', guideSync);
+guideSync();
+addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (!$('taxi').hidden) $('taxi').hidden = true; else if (!$('guide').hidden) guideClose(); });
 addEventListener('claude:export', e => e.detail.setRows('#list', P.map(p => ({
   '이름': p.ko, '중국어 이름': p.zh, '주소': p.addr, '동네': HOOD[p.hood], '종류': KIND[p.kind], '한 줄': p.pitch,
   '평점': p.rating ?? '', '가격': p.price ?? '', '주의': p.caution ?? '', '고덕지도': mark(p), '가는 길': route(p)
@@ -544,9 +599,9 @@ async function saveCheck() {
   else if (n > 0) saveUI(Math.round(n / SAVE_N * 100), `일부만 저장돼 있어요 (${Math.round(n / SAVE_N * 100)}%). 와이파이에서 이어서 저장하세요.`, '이어서 저장하기');
   else saveUI(null, `지도와 사진(약 ${SAVE.mb}MB)을 폰에 저장해 두면, 중국에서 인터넷이 안 될 때도 이 페이지가 열려요. 와이파이에서 누르세요.`, `저장하기 (약 ${SAVE.mb}MB)`);
   const tip = $('save-tip');
-  tip.hidden = STANDALONE || !(IOS || AND);
-  tip.textContent = IOS ? '아이폰은 먼저 홈 화면에 추가하세요: 사파리 공유 버튼(□↑) → ‘홈 화면에 추가’. 그다음 홈 화면의 ‘넷이서 상하이’로 열어서 여기서 저장하세요. 사파리에서만 저장하면 한동안 안 열 때 지워질 수 있어요.'
-    : '크롬 메뉴(⋮) → ‘홈 화면에 추가’를 누르면 앱처럼 바로 열 수 있어요.';
+  // 아이폰은 사파리와 홈 화면 아이콘이 저장 공간을 따로 쓴다. 사파리에서 저장하면 한동안 안 열 때 지워질 수 있다.
+  tip.hidden = STANDALONE || !IOS;
+  tip.textContent = '지금은 사파리에서 열려 있어요. 2번처럼 홈 화면에 추가한 뒤, 홈 화면의 ‘넷이서 상하이’ 아이콘으로 열어서 저장하세요.';
 }
 async function saveAll() {
   navigator.storage?.persist?.().catch(() => {});
