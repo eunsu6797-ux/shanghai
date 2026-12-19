@@ -35,7 +35,23 @@ header .wrap{display:flex;gap:16px;align-items:center;padding-block:20px 18px}
 .plate{flex:none;width:40px;padding:10px 0;border-radius:6px;background:#fff;color:#C2371F;writing-mode:vertical-rl;font:700 22px/1 "PingFang SC","Noto Sans SC",sans-serif;letter-spacing:4px;text-align:center}
 h1{margin:0;font-size:clamp(28px,6vw,44px);line-height:1.08;font-weight:800;letter-spacing:-.01em}
 
-/* 고르기 버튼: 맨 위에서는 두 줄(동네, 종류). 아래로 내려가면 한 줄짜리 얇은 막대(#mini)가 위에 붙는다. */
+/* 맨 위 큰 칸 두 개(먹고 마시기 / 구경·쉬기)와 그 아래 고르기 한 줄. 아래로 내려가면 한 줄짜리 얇은 막대(#mini)가 위에 붙는다. */
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:8px;max-width:1240px;margin:0 auto;width:100%;padding:0 16px}
+.mode{display:flex;align-items:center;justify-content:center;gap:6px;min-height:50px;padding:0 8px;border-radius:14px;border:1.5px solid var(--hair);background:var(--card);font-size:16px;font-weight:800;cursor:pointer;white-space:nowrap}
+.chip.modec>span{margin-right:5px}
+.mode i,.chip.modec i{font-style:normal;font-weight:600;font-size:14px;opacity:.65}
+.mode[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+/* 동네 고르기: 버튼 하나(동네 ▾)를 누르면 작은 목록이 뜬다. 고른 동네 색이 지도 점 테두리 색과 같다 */
+.chip.hoodbtn .caret{margin-left:5px;font-size:11px;opacity:.7}
+.chip.hoodbtn[data-on]{background:var(--c);border-color:var(--c);color:#fff}
+.chip.hoodbtn[data-on] .dot{background:#fff}
+#hoodpop{position:fixed;z-index:20;min-width:200px;padding:6px;border-radius:14px;background:var(--card);border:1px solid var(--hair);box-shadow:0 8px 28px rgb(0 0 0/.25);display:grid;gap:2px}
+#hoodpop[hidden]{display:none}
+#hoodpop button{display:flex;align-items:center;gap:9px;min-height:46px;padding:0 12px;border:0;border-radius:10px;background:none;font-size:16px;font-weight:600;text-align:left;cursor:pointer}
+#hoodpop button i{margin-left:auto;padding-left:14px;font-style:normal;font-weight:500;color:var(--soft)}
+#hoodpop button[aria-pressed=true]{background:var(--bg);font-weight:800}
+#hoodpop .dot{flex:none;width:12px;height:12px;border-radius:50%;background:var(--c)}
+#hoodpop .all{flex:none;width:12px;height:12px;border-radius:50%;border:2px solid var(--soft)}
 .bar{background:var(--bg);border-bottom:1px solid var(--hair);padding:10px 0;display:grid;gap:8px}
 .rail{position:relative;max-width:1240px;margin:0 auto;width:100%}
 .chips{display:flex;gap:8px;padding:0 16px;scrollbar-width:none;scroll-padding-inline:16px}
@@ -59,7 +75,10 @@ h1{margin:0;font-size:clamp(28px,6vw,44px);line-height:1.08;font-weight:800;lett
 .chip i{font-style:normal;font-weight:500;opacity:.7;margin-left:4px}
 
 .mapbox{position:relative;background:var(--land);border-bottom:1px solid var(--hair)}
-#map{height:min(60vh,600px);background:var(--land);z-index:0}
+/* 지도는 화면의 40% 남짓만 써서 아래 가게 목록이 바로 보이게 한다(넓은 화면은 크게). 네모 버튼으로 화면 가득 볼 수 있다 */
+:root{--maph:clamp(240px,38vh,420px)}
+@media(min-width:900px){:root{--maph:min(60vh,600px)}}
+#map{height:var(--maph);background:var(--land);z-index:0}
 /* 지도 크게 보기: 화면 가득 */
 .mapbox.full{position:fixed;inset:0;z-index:12;border:0}
 .mapbox.full .pick{max-height:calc(100dvh - 140px)}
@@ -70,16 +89,17 @@ body.mapfull{overflow:hidden}
 .deck{position:absolute;z-index:1;left:0;right:0;bottom:0;display:flex;gap:10px;padding:0 16px 10px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:16px;scrollbar-width:none;overscroll-behavior-x:contain}
 .deck::-webkit-scrollbar{display:none}
 .deck[hidden]{display:none}
-.dk{flex:none;display:flex;gap:10px;align-items:center;width:min(340px,calc(100% - 34px));padding:8px 9px 8px 8px;scroll-snap-align:start;background:var(--card);border-radius:16px;border:2px solid var(--card);box-shadow:0 3px 14px rgb(0 0 0/.22);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.dk{flex:none;display:flex;gap:9px;align-items:center;width:min(340px,calc(100% - 34px));padding:6px 8px 6px 6px;scroll-snap-align:start;background:var(--card);border-radius:16px;border:2px solid var(--card);box-shadow:0 3px 14px rgb(0 0 0/.22);cursor:pointer;-webkit-tap-highlight-color:transparent}
 .dk.on{border-color:var(--c)}
-.dk>img{flex:none;width:66px;height:66px;border-radius:11px;object-fit:cover;background:var(--hair)}
+.dk>img{flex:none;width:54px;height:54px;border-radius:10px;object-fit:cover;background:var(--hair)}
 .dkt{flex:1;min-width:0;display:grid;gap:1px}
 .dkn{padding:0;border:0;background:none;font-size:16px;font-weight:800;line-height:1.3;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
 .dkt .stat,.dkp{margin:0;font-size:13px;line-height:1.35}
 .dkp{color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.dkr{display:flex;align-items:center;gap:6px;margin-top:3px}
+.dkr{display:flex;align-items:center;gap:6px;margin-top:1px}
 .dkr small{flex:1;min-width:0;font-size:13px;letter-spacing:-.2px;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dka{flex:none;display:inline-flex;align-items:center;gap:3px;min-height:32px;padding:0 7px;border-radius:9px;border:1.5px solid var(--road);color:var(--road);font-size:13px;font-weight:700;text-decoration:none}
+.dk .dka{min-height:28px}
 .leaflet-container{font:inherit;background:var(--land)}
 .leaflet-bar{border:1px solid var(--hair)!important;box-shadow:0 2px 8px rgb(0 0 0/.15)!important}
 .leaflet-bar a{width:42px!important;height:42px!important;line-height:42px!important;font-size:22px!important;background:var(--card)!important;color:var(--ink)!important;border-color:var(--hair)!important}
@@ -122,7 +142,7 @@ body.mapfull{overflow:hidden}
 .clu{position:relative;display:grid;place-items:center;width:44px;height:44px;cursor:pointer;--c:var(--s);--g:calc(var(--d,34px) / 2 + 4px)}
 .clu i{display:grid;place-items:center;width:var(--d,34px);height:var(--d,34px);border-radius:50%;background:var(--s);color:#fff;border:2.5px solid #fff;box-shadow:0 0 0 2px var(--s),0 2px 6px rgb(0 0 0/.4);font:800 15px/1 -apple-system,BlinkMacSystemFont,sans-serif;font-style:normal}
 /* 숫자 묶음 목록: 지도 칸 안에 다 들어가게 줄을 납작하게. 넘치면 아래 끝을 흐리게 해서 더 있다는 걸 보여 준다 */
-.pick{list-style:none;margin:4px 0 0;padding:0;grid-column:1/-1;display:grid;gap:4px;max-height:calc(min(60vh,600px) - 116px);overflow:auto;overscroll-behavior:contain}
+.pick{list-style:none;margin:4px 0 0;padding:0;grid-column:1/-1;display:grid;gap:4px;max-height:calc(var(--maph) - 116px);overflow:auto;overscroll-behavior:contain}
 .pick.tail{-webkit-mask-image:linear-gradient(#000 calc(100% - 28px),transparent);mask-image:linear-gradient(#000 calc(100% - 28px),transparent)}
 .pick button{display:flex;align-items:center;gap:10px;width:100%;min-height:42px;padding:3px 12px;border-radius:12px;border:1px solid var(--hair);background:var(--bg);text-align:left;cursor:pointer}
 .pick button>span:last-child{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -179,6 +199,12 @@ summary{min-height:44px;display:flex;align-items:center;font-weight:700;font-siz
 summary::after{content:"＋";margin-left:auto;font-weight:400}
 details[open] summary::after{content:"－"}
 summary::-webkit-details-marker{display:none}
+summary small{margin-left:8px;min-width:0;font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+summary::after{flex:none;padding-left:8px}
+/* ‘더 보기’ 안: 찾는 법·줄 서기 상자, 가는 길·이름 복사 단추 */
+details .tips{margin:4px 0 10px}
+.acts2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 10px}
+.acts2 .btn{min-height:42px;font-size:14px}
 dl{margin:0 0 10px;display:grid;gap:8px}
 dt{font-size:13px;font-weight:700;color:var(--soft)}
 dd{margin:0;font-size:15px}
@@ -297,11 +323,12 @@ footer p{margin:0 0 6px}
 </div></header>
 
 <div class="bar" id="bar">
-  <div class="rail"><div class="chips scroll" id="hoods" role="group" aria-label="동네"></div></div>
-  <div class="rail"><div class="chips scroll" id="kinds" role="group" aria-label="종류"></div></div>
+  <div class="modes" id="modes" role="group" aria-label="무엇을 볼까요"></div>
+  <div class="rail"><div class="chips scroll" id="kinds" role="group" aria-label="종류와 동네 고르기"></div></div>
 </div>
+<div id="hoodpop" hidden role="group" aria-label="동네 고르기"></div>
 <div id="mini" aria-hidden="true" inert>
-  <div class="rail"><div class="chips scroll" id="minichips" role="group" aria-label="동네와 종류 고르기"></div></div>
+  <div class="rail"><div class="chips scroll" id="minichips" role="group" aria-label="고르기"></div></div>
 </div>
 
 <section class="mapbox" aria-label="장소 지도">
@@ -361,15 +388,16 @@ footer p{margin:0 0 6px}
 
     <h2 class="gsub">이렇게 써요</h2>
     <dl class="guse">
-      <div><dt>가게 카드</dt><dd>이름이나 사진을 누르면 펼쳐져요. 찾는 법과 줄 서기 메모, 가는 길, 기사님께 보여주기, 점원에게 보여주기, 중국어 이름 복사, 걸어서 가까운 곳, 더 보기가 나와요. 다시 누르면 접혀요.</dd></div>
+      <div><dt>먹고 마시기 / 구경·쉬기</dt><dd>맨 위 두 칸으로 밥·카페·술집과 볼거리·마사지를 나눠 봐요. 그 아래 버튼으로 종류(밥, 카페 등)만 따로 볼 수 있고, 한 번 더 누르면 다시 다 보여요. ‘동네 ▾’를 누르면 동네를 고를 수 있어요. 마지막에 본 칸과 동네는 다음에 열 때도 그대로예요. 이름으로 찾으면 두 칸 모두에서 찾아요.</dd></div>
+      <div><dt>가게 카드</dt><dd>이름이나 사진을 누르면 펼쳐져요. 걸어서 가까운 곳, 고덕지도로 열기, 기사님께 보여주기, 점원에게 보여주기가 나와요. 찾는 법, 줄 서기, 가는 길, 중국어 이름 복사, 주소는 ‘더 보기’ 안에 있어요. 다시 누르면 접혀요.</dd></div>
       <div><dt>고덕지도로 열기</dt><dd>고덕지도 앱에서 그 가게 자리가 바로 열려요. 아이폰은 ‘Amap에서 열겠습니까?’가 뜨면 ‘열기’. 앱이 안 열리면 가게의 ‘더 보기’ → ‘고덕지도 웹으로 보기’.</dd></div>
-      <div><dt>가는 길</dt><dd>고덕지도 앱에서 내 위치부터 지하철·버스 길을 찾아 줘요.</dd></div>
+      <div><dt>가는 길</dt><dd>‘더 보기’ 안에 있어요. 고덕지도 앱에서 내 위치부터 지하철·버스 길을 찾아 줘요.</dd></div>
       <div><dt>점원에게 보여주기</dt><dd>식당이나 카페에서 쓸 중국어 말(4명이에요, 고수 빼 주세요, 번호표 받았어요, 계산할게요 등)이 모여 있어요. 누르면 위에 크게 떠요. 화면을 점원에게 그대로 보여 주세요.</dd></div>
-      <div><dt>중국어 이름 복사</dt><dd>따종디엔핑, 위챗, 알리페이, 디디는 중국어로만 찾아져요. 복사해서 검색칸에 붙여 넣으세요. 번호표 받기나 택시 목적지 넣을 때 편해요.</dd></div>
+      <div><dt>중국어 이름 복사</dt><dd>‘더 보기’ 안에 있어요. 따종디엔핑, 위챗, 알리페이, 디디는 중국어로만 찾아져요. 복사해서 검색칸에 붙여 넣으세요. 번호표 받기나 택시 목적지 넣을 때 편해요.</dd></div>
       <div><dt>기사님께 보여주기</dt><dd>택시에서 기사님께 화면을 그대로 보여 주세요. 중국어 가게 이름과 주소가 크게 나와요.</dd></div>
       <div><dt>📍 내 근처</dt><dd>지금 있는 곳에서 가까운 순으로 줄을 세우고, 걸어서 몇 분인지 보여 줘요. 다시 누르면 꺼져요.</dd></div>
       <div><dt>걸어서 가까운 곳</dt><dd>가게마다 근처에 같이 들르기 좋은 곳이 나와요. 누르면 그 가게로 넘어가요.</dd></div>
-      <div><dt>지도</dt><dd>점 테두리 색은 동네, 점 안 그림은 종류(🍴 밥, ☕ 카페·간식, 📷 볼거리, 🌙 쉬기·밤)예요. 확대하면 점이 가게 사진으로 바뀌어요. 가까이 모인 곳은 숫자 동그라미로 묶여 있고, 누르면 거기 있는 가게 목록이 떠요. 지도 아래 카드를 옆으로 넘기면 지도가 그 가게로 따라가고, 카드를 누르면 자세히 볼 수 있어요. 왼쪽 위 네모 버튼은 지도를 화면 가득 크게 보여 줘요.</dd></div>
+      <div><dt>지도</dt><dd>점 테두리 색은 동네, 점 안 그림은 종류(🍴 밥, ☕ 카페·간식, 🍺 술집, 📷 볼거리, 💆 마사지)예요. 확대하면 점이 가게 사진으로 바뀌어요. 가까이 모인 곳은 숫자 동그라미로 묶여 있고, 누르면 거기 있는 가게 목록이 떠요. 지도 아래 카드를 옆으로 넘기면 지도가 그 가게로 따라가고, 카드를 누르면 자세히 볼 수 있어요. 왼쪽 위 네모 버튼은 지도를 화면 가득 크게 보여 줘요.</dd></div>
       <div><dt>영업 중</dt><dd>상하이 시간으로 지금 열었는지 보여 줘요. 문 닫은 곳은 지도에서 흐려져요. 출처마다 시간이 달라서 대략이에요. ‘🕒 지금 여는 곳’을 누르면 시간을 아는 곳 중 지금 연 곳만 보여 줘요.</dd></div>
     </dl>
     <button class="btn main gdone" id="g-done" type="button">장소 보러 가기</button>
@@ -401,8 +429,13 @@ footer p{margin:0 0 6px}
 const D = JSON.parse(document.getElementById('data').textContent);
 const P = D.places, HAVE = new Set(D.tiles);
 const HOOD = {people: '난징둥루', jingan: '징안', xintiandi: '신천지', far: '먼 동네'};
-const KIND = {meal: '밥', cafe: '카페, 간식', sight: '볼거리', rest: '쉬기, 밤'};
-const ICON = {meal: '🍴', cafe: '☕', sight: '📷', rest: '🌙'};
+const KIND = {meal: '밥', cafe: '카페, 간식', bar: '술집', sight: '볼거리', massage: '마사지'};
+const ICON = {meal: '🍴', cafe: '☕', bar: '🍺', sight: '📷', massage: '💆'};
+// 데이터의 ‘쉬기, 밤’(rest)은 술집과 마사지로 나눠 쓴다
+const sub = p => p.kind !== 'rest' ? p.kind : /养身|按摩|足疗/.test(p.zh) ? 'massage' : 'bar';
+// 맨 위 큰 칸 두 개. 처음엔 먹고 마시기
+const MODE = {eat: ['🍜', '먹고 마시기', ['meal', 'cafe', 'bar']], see: ['📷', '구경·쉬기', ['sight', 'massage']]};
+const modeOf = p => MODE.eat[2].includes(sub(p)) ? 'eat' : 'see';
 const SIGN = {people: '#B9351F', jingan: '#1F6B4A', xintiandi: '#8F560B', far: '#4B5A62'};
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'})[c]);
 const enc = encodeURIComponent;
@@ -445,7 +478,11 @@ const howFar = m => m * 1.3 > 2500 ? `${meters(m)} · 지하철이나 택시` : 
 const NEAR = Object.fromEntries(P.map(p => [p.id, P.filter(q => q !== p).map(q => ({q, m: gap(p.xy, q.xy)}))
   .filter(o => o.m <= 900).sort((a, b) => a.m - b.m).slice(0, 3)]));
 
-let S = {hood: 'all', kind: 'all', q: '', pick: null, near: false, group: null, openOnly: false};
+let S = {mode: 'eat', hood: 'all', kind: 'all', q: '', pick: null, near: false, group: null, openOnly: false};
+// 마지막에 본 칸(먹기/구경)과 동네는 다음에 열 때도 그대로
+const VIEW = 'sh4-view';
+try { const v = JSON.parse(localStorage.getItem(VIEW)) || {}; if (MODE[v.mode]) S.mode = v.mode; if (HOOD[v.hood]) S.hood = v.hood; } catch {}
+const remember = () => { try { localStorage.setItem(VIEW, JSON.stringify({mode: S.mode, hood: S.hood})); } catch {} };
 let me = null, watchId = null;
 const dist = p => S.near && me ? gap(me.xy, p.xy) : null;
 
@@ -486,23 +523,51 @@ const shut = p => ST[p.id]?.open === false, isOpen = p => ST[p.id]?.open === tru
 
 const shown = () => {
   const q = S.q.trim().toLowerCase();
-  const list = P.filter(p => (S.hood === 'all' || p.hood === S.hood) && (S.kind === 'all' || p.kind === S.kind) && (!S.openOnly || isOpen(p)) &&
-    (!q || [p.ko, p.zh, p.sign, p.pitch, p.amap].join(' ').toLowerCase().includes(q)));
+  // 이름으로 찾을 때는 칸·동네·종류와 상관없이 30곳 모두에서 찾는다
+  const list = q ? P.filter(p => [p.ko, p.zh, p.sign, p.pitch, p.amap].join(' ').toLowerCase().includes(q))
+    : P.filter(p => modeOf(p) === S.mode && (S.hood === 'all' || p.hood === S.hood) && (S.kind === 'all' || sub(p) === S.kind) && (!S.openOnly || isOpen(p)));
   return S.near && me ? list.sort((a, b) => dist(a) - dist(b)) : list;
 };
 
-// 칩
-const count = (k, v) => P.filter(p => v === 'all' || p[k] === v).length;
-// 칩이 지도 점의 뜻풀이도 겸한다: 동네 칩 앞의 색 점 = 지도 점 테두리 색, 종류 칩 앞의 그림 = 지도 점 안의 그림
-const chip = (k, v, label) => `<button class="chip" data-${k}="${v}" ${k === 'hood' && v !== 'all' ? `style="--c:var(--h-${v})"` : ''} aria-pressed="false">${k === 'hood' && v !== 'all' ? '<span class="dot" aria-hidden="true"></span>' : ''}${k === 'kind' && v !== 'all' ? `<span class="ic" aria-hidden="true">${ICON[v]}</span>` : ''}${esc(label)}<i>${count(k, v)}</i></button>`;
+// 칩: 고른 칸(먹기/구경) 안에서 센다
+const inMode = p => modeOf(p) === S.mode;
+const count = (k, v) => P.filter(p => inMode(p) && (v === 'all' || (k === 'kind' ? sub(p) : p[k]) === v)).length;
+// 칩이 지도 점의 뜻풀이도 겸한다: 종류 칩 앞의 그림 = 지도 점 안의 그림, 동네 목록의 색 점 = 지도 점 테두리 색
+const kchip = v => `<button class="chip" type="button" data-kind="${v}" aria-pressed="false"><span class="ic" aria-hidden="true">${ICON[v]}</span>${esc(KIND[v])}<i>${count('kind', v)}</i></button>`;
+const modeBtn = (m, mini) => `<button class="${mini ? 'chip modec' : 'mode'}" type="button" data-mode="${m}" aria-pressed="false"><span aria-hidden="true">${MODE[m][0]}</span>${MODE[m][1]}<i>${P.filter(p => modeOf(p) === m).length}</i></button>`;
+const HOOD_BTN = '<button class="chip hoodbtn" type="button" aria-haspopup="true" aria-expanded="false"></button>';
 const NEAR_CHIP = '<button class="chip near" type="button" aria-pressed="false"><span class="ic" aria-hidden="true">📍</span>내 근처</button>';
 const OPEN_CHIP = '<button class="chip opennow" type="button" aria-pressed="false"><span class="ic" aria-hidden="true">🕒</span>지금 여는 곳</button>';
-const HOOD_CHIPS = chip('hood', 'all', '전체') + Object.entries(HOOD).map(([v, l]) => chip('hood', v, l)).join('');
-const KIND_CHIPS = chip('kind', 'all', '모든 종류') + Object.entries(KIND).map(([v, l]) => chip('kind', v, l)).join('');
-$('hoods').innerHTML = NEAR_CHIP + HOOD_CHIPS;
-$('kinds').innerHTML = OPEN_CHIP + KIND_CHIPS;
-// 아래로 내려가면 위에 붙는 얇은 막대: 같은 버튼들을 한 줄로 이어 놓는다
-$('minichips').innerHTML = NEAR_CHIP + HOOD_CHIPS + '<span class="sep" aria-hidden="true"></span>' + OPEN_CHIP + KIND_CHIPS;
+$('modes').innerHTML = modeBtn('eat') + modeBtn('see');
+// 고르기 한 줄: 동네 ▾(고른 동네가 늘 보이게 맨 앞), 그 칸의 종류(누르면 그것만, 한 번 더 누르면 다시 다), 지금 여는 곳, 내 근처
+// 아래로 내려가면 위에 붙는 얇은 막대에는 큰 칸 두 개를 작게 붙여 같은 줄을 잇는다
+function chipsBuild() {
+  const row = HOOD_BTN + MODE[S.mode][2].map(kchip).join('') + OPEN_CHIP + NEAR_CHIP;
+  $('kinds').innerHTML = row;
+  $('minichips').innerHTML = modeBtn('eat', 1) + modeBtn('see', 1) + '<span class="sep" aria-hidden="true"></span>' + row;
+  $('kinds').scrollLeft = 0;
+}
+chipsBuild();
+// 동네 목록: 동네 ▾를 누르면 그 아래에 뜬다
+let hoodFrom = null;
+function hoodOpen(btn) {
+  const pop = $('hoodpop');
+  pop.innerHTML = [['all', '모든 동네'], ...Object.entries(HOOD)].map(([v, l]) => `<button type="button" data-hood="${v}" aria-pressed="${S.hood === v}"${v !== 'all' ? ` style="--c:var(--h-${v})"` : ''}><span class="${v === 'all' ? 'all' : 'dot'}" aria-hidden="true"></span>${esc(l)}<i>${count('hood', v)}곳</i></button>`).join('');
+  pop.hidden = false; hoodFrom = btn;
+  const r = btn.getBoundingClientRect();
+  pop.style.top = Math.round(r.bottom + 6) + 'px';
+  pop.style.left = Math.round(Math.max(8, Math.min(r.left, innerWidth - pop.offsetWidth - 8))) + 'px';
+  document.querySelectorAll('.hoodbtn').forEach(b => b.setAttribute('aria-expanded', String(b === btn)));
+  pop.querySelector('[aria-pressed=true]')?.focus({preventScroll: true});
+}
+function hoodClose(back) {
+  if ($('hoodpop').hidden) return;
+  $('hoodpop').hidden = true;
+  document.querySelectorAll('.hoodbtn').forEach(b => b.setAttribute('aria-expanded', 'false'));
+  if (back) hoodFrom?.focus({preventScroll: true});
+}
+addEventListener('scroll', () => hoodClose(), {passive: true});
+addEventListener('resize', () => hoodClose());
 const nears = () => document.querySelectorAll('.chip.near');
 
 // 옆으로 미는 줄: 더 밀어 볼 버튼이 있는 쪽 끝을 흐리게 하고 화살표(누르면 밀림)를 띄운다
@@ -527,7 +592,7 @@ new IntersectionObserver(([e]) => {
   m.classList.toggle('on', on); m.inert = !on; m.setAttribute('aria-hidden', String(!on));
   if (on && !was) {
     // 막대가 뜰 때 지금 고른 동네·종류가 보이게 밀어 둔다(‘전체’만 골랐으면 처음부터)
-    const s = $('minichips'), c = [...s.querySelectorAll('.chip[aria-pressed=true]')].filter(b => b.dataset.hood !== 'all' && b.dataset.kind !== 'all' && !b.matches('.near')).pop();
+    const s = $('minichips'), c = [...s.querySelectorAll('.chip[aria-pressed=true]')].filter(b => !b.matches('.near')).pop();
     s.scrollLeft = c ? c.offsetLeft - 56 : 0;
     rails.forEach(u => u());
   }
@@ -543,7 +608,7 @@ let map = null, tiles = null, theme = darkNow() ? 'd' : 'l', first = true;
 // 점: 멀리 볼 때는 종류 그림, 확대하면(PHOTO_Z부터) 가게 사진. 문 닫은 곳은 흐리게(shut)
 const PHOTO_Z = -2.25;
 const icon = (p, on, ph, off) => L.divIcon({className: 'pinbox', iconSize: [40, 40], iconAnchor: [20, 20],
-  html: `<span class="pin${on ? ' on' : ''}${ph ? ' pp' : ''}${off ? ' shut' : ''}" style="--c:var(--h-${p.hood})"><i>${ph ? `<img src="photos/m_${p.id}.jpg" alt="" decoding="async">` : ICON[p.kind] || ''}</i>${ph ? `<em>${ICON[p.kind] || ''}</em>` : ''}${on ? `<b>${esc(p.ko)}</b>` : `<u>${esc(p.ko)}</u>`}</span>`});
+  html: `<span class="pin${on ? ' on' : ''}${ph ? ' pp' : ''}${off ? ' shut' : ''}" style="--c:var(--h-${p.hood})"><i>${ph ? `<img src="photos/m_${p.id}.jpg" alt="" decoding="async">` : ICON[sub(p)] || ''}</i>${ph ? `<em>${ICON[sub(p)] || ''}</em>` : ''}${on ? `<b>${esc(p.ko)}</b>` : `<u>${esc(p.ko)}</u>`}</span>`});
 if (window.L) {
   map = L.map('map', {crs: L.CRS.Simple, minZoom: -4, maxZoom: 1, zoomSnap: 0.25, zoomDelta: 0.5, wheelPxPerZoomLevel: 120,
     attributionControl: false, zoomControl: false, maxBounds: [[8192, -8192], [-8192, 8192]], maxBoundsViscosity: 0.8});
@@ -609,7 +674,7 @@ function fit(list) {
     map.fitBounds(L.latLngBounds(pts), {paddingTopLeft: [40, 50], paddingBottomRight: [40, 30 + deckH()], maxZoom: 0, animate: !first});
     first = false; return;
   }
-  const all = S.hood === 'all' && S.kind === 'all' && !S.q && !S.openOnly, dh = deckH();
+  const all = S.hood === 'all' && S.kind === 'all' && !S.q.trim() && !S.openOnly, dh = deckH();
   if (!list.length || all) map.fitBounds(L.latLngBounds(HOME.map(at)), {paddingTopLeft: [20, 34], paddingBottomRight: [62, 14 + dh], maxZoom: -0.5, animate: !first});
   else map.fitBounds(L.latLngBounds(list.map(at)), {paddingTopLeft: [70, 50], paddingBottomRight: [70, 30 + dh], maxZoom: -0.5, animate: !first});
   first = false;
@@ -823,7 +888,7 @@ function peek() {
     const canZoom = map && splitZoom(grp) != null;
     el.innerHTML = `<div><b>여기 ${grp.length}곳이 모여 있어요</b>${canZoom ? '<button class="zoomlink" type="button" data-zoom>지도에서 크게 보기 ›</button>' : '<small>같은 건물이거나 아주 가까워요</small>'}</div>
       <button class="x" data-close aria-label="닫기">✕</button>
-      <ul class="pick">${grp.map(p => `<li><button type="button" data-pick="${p.id}" style="--c:var(--h-${p.hood})"><span class="pi" aria-hidden="true">${ICON[p.kind]}</span><span><b>${esc(p.ko)}</b><small lang="zh-CN">${esc(p.zh)}</small></span></button></li>`).join('')}</ul>`;
+      <ul class="pick">${grp.map(p => `<li><button type="button" data-pick="${p.id}" style="--c:var(--h-${p.hood})"><span class="pi" aria-hidden="true">${ICON[sub(p)]}</span><span><b>${esc(p.ko)}</b><small lang="zh-CN">${esc(p.zh)}</small></span></button></li>`).join('')}</ul>`;
     const ul = el.querySelector('.pick'), more = () => ul.classList.toggle('tail', ul.scrollTop + ul.clientHeight < ul.scrollHeight - 2);
     more(); ul.addEventListener('scroll', more, {passive: true});
     return;
@@ -839,8 +904,8 @@ const deckH = () => deck.hidden ? 0 : deck.offsetHeight;
 function deckRender(list) {
   deck.hidden = !map || !list.length;
   deck.innerHTML = list.map(p => {
-    const d = dist(p), info = d != null ? '📍 ' + howFar(d) : [star(p), p.price || ''].filter(Boolean).join(' · ') || KIND[p.kind];
-    return `<div class="dk" role="listitem" data-dk="${p.id}" data-go="${p.id}" style="--c:var(--h-${p.hood})"><img src="photos/m_${p.id}.jpg" alt="" loading="lazy" width="66" height="66">
+    const d = dist(p), info = d != null ? '📍 ' + howFar(d) : [star(p), p.price || ''].filter(Boolean).join(' · ') || KIND[sub(p)];
+    return `<div class="dk" role="listitem" data-dk="${p.id}" data-go="${p.id}" style="--c:var(--h-${p.hood})"><img src="photos/m_${p.id}.jpg" alt="" loading="lazy" width="54" height="54">
       <div class="dkt"><button class="dkn" type="button" data-go="${p.id}">${esc(p.ko)}</button>${openHTML(p) || `<p class="dkp">${esc(p.pitch)}</p>`}
       <div class="dkr"><small>${esc(info)}</small><a class="dka" ${app('mark', p)} aria-label="${esc(p.ko)} 고덕지도로 열기">고덕지도${OUT}</a></div></div></div>`;
   }).join('');
@@ -889,14 +954,16 @@ const fz = p => Math.min(16, Math.floor(86 / [...p.sign].length) - 2);
 // 정보 줄: ‘·’로 나눈 덩어리를 하나씩 묶고, ‘·’는 앞 덩어리 끝에 붙여서 줄 첫머리에 오지 않게 한다
 const star = p => p.rating ? '★ ' + Number(p.rating).toFixed(1) : '';
 const metaLine = p => {
-  const a = [HOOD[p.hood], KIND[p.kind], star(p), p.price || ''].filter(Boolean);
+  const a = [HOOD[p.hood], KIND[sub(p)], star(p), p.price || ''].filter(Boolean);
   return a.map((t, i) => `<span>${esc(t)}${i < a.length - 1 ? ' ·' : ''}</span>`).join(' ');
 };
-// 펼친 카드 위쪽 안내: ‘더 보기’ 안에 있던 찾는 법, 웨이팅, 번호표 받기, 예약 메모를 앞으로 꺼낸다
+// ‘더 보기’ 맨 위 안내: 찾는 법, 웨이팅, 번호표 받기, 예약 메모를 상자로 모은다
 const memo = (p, k) => (p.memos || []).filter(([t]) => t === k).map(([, v]) => v);
 const TIPK = ['찾는 법', '웨이팅', '번호표 받기', '예약'];
 // 밥때(상하이 시간 11:30~13:30, 17:30~20:00)에는 줄이 길어진다
 const isPeak = () => { const m = shNow().min; return (m >= 690 && m < 810) || (m >= 1050 && m < 1200); };
+// ‘더 보기’ 옆에 안에 든 것을 작게 적는다
+const moreHint = p => [memo(p, '찾는 법').length && '찾는 법', ['웨이팅', '번호표 받기', '예약'].some(k => memo(p, k).length) && '줄 서기', '가는 길', '주소'].filter(Boolean).join(' · ');
 function tipsHTML(p) {
   const f = memo(p, '찾는 법'), w = memo(p, '웨이팅'), n = memo(p, '번호표 받기'), r = memo(p, '예약');
   const box = (h, ps) => `<div class="tip"><b>${h}</b>${ps.join('')}</div>`;
@@ -964,17 +1031,16 @@ const card = p => { const o = OPEN.has(p.id); return `<article class="card${o ? 
     </div>
   </div>
   <div class="cbody" id="x-${p.id}"${o ? '' : ' hidden'}>
-    ${tipsHTML(p)}
-    ${NEAR[p.id].length ? `<div class="nearby"><span>걸어서 가까운 곳</span>${NEAR[p.id].map(({q, m}) => `<button class="nb" type="button" data-go="${q.id}">${ICON[q.kind]} ${esc(q.ko)}<i>${walkMin(m)}분</i></button>`).join('')}</div>` : ''}
+    ${NEAR[p.id].length ? `<div class="nearby"><span>걸어서 가까운 곳</span>${NEAR[p.id].map(({q, m}) => `<button class="nb" type="button" data-go="${q.id}">${ICON[sub(q)]} ${esc(q.ko)}<i>${walkMin(m)}분</i></button>`).join('')}</div>` : ''}
     <div class="acts">
       <a class="btn main" ${app('mark', p)}>고덕지도로 열기</a>
-      <a class="btn" ${app('route', p)}>가는 길</a>
       <button class="btn" data-taxi="${p.id}">기사님께 보여주기</button>
       ${p.kind === 'sight' ? '' : `<button class="btn" data-talk="${p.id}">점원에게 보여주기</button>`}
-      <button class="btn" data-copyzh="${p.id}">중국어 이름 복사</button>
     </div>
     <details>
-      <summary>더 보기</summary>
+      <summary>더 보기<small>${moreHint(p)}</small></summary>
+      ${tipsHTML(p)}
+      <div class="acts2"><a class="btn" ${app('route', p)}>가는 길(지하철·버스)</a><button class="btn" data-copyzh="${p.id}">중국어 이름 복사</button></div>
       <dl>
         <div><dt>주소</dt><dd class="addr"><span lang="zh-CN">${esc(p.addr)}</span><button class="btn" data-copy="${p.id}">주소 복사</button></dd></div>
         ${p.hours ? `<div><dt>영업시간</dt><dd>${esc(p.hours)}</dd></div>` : ''}
@@ -1004,16 +1070,26 @@ function setOpen(id, on, reveal) {
 function render(refit = true) {
   const list = shown();
   if (S.pick && !list.some(p => p.id === S.pick)) S.pick = null;
+  // 이름으로 찾는 동안은 두 칸 모두에서 찾으니 어느 칸도 눌린 걸로 보이지 않게
+  document.querySelectorAll('[data-mode]').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === S.mode && !S.q.trim()));
   document.querySelectorAll('[data-hood]').forEach(b => b.setAttribute('aria-pressed', b.dataset.hood === S.hood));
   document.querySelectorAll('[data-kind]').forEach(b => b.setAttribute('aria-pressed', b.dataset.kind === S.kind));
+  document.querySelectorAll('.hoodbtn').forEach(b => {
+    const on = S.hood !== 'all';
+    b.innerHTML = `<span class="${on ? 'dot' : 'ic'}" aria-hidden="true">${on ? '' : '🗺'}</span>${on ? esc(HOOD[S.hood]) : '동네'}<span class="caret" aria-hidden="true">▼</span>`;
+    b.toggleAttribute('data-on', on); b.style.setProperty('--c', on ? `var(--h-${S.hood})` : '');
+    b.setAttribute('aria-label', '동네 고르기. 지금: ' + (on ? HOOD[S.hood] : '모든 동네'));
+  });
   nears().forEach(b => b.setAttribute('aria-pressed', S.near)); $('locbtn')?.setAttribute('aria-pressed', S.near);
   document.querySelectorAll('.chip.opennow').forEach(b => b.setAttribute('aria-pressed', S.openOnly));
-  $('count').innerHTML = `${S.near && me ? '가까운 순' : '장소'} <small>${list.length === P.length ? P.length + '곳' : P.length + '곳 중 ' + list.length + '곳'}</small>`;
-  $('list').innerHTML = list.length ? list.map(card).join('') : '<p class="empty">맞는 곳이 없어요. 다른 동네나 종류를 골라 보세요.</p>';
+  const q = S.q.trim(), tot = P.filter(inMode).length;
+  $('count').innerHTML = q ? `찾은 곳 <small>${list.length}곳</small>`
+    : `${S.near && me ? '가까운 순' : MODE[S.mode][1]} <small>${S.hood !== 'all' ? esc(HOOD[S.hood]) + ' · ' : ''}${list.length === tot ? tot + '곳' : tot + '곳 중 ' + list.length + '곳'}</small>`;
+  $('list').innerHTML = list.length ? list.map(card).join('') : `<p class="empty">${q ? '그 이름은 없어요. 한글이나 중국어로 다시 찾아 보세요.' : '맞는 곳이 없어요. 다른 동네나 종류를 골라 보세요.'}</p>`;
   deckRender(list);
   if (refit) fit(list);
   draw(); peek(); deckMark(S.pick, true);
-  window.claude?.hot?.snapshot?.(() => ({hood: S.hood, kind: S.kind, q: S.q}));
+  window.claude?.hot?.snapshot?.(() => ({mode: S.mode, hood: S.hood, kind: S.kind, q: S.q}));
 }
 
 // 복사: 새 방식이 막히면(오래된 휴대폰, 권한) 숨은 글상자를 골라 복사하는 옛 방식으로 한 번 더
@@ -1057,23 +1133,33 @@ function taxi(p) {
 addEventListener('resize', taxiFit);
 function go(id) {
   if (isFull()) { fullOff(); setTimeout(() => go(id), 80); return; }
-  if (!$('c-' + id)) { S.hood = 'all'; S.kind = 'all'; S.q = ''; S.openOnly = false; $('q').value = ''; render(); }
+  if (!$('c-' + id)) { setMode(modeOf(BY[id])); S.hood = 'all'; S.kind = 'all'; S.q = ''; S.openOnly = false; $('q').value = ''; remember(); render(); }
   const el = $('c-' + id); if (!el) return;
   setOpen(id, true);
   el.scrollIntoView({behavior: smooth(), block: 'start'});
   el.classList.add('hit'); setTimeout(() => el.classList.remove('hit'), 1600);
 }
 
+// 큰 칸 바꾸기: 종류 고른 것은 풀고 고르기 줄을 그 칸 것으로 바꾼다
+function setMode(m) {
+  if (m === S.mode) return;
+  S.mode = m; S.kind = 'all'; S.pick = null; S.group = null;
+  chipsBuild(); rails.forEach(u => u());
+}
 $('q').addEventListener('input', e => { S.q = e.target.value; render(); });
 document.addEventListener('click', async e => {
-  const t = e.target.closest('a,.chip,[data-taxi],[data-copy],[data-copyzh],[data-talk],[data-go],[data-close],[data-pick],[data-zoom],[data-tg]'); if (!t || t.matches('a')) return;
-  if (t.matches('.chip')) {
-    // 동네·종류·내 근처 버튼(위쪽 두 줄과 얇은 막대가 같은 일을 한다)
-    const fromMini = !!t.closest('#mini');
+  if (!e.target.closest('#hoodpop,.hoodbtn')) hoodClose();
+  const t = e.target.closest('a,.chip,.mode,#hoodpop [data-hood],[data-taxi],[data-copy],[data-copyzh],[data-talk],[data-go],[data-close],[data-pick],[data-zoom],[data-tg]'); if (!t || t.matches('a')) return;
+  if (t.matches('.hoodbtn')) { $('hoodpop').hidden || hoodFrom !== t ? hoodOpen(t) : hoodClose(true); return; }
+  if (t.matches('.chip,.mode,#hoodpop [data-hood]')) {
+    // 큰 칸·종류·동네·내 근처 버튼(위쪽과 얇은 막대가 같은 일을 한다)
+    const fromMini = !!(t.closest('#hoodpop') ? hoodFrom : t).closest('#mini');
     if (t.matches('.near')) { S.near ? nearOff() : locate(); return; }
     if (t.matches('.opennow')) S.openOnly = !S.openOnly;
-    else
-    if (t.dataset.hood) S.hood = t.dataset.hood; else if (t.dataset.kind) S.kind = t.dataset.kind; else return;
+    else if (t.dataset.mode) { if (S.q) { S.q = ''; $('q').value = ''; } setMode(t.dataset.mode); remember(); }
+    else if (t.dataset.hood) { S.hood = t.dataset.hood; hoodClose(true); remember(); }
+    else if (t.dataset.kind) S.kind = S.kind === t.dataset.kind ? 'all' : t.dataset.kind;
+    else return;
     S.group = null; render();
     // 얇은 막대에서 골랐으면 목록 맨 위로 올려서 바뀐 목록이 바로 보이게 한다
     if (fromMini) document.querySelector('main .head').scrollIntoView({behavior: smooth(), block: 'start'});
@@ -1116,7 +1202,7 @@ $('g-close').addEventListener('click', guideClose);
 $('g-done').addEventListener('click', guideClose);
 addEventListener('hashchange', guideSync);
 guideSync();
-addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (!$('talk').hidden) talkClose(); else if (!$('taxi').hidden) $('taxi').hidden = true; else if (!$('guide').hidden) guideClose(); else if (isFull()) fullOff(); });
+addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (!$('hoodpop').hidden) hoodClose(true); else if (!$('talk').hidden) talkClose(); else if (!$('taxi').hidden) $('taxi').hidden = true; else if (!$('guide').hidden) guideClose(); else if (isFull()) fullOff(); });
 
 // 영업 중 표시는 30초마다 다시 계산해서, 바뀐 곳만 글자와 점을 고친다(‘지금 여는 곳’을 켰으면 목록도 다시)
 function tick() {
@@ -1132,7 +1218,7 @@ function tick() {
 setInterval(tick, 30000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });
 addEventListener('claude:export', e => e.detail.setRows('#list', P.map(p => ({
-  '이름': p.ko, '중국어 이름': p.zh, '주소': p.addr, '동네': HOOD[p.hood], '종류': KIND[p.kind], '한 줄': p.pitch,
+  '이름': p.ko, '중국어 이름': p.zh, '주소': p.addr, '동네': HOOD[p.hood], '종류': KIND[sub(p)], '한 줄': p.pitch,
   '평점': p.rating ?? '', '가격': p.price ?? '', '주의': p.caution ?? '', '고덕지도': mark(p), '가는 길': route(p)
 }))));
 
@@ -1187,7 +1273,10 @@ $('save').addEventListener('click', () => saveAll().catch(() => saveCheck()));
 if (CAN_SAVE) navigator.serviceWorker.register('sw.js').catch(() => {});
 saveCheck();
 
-const start = d => { S = {...S, ...(d && typeof d === 'object' ? {hood: d.hood || 'all', kind: d.kind || 'all', q: d.q || ''} : {})}; $('q').value = S.q; render(); };
+const start = d => {
+  if (d && typeof d === 'object' && Object.keys(d).length) { setMode(MODE[d.mode] ? d.mode : S.mode); S = {...S, hood: d.hood || 'all', kind: d.kind || 'all', q: d.q || ''}; }
+  $('q').value = S.q; render();
+};
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
 }
 </script>
