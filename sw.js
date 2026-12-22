@@ -1,6 +1,6 @@
 // 넷이서 상하이: 인터넷이 없어도 페이지가 열리게 하는 일꾼.
 // 페이지 뼈대(core)는 판이 바뀔 때마다 새로 받고, 지도 조각과 사진(files)은 한 번 받으면 계속 쓴다.
-const V = '8dda3d5cfd';
+const V = 'a97a38286c';
 const CORE = 'core-' + V, FILES = 'files-1';
 const SHELL = ['./', 'leaflet/leaflet.min.js', 'leaflet/leaflet.min.css', 'manifest.webmanifest',
   'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
@@ -39,7 +39,7 @@ self.addEventListener('fetch', e => {
         return res;
       } catch (err) {
         // 인터넷이 없을 때, 밝은 지도와 어두운 지도 중 저장된 쪽이라도 보여 준다
-        const m = path.match(/^tiles\/([ld])(-?\d+\/.*)$/);
+        const m = path.match(/^tiles\/([ld])(-?\d+w?\/.*)$/);
         const other = m && await c.match(new URL('tiles/' + (m[1] === 'l' ? 'd' : 'l') + m[2], self.registration.scope).href);
         return other || new Response('', {status: 504});
       }
