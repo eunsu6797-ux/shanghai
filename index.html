@@ -726,13 +726,19 @@ small.brok,p.brok{color:var(--ok);font-weight:600}small.brno,p.brno{color:var(--
 <script>
 {
 const D = JSON.parse(document.getElementById('data').textContent);
-// 원화: 1위안 = 200원으로 어림(2026-12-23 환율 199원대). 자료에는 위안만 적고, 여기서 한 번에 원화를 붙인다. 계획(D.plan)은 모두가 같이 쓰는 글이라 안 건드린다.
-const KRW = 200, won = v => (v * KRW >= 1000 ? Math.round(v * KRW / 100) * 100 : Math.round(v * KRW / 10) * 10).toLocaleString('ko-KR') + '원';
-const wonR = (a, b) => b == null ? won(a) : a <= 1 && b >= 50 ? won(b) + ' 이하' : won(a).slice(0, -1) + '~' + won(b);
+// 원화: 자료에는 위안만 적고, 여기서 그날 환율로 ‘약 …원’을 붙인다. 계획(D.plan)은 모두가 같이 쓰는 글이라 안 건드린다.
+// FX = {r: 1위안이 몇 원, d: 환율 날짜, t: 받은 시각}. 받은 환율은 휴대폰에 저장해 두고, 인터넷이 없으면 마지막 것을 쓴다. 받아 오는 곳은 맨 아래 fxGet.
+const fxOK = o => o && o.r > 120 && o.r < 320 && /^\d{4}-\d\d-\d\d$/.test(o.d);
+let FX = {r: 199.6, d: '2026-12-23', t: 0};
+try { const o = JSON.parse(localStorage.getItem('sh4-fx')); if (fxOK(o) && o.d >= FX.d) FX = o; } catch {}
+const wonN = v => { v *= FX.r; return (v >= 1000 ? Math.round(v / 100) * 100 : Math.round(v / 10) * 10).toLocaleString('ko-KR'); }, won = v => `약 ${wonN(v)}원`;
+const wonR = (a, b) => b == null ? won(a) : a <= 1 && b >= 50 ? won(b) + ' 이하' : `약 ${wonN(a)}~${wonN(b)}원`;
 const wonIn = s => s.replace(/¥\s?(\d+(?:,\d{3})*(?:\.\d+)?)(?:~(\d+(?:,\d{3})*(?:\.\d+)?))?(?![\d.]*[一-龥])|(\d+(?:,\d{3})*(?:\.\d+)?)(?:~(\d+(?:,\d{3})*(?:\.\d+)?))?위안(?:대|쯤)?/g,
   (m, a, b, c, d) => { const n = x => x == null ? null : +x.replace(/,/g, ''); return `${m}(${wonR(n(a ?? c), n(b ?? d))})`; });
-const wonAll = o => { for (const k in o) if (typeof o[k] === 'string') { if (!/^(id|zh|title|u|url|addr|amap)$/.test(k)) o[k] = wonIn(o[k]); } else if (o[k] && typeof o[k] === 'object') wonAll(o[k]); };
-wonAll(D.places); wonAll(D.saved); wonAll(D.dlv);
+const WS = []; // 값이 들어 있는 글의 자리와 원래 글. 환율이 바뀌면 원래 글에서 다시 만든다
+(function find(o) { for (const k in o) if (typeof o[k] === 'string') { if (!/^(id|zh|title|u|url|addr|amap)$/.test(k) && wonIn(o[k]) !== o[k]) WS.push([o, k, o[k]]); } else if (o[k] && typeof o[k] === 'object') find(o[k]); })([D.places, D.saved, D.dlv]);
+const wonAll = () => WS.forEach(([o, k, s]) => o[k] = wonIn(s)); wonAll();
+const fxNote = () => `원화는 ${+FX.d.slice(5, 7)}월 ${+FX.d.slice(8)}일 환율(1위안 약 ${FX.r.toFixed(1)}원)로 계산했어요.`;
 const P = D.places, HAVE = new Set(D.tiles);
 // 점도덕 다른 지점(D.spots 중 br): 목록에는 없고, ‘지점 모두 보기’ 지도와 계획에만 나온다. PB = 지도 점이 있는 곳 전부
 const BR = (D.spots || []).filter(p => p.br), PB = [...P, ...BR];
@@ -1416,7 +1422,7 @@ function dishHTML(d) {
     <div class="tiles"><a class="tile" data-cp="${esc(q)}" ${ALI}><span aria-hidden="true">💙</span>알리페이로</a><button class="tile" type="button" data-cp="${esc(q)}"><span aria-hidden="true">📄</span>이름 복사</button><button class="tile" type="button" data-help><span aria-hidden="true">📝</span>요청사항</button>${pl ? `<button class="tile" type="button" data-go="${pl.id}"><span aria-hidden="true">🍴</span>가게 보기</button>` : ''}</div>${stayBar()}</div>
   ${sec('이렇게 골라요', d.menu.map(m => mline(m.zh, `${esc(m.ko)}${m.note ? ' · ' + esc(m.note) : ''}`, m.price ? yw(m.price) : '', '', true)).join('') + (d.shops ? ln('후기에 나온 가게를 메이퇀에서 찾기', `<div class="near3">${d.shops.split(' · ').map(n => `<a class="nb" lang="zh-CN" data-cp="${esc(n)}" ${mtA(n)}>${esc(n)}</a>`).join('')}</div>`) : ''))}
   ${sec(`후기${d.g ? ` <small>좋았대요 ${d.g}${d.b ? ` · 아쉬웠대요 ${d.b}` : ''}${d.rv.length > 5 ? ' · 최근 글부터' : ''}</small>` : ''}`, fold(d.rv.map(rvRow), 4, '후기'))}
-  <div class="cred"><p>값과 후기는 2026년 12월까지 나온 글 기준이에요. 배달 앱 값은 지점과 쿠폰에 따라 달라요. 원화는 1위안을 200원으로 어림한 값이에요.</p>${credit(d.cr || pl?.photo)}</div>`;
+  <div class="cred"><p>값과 후기는 2026년 12월까지 나온 글 기준이에요. 배달 앱 값은 지점과 쿠폰에 따라 달라요. ${fxNote()}</p>${credit(d.cr || pl?.photo)}</div>`;
 }
 let DT = 'food', DC = '';
 const DSEG = {food: `음식 <i>${DV.dishes.length}</i>`, help: '주문 도우미', clip: `영상 <i>${DV.clips.length}</i>`};
@@ -1437,7 +1443,7 @@ const zh = s => `<span lang="zh-CN">${s}</span>`;
 const STEPS = [['음식 고르고 메이퇀 열기', `‘음식’에서 하나를 누르고 ‘메이퇀에서 바로 찾기’를 눌러요. ${zh('到店')}이나 ${zh('团购')}는 가게에 가서 먹는 메뉴라 배달이 안 돼요. ${zh('外卖')}(배달)로 들어가세요.`],
   ['받을 주소 보기', '화면 위쪽 주소가 오늘 묵는 숙소인지 봐요. 숙소를 옮긴 날에는 꼭 바꾸세요.'],
   ['가게와 메뉴 고르기', `별점 4.5가 넘고 ${zh('月售')}(한 달 판매)가 많은 곳이 무난해요. ${zh('选规格')}에서 양·얼음·맵기를 고르고 ${zh('加入购物车')}(장바구니 담기)를 눌러요.`],
-  ['결제하기', `${zh('去结算')}을 눌러요. 바로 결제되지는 않아요. ${zh('备注')}(요청사항)에 위에서 복사한 문장을 붙여 넣고, ${zh('红包')}(쿠폰)과 ${zh('餐具')}(수저 4개)를 본 뒤 ${zh('提交订单')}을 눌러 알리페이로 내요. ${zh('起送')}(최소 금액)을 못 채우면 결제가 안 되고, 한 번에 200위안(40,000원)을 넘으면 수수료 3%가 더 붙어요.`],
+  ['결제하기', `${zh('去结算')}을 눌러요. 바로 결제되지는 않아요. ${zh('备注')}(요청사항)에 위에서 복사한 문장을 붙여 넣고, ${zh('红包')}(쿠폰)과 ${zh('餐具')}(수저 4개)를 본 뒤 ${zh('提交订单')}을 눌러 알리페이로 내요. ${zh('起送')}(최소 금액)을 못 채우면 결제가 안 되고, 한 번에 200위안을 넘으면 수수료 3%가 더 붙어요.`],
   ['받기', `${zh('订单')}(주문)에서 기사님이 어디쯤인지 보여요. 다 왔으면 미리 나가 있으세요. 보관함(${zh('外卖柜')})에 넣었으면 수령 코드(${zh('取餐码')})로 열어요.`]];
 const FIRST = [['메이퇀 깔고 가입하기', `한국에 있을 때 해 두세요. 나라 번호를 +82로 바꾸고 문자를 받아요. ${zh('行为异常')}(비정상)이라며 막히면 계속 누르지 말고, 조금 뒤 와이파이를 끄고 LTE나 5G로 다시 해 보세요.</p><p class="btns"><a class="btn" href="${MTGET}" target="_blank" rel="noopener">메이퇀 앱 받기</a>`],
   ['숙소 주소 넣기', `${zh('外卖')}(배달) → 왼쪽 위 지역 이름 → 도시를 ${zh('上海')}로 → 위에서 복사한 주소로 찾기 → 다시 왼쪽 위 → ${zh('新建收货地址')}(새 주소). 번호 앞이 +82인지 보세요. 숙소가 두 곳이면 두 곳 다 미리 넣어 두세요. 톱니바퀴(설정)에서 넣으면 ${zh('系统错误')}(시스템 오류)가 나요.`],
@@ -1457,7 +1463,7 @@ function dlvDraw() {
     <section class="sec"><h2>요청사항 만들기</h2><p class="note">배달 앱의 备注(요청사항) 칸에 붙여 넣어요.</p><div class="box pad" id="notes">${noteHTML()}</div></section>
     <section class="sec"><h2>받을 때 보여줄 말</h2><p class="note">누르면 중국어로 크게 떠요.</p><div class="box">${sayBtns(DV.lines, 0)}</div></section>
     <section class="sec"><h2>빠졌거나 잘못 왔을 때</h2><p class="note">치우지 말고 사진부터 찍으세요. 订单(주문)에서 그 주문을 열고 申请售后(환불·교환 신청)를 눌러 사진을 올려요.</p><div class="box">${sayBtns(DV.wrong, DV.lines.length)}</div></section>
-    <section class="sec"><h2>시키는 순서</h2><div class="box">${stepsHTML(STEPS)}</div></section>
+    <section class="sec"><h2>시키는 순서</h2><div class="box">${stepsHTML(STEPS.map(([h, b]) => [h, wonIn(b)]))}</div></section>
     <section class="sec"><h2>더 알아 두기</h2><div class="box">
       <details class="acc"><summary>처음 한 번만 할 일<small>${FIRST.length}개</small></summary><div class="first">${stepsHTML(FIRST)}</div></details>
       <details class="acc"><summary>배달 앱에 나오는 낱말<small>${DV.words.length}개</small></summary><div><dl class="wd">${DV.words.map(([zh, ko]) => `<dt lang="zh-CN">${esc(zh)}</dt><dd>${esc(ko)}</dd>`).join('')}</dl></div></details>
@@ -1542,7 +1548,7 @@ function menuBar() {
 function menuOpen(p) {
   mnP = p; MSEL[p.id] = MSEL[p.id] || {};
   $('mn-title').textContent = '메뉴판 · ' + p.ko;
-  $('mn-note').textContent = (p.menu.from || '가격은 후기와 지도 앱에 나온 값이라 바뀔 수 있어요.') + ' 원화는 1위안을 200원으로 어림했어요.';
+  $('mn-note').textContent = (p.menu.from || '가격은 후기와 지도 앱에 나온 값이라 바뀔 수 있어요.') + ' ' + fxNote();
   const ph = p.menu.photo || [];
   $('mn-ph').hidden = !ph.length;
   $('mn-ph').innerHTML = ph.length === 1
@@ -2550,6 +2556,37 @@ function tick() {
   draw();
 }
 setInterval(tick, 30000);
+// 오늘 환율: 하루 한 번 받는다. 환율만 물어보고 우리 정보는 아무것도 보내지 않는다. 한 곳이 막히면 다음 곳에 묻는다.
+const FXU = [['https://latest.currency-api.pages.dev/v1/currencies/cny.min.json', j => j.cny.krw], ['https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/cny.min.json', j => j.cny.krw],
+  ['https://api.frankfurter.dev/v1/latest?base=CNY&symbols=KRW', j => j.rates.KRW]];
+let fxTry = 0, fxNew = null;
+async function fxGet() {
+  const day = new Date(Date.now() + 8 * 36e5).toISOString().slice(0, 10), now = Date.now();
+  // 오늘 날짜 환율이 있으면 끝. 아직 어제 것이면 3시간마다, 못 받았으면 10분마다 다시 묻는다
+  if (document.hidden || FX.d >= day || now - FX.t < 3 * 36e5 && now >= FX.t || now - fxTry < 6e5) return;
+  fxTry = now;
+  for (const [u, get] of FXU) {
+    const c = new AbortController(), to = setTimeout(() => c.abort(), 5000);
+    try {
+      const j = await (await fetch(u, {cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer', signal: c.signal})).json(), o = {r: +get(j), d: j.date, t: Date.now()};
+      if (!fxOK(o)) continue;
+      fxNew = o.d >= FX.d ? o : {...FX, t: o.t}; fxUse(); return;
+    } catch {} finally { clearTimeout(to); }
+  }
+}
+// 받은 환율로 화면의 값을 바꾼다. 메뉴를 고르거나 계획을 적는 중이면 끝날 때까지 기다린다(30초마다 다시 봄). 보던 자리와 펼친 것은 그대로 둔다
+function fxUse() {
+  if (!fxNew || history.state?.o || ED >= 0 || wHold() || /^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName)) return;
+  const same = fxNew.r === FX.r && fxNew.d === FX.d; FX = fxNew; fxNew = null;
+  try { localStorage.setItem('sh4-fx', JSON.stringify(FX)); } catch {}
+  if (same) return;
+  wonAll();
+  const keep = (el, fn) => { const o = [...el.querySelectorAll('details')].map(x => x.open), y = el.scrollTop; fn(); el.querySelectorAll('details').forEach((x, i) => x.open = !!o[i]); el.scrollTop = y; }, y = scrollY;
+  keep($('pg-' + (S.finding || isPlace(S.tab) || S.tab === 'plan' ? 'place' : S.tab)), () => render(false)); scrollTo(0, y);
+  if (shownD) keep($('detail'), () => { const it = shownD[0] === 'p' ? BY[shownD.slice(2)] : DISH[shownD.slice(2)]; if (it) $('d-body').innerHTML = shownD[0] === 'p' ? placeHTML(it) : dishHTML(it); });
+}
+fxGet(); setInterval(() => { fxUse(); fxGet(); }, 30000);
+document.addEventListener('visibilitychange', fxGet);
 // 켜 둔 채로 날이 바뀌었으면 다시 볼 때 오늘 계획으로 넘어간다(가게 화면 등을 보고 있으면 그대로)
 let dayWas = today();
 document.addEventListener('visibilitychange', () => {
