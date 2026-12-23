@@ -400,7 +400,7 @@ summary::-webkit-details-marker{display:none}
 .mnq button{width:36px;height:36px;border-radius:18px;border:1.5px solid #C2371F;background:#fff;color:#C2371F;font-size:22px;line-height:1;cursor:pointer}
 .mnq b{min-width:1.4em;text-align:center;font-size:1.0625rem;color:#C2371F}
 .mnbar{flex:none;display:flex;align-items:center;gap:10px;padding:10px 0 calc(12px + env(safe-area-inset-bottom));border-top:2px solid #E2E2E2}
-.mnbar span{flex:1;min-width:0;font-size:.875rem;line-height:1.4;color:#444}
+.mnbar span{white-space:pre-line;flex:1;min-width:0;font-size:.875rem;line-height:1.4;color:#444}
 .mnask{margin:6px 0 12px;font-size:30px;font-weight:800;color:#C2371F}
 .mnord{flex:1;min-height:0;overflow:auto;margin:0;padding:0;list-style:none;display:grid;align-content:start;gap:12px}
 .mnord li{display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:2px 12px;padding-bottom:10px;border-bottom:1px solid #E2E2E2}
@@ -539,6 +539,8 @@ button.psi{padding:0;border:0;background:none;cursor:pointer;-webkit-tap-highlig
 .toast button{margin:-4px -8px -4px 12px;padding:6px 10px;border:0;border-radius:14px;background:none;color:inherit;font-weight:800;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .pmemo{margin:1px 0;font-size:.875rem;line-height:1.45;color:var(--ink)}.pmemo b{color:var(--road)}
 .leg.far{color:var(--ink)}
+.ps.nx::before{content:"";position:absolute;top:12px;bottom:12px;left:0;width:4px;border-radius:0 4px 4px 0;background:var(--road)}.ps.nx:has(>.leg)::before{top:50px}
+.nxt{display:flex;gap:8px;padding:0 12px 12px}.nxt .cp{display:flex;flex:1;align-items:center;justify-content:center;min-height:44px;padding:0 4px;white-space:nowrap;text-decoration:none}.big .nxt{flex-wrap:wrap}.big .nxt .cp{flex:1 0 auto;padding:0 10px}
 .ped{display:grid;gap:8px;padding:2px 14px 14px 76px}
 .ped label{display:flex;align-items:center;gap:8px;font-size:.875rem;font-weight:600;color:var(--soft)}
 .ped input{flex:1;min-width:0}
@@ -757,7 +759,9 @@ const enc = encodeURIComponent;
 const ll = p => p.gcj[1] + ',' + p.gcj[0];
 const mark = p => `https://uri.amap.com/marker?position=${ll(p)}&name=${enc(p.zh)}&src=shanghaifour&coordinate=gaode&callnative=1`;
 const walkable = (a, b) => gap(a.xy, b.xy) * 1.3 <= 2500;
-const route = (p, from) => `https://uri.amap.com/navigation?${from ? `from=${ll(from)},${enc(from.zh)}&` : ''}to=${ll(p)},${enc(p.zh)}&mode=${!from ? 'bus' : walkable(from, p) ? 'walk' : 'car'}&policy=1&src=shanghaifour&coordinate=gaode&callnative=1`;
+// by를 주면 그 방법(walk·car·bus)으로 연다
+const wayBy = (p, from, by) => by || (!from ? 'bus' : walkable(from, p) ? 'walk' : 'car');
+const route = (p, from, by) => `https://uri.amap.com/navigation?${from ? `from=${ll(from)},${enc(from.zh)}&` : ''}to=${ll(p)},${enc(p.zh)}&mode=${wayBy(p, from, by)}&policy=1&src=shanghaifour&coordinate=gaode&callnative=1`;
 const find = p => `https://uri.amap.com/search?keyword=${enc(p.amap || p.zh)}&center=${ll(p)}&city=310000&view=map&src=shanghaifour&coordinate=gaode&callnative=1`;
 const missing = p => (p.caution || '').includes('고덕지도에서는');
 // 폰에서는 고덕지도 앱을 바로 연다. 아이폰은 iosamap://, 갤럭시는 intent://(앱이 없으면 웹으로 넘어감), 컴퓨터는 웹.
@@ -782,11 +786,11 @@ textSize(); if (IOS) document.documentElement.classList.add('ios');
 const qs = o => Object.entries(o).map(([k, v]) => k + '=' + enc(v)).join('&');
 const box = p => { const [la, ln] = p.gcj, a = 300 / 110861, b = 300 / (111319.49 * Math.cos(la * Math.PI / 180));
   return {lat1: (la - a).toFixed(6), lon1: (ln - b).toFixed(6), lat2: (la + a).toFixed(6), lon2: (ln + b).toFixed(6)}; };
-const app = (kind, p, from) => {
+const app = (kind, p, from, by) => {
   const [lat, lon] = p.gcj, name = p.amap || p.zh;
   const [path, q, web] = {
     mark: ['viewMap', {poiname: p.zh, lat, lon}, mark(p)],
-    route: [IOS ? 'path' : 'route/plan/', {...(from ? {slat: from.gcj[0], slon: from.gcj[1], sname: from.zh} : {}), dlat: lat, dlon: lon, dname: p.zh, t: !from ? 1 : walkable(from, p) ? 2 : 0}, route(p, from)],
+    route: [IOS ? 'path' : 'route/plan/', {...(from ? {slat: from.gcj[0], slon: from.gcj[1], sname: from.zh} : {}), dlat: lat, dlon: lon, dname: p.zh, t: {car: 0, bus: 1, walk: 2}[wayBy(p, from, by)]}, route(p, from, by)],
     find: [IOS ? 'poi' : 'arroundpoi', IOS ? {name, ...box(p)} : {keywords: name, lat, lon}, find(p)]
   }[kind];
   const query = qs({sourceApplication: 'shanghaifour', ...q, dev: 0});
@@ -1559,7 +1563,7 @@ function menuRow(it, i) {
 function menuBar() {
   const its = mnP.menu.items; let n = 0, k = 0, tot = 0, unk = false;
   for (const [i, c] of Object.entries(MSEL[mnP.id])) { if (!c) continue; n += c; k++; if (its[i].price == null) unk = true; else tot += its[i].price * c; }
-  $('mn-sum').textContent = n ? `${k}가지 ${n}개${tot ? ` · 약 ${yuan(tot)}(${won(tot)})` : ''}${unk ? (tot ? ' + 가격 모르는 것' : ' · 가격 모름') : ''}` : '메뉴를 누르면 하나씩 골라져요. 다 고르면 점원에게 보여 주세요.';
+  $('mn-sum').textContent = n ? `${k}가지 ${n}개${tot ? ` · 약 ${yuan(tot)}(${won(tot)})` : ''}${unk ? (tot ? ' + 가격 모르는 것' : ' · 가격 모름') : ''}${tot ? `\n넷이면 한 사람 ${yuan(tot / 4)}(${won(tot / 4)})` : ''}` : '메뉴를 누르면 하나씩 골라져요. 다 고르면 점원에게 보여 주세요.';
   $('mn-show').disabled = !n;
 }
 function menuOpen(p) {
@@ -1898,18 +1902,25 @@ const DOTS = '<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor
 const josa = (w, a, b) => { const c = w.charCodeAt(w.length - 1) - 44032; return c >= 0 && c < 11172 && c % 28 ? a : b; };
 const nameOf = s => isText(s.k) ? s.k.slice(1) : s.p ? s.p.ko : '숙소';
 const picOf = (p, k) => p && !p.icon && !isStay(k) ? `<img src="photos/m_${k}.jpg" alt="" loading="lazy">` : `<span class="noimg" aria-hidden="true">${isStay(k) ? '🏠' : p?.icon || '✏️'}</span>`;
-function stopHTML(s, prev, bad) {
+// 여행 날의 다음 갈 곳: 마지막으로 다녀온 곳 뒤의 첫 장소. 그 사이에 들르는 숙소와, 다 다녀온 뒤 돌아갈 숙소도 같이 고른다
+function nextStops(a) {
+  if (S.day !== today()) return new Set();
+  const spot = s => s.p && !isStay(s.k), L = a.findLastIndex(s => spot(s) && stopBeen(S.day, s.i)), n = a.findIndex((s, i) => i > L && spot(s));
+  return new Set(a.filter((s, i) => i === n || s.p && isStay(s.k) && i > Math.max(L, 0) && (n < 0 || i < n)).map(s => s.i));
+}
+function stopHTML(s, prev, bad, next) {
   const {k, p, i, no, t, m: memo} = s, stay = isStay(k), done = !stay && stopBeen(S.day, i), m = p && prev?.p ? g2(prev, s) : 0, name = nameOf(s);
-  const leg = p && prev?.lost ? `<a class="leg" ${app('route', p)}>🏠 숙소에서 출발<b>가는 길${OUT}</b></a>` : p && prev ? m < 30 ? prev.i === i - 1 ? '<div class="leg">같은 자리예요</div>' : '' : `<a class="leg${m > 8000 ? ' far' : ''}" ${app('route', p, prev.p)}>${onFoot(m) ? '🚶' : '🚕'} ${legT(m)}<b>가는 길${OUT}</b></a>` : '';
+  const by = m >= 30 ? onFoot(m) ? 'walk' : 'car' : '';
+  const leg = next && prev?.lost ? '' : next && m >= 30 ? `<div class="leg">${onFoot(m) ? '🚶' : '🚕'} ${legT(m)}</div>` : p && prev?.lost ? `<a class="leg" ${app('route', p)}>🏠 숙소에서 출발<b>가는 길${OUT}</b></a>` : p && prev ? m < 30 ? prev.i === i - 1 ? '<div class="leg">같은 자리예요</div>' : '' : `<a class="leg${m > 8000 ? ' far' : ''}" ${app('route', p, prev.p)}>${onFoot(m) ? '🚶' : '🚕'} ${legT(m)}<b>가는 길${OUT}</b></a>` : '';
   const sub2 = !p ? stay ? '설정에서 숙소를 넣으면 거리도 나와요' : '' : stay ? p.pitch : [p.label || KIND[sub(p)], hoursOf(p)].filter(Boolean).join(' · ');
   const edit = i === ED ? `<div class="ped"><label>시간<input class="stayin" id="ed-t" type="time" value="${t}"></label><div class="edw" id="ed-w" aria-live="polite">${edWarn(i)}</div><label>메모<input class="stayin" id="ed-m" type="text" maxlength="60" autocomplete="off" placeholder="예: 웨이팅 먼저 걸기" value="${esc(memo)}"></label>${W ? '<p class="tip pubn">누구나 볼 수 있는 메모예요. 숙소 주소나 예약 번호는 적지 마세요.</p>' : ''}<button class="btn main" type="button" data-eddone>다 적었어요</button></div>` : '';
-  return `<div class="ps${done ? ' been' : ''}">${leg}<div class="psr">${stay ? '<div class="psi">' : `<button class="psi" type="button" data-done="${i}" aria-pressed="${done}" aria-label="${esc(name)} 다녀왔어요">`}${picOf(p, k)}${no ? `<b class="no">${no}</b>` : ''}${stay ? '</div>' : '<i class="ck" aria-hidden="true">✓</i></button>'}
+  return `<div class="ps${done ? ' been' : ''}${next ? ' nx' : ''}">${leg}<div class="psr">${stay ? '<div class="psi">' : `<button class="psi" type="button" data-done="${i}" aria-pressed="${done}" aria-label="${esc(name)} 다녀왔어요">`}${picOf(p, k)}${no ? `<b class="no">${no}</b>` : ''}${stay ? '</div>' : '<i class="ck" aria-hidden="true">✓</i></button>'}
     <div class="pst">${p && !stay ? `<button class="itn" type="button" data-go="${k}"><span>${esc(name)}</span></button>` : `<div class="itn"><span>${esc(name)}</span></div>`}${t || memo ? `<p class="pmemo">${t ? `<b>${t}</b> ` : ''}${esc(memo)}</p>` : ''}${sub2 ? `<p class="itm">${esc(sub2)}</p>` : ''}${p?.tip ? `<p class="itm">💡 ${esc(p.tip)}</p>` : ''}${bad.filter(b => b.i === i).map(b => `<p class="pw lv${b.lv}">${b.short}</p>`).join('')}</div>
-    <button class="ib" type="button" data-more="${i}" aria-label="${esc(name)} 고치거나 빼기">${DOTS}</button><button class="ib hd" type="button" data-drag="${i}" aria-label="${esc(name)} 순서 바꾸기. 끌거나 위아래 화살표로 옮겨요">${GRIP}</button></div>${edit}</div>`;
+    <button class="ib" type="button" data-more="${i}" aria-label="${esc(name)} 고치거나 빼기">${DOTS}</button><button class="ib hd" type="button" data-drag="${i}" aria-label="${esc(name)} 순서 바꾸기. 끌거나 위아래 화살표로 옮겨요">${GRIP}</button></div>${next ? `<div class="nxt"><a class="cp" ${app('route', p, null, by)}>🧭 가는 길</a><button class="cp" type="button" data-taxi="${k}">🚕 기사님께</button>${p.menu ? `<button class="cp" type="button" data-menu="${k}">📋 메뉴판</button>` : ''}</div>` : ''}${edit}</div>`;
 }
 function planHTML() {
   const a = stops(), d = dayAt(S.day); let prev = null;
-  const bad = probs(S.day), rows = a.map(s => { const h = stopHTML(s, prev, bad); if (s.p) prev = s; else if (isStay(s.k)) prev = {lost: 1}; return h; }).join('');
+  const nx = nextStops(a), bad = probs(S.day), rows = a.map(s => { const h = stopHTML(s, prev, bad, nx.has(s.i)); if (s.p) prev = s; else if (isStay(s.k)) prev = {lost: 1}; return h; }).join('');
   const chk = checkHTML(S.day);
   const got = planGot ? `<div class="got"><p><b>친구가 보낸 계획이 있어요.</b> ${planGot.days.map((x, i) => x.length ? `${i + 1}일차 ${x.length}곳` : '').filter(Boolean).join(', ')}</p><p class="btns"><button class="btn main" type="button" data-got="1">${W ? '모두의 계획을 이걸로 바꾸기' : '이 계획으로 바꾸기'}</button><button class="btn" type="button" data-got="0">내 계획 그대로</button></p></div>` : '';
   // 첫날 날짜를 아직 안 정했으면 위에 한 줄로 물어본다. 정하고 나면 맨 아래 ‘첫날 날짜’에서 고친다
@@ -2347,7 +2358,7 @@ function sync() {
 function detailDraw(top) {
   const [k, id] = [shownD[0], shownD.slice(2)], it = k === 'p' ? BY[id] : DISH[id];
   if (!it) return;
-  if (k === 'd') noteFor(id);
+  if (k === 'd') noteFor(id); else recAdd(it);
   $('d-t').textContent = k === 'p' ? '' : '배달'; $('d-body').innerHTML = k === 'p' ? placeHTML(it) : dishHTML(it);
   $('detail').setAttribute('aria-label', it.ko); $('detail').hidden = false; $('detail').scrollTop = top || 0; dTitle();
   $('d-back').focus({preventScroll: true});
@@ -2358,6 +2369,10 @@ function dTitle() {
   $('d-t').textContent = h.getBoundingClientRect().bottom < $('d-back').getBoundingClientRect().bottom ? h.textContent : '';
 }
 $('detail').addEventListener('scroll', dTitle, {passive: true});
+// 최근 본 곳 다섯 군데: 찾기를 열면 나온다. 이 휴대폰에만 저장한다
+let REC = []; try { const a = JSON.parse(localStorage.getItem('sh4-rec')); if (Array.isArray(a)) REC = a.filter(k => typeof k === 'string'); } catch {}
+const recAdd = p => { if (!P.includes(p)) return; REC = [p.id, ...REC.filter(k => k !== p.id)].slice(0, 5); try { localStorage.setItem('sh4-rec', JSON.stringify(REC)); } catch {} };
+const recHTML = () => { const a = REC.map(k => P.find(p => p.id === k)).filter(Boolean); return a.length ? `<section class="sec"><h2>최근 본 곳</h2><div class="box">${a.map(row).join('')}</div></section>` : '<p class="empty">장소, 배달 음식, 저장한 글을 한꺼번에 찾아요.</p>'; };
 function openD(key) { if (key === shownD) return; if (!shownD) backTo = document.activeElement; push({d: key, o: null}); sync(); }
 function go(id) { openD('p:' + id); }
 history.scrollRestoration = 'manual';
@@ -2400,7 +2415,7 @@ function render(refit = true) {
   chipsDraw();
   const ds = q ? DV.dishes.filter(d => [d.ko, d.id, d.find, d.what, d.shops].join(' ').toLowerCase().includes(q.toLowerCase())) : [];
   const ws = q ? SV.filter(s => svText(s).includes(q.toLowerCase())) : [];
-  $('list').innerHTML = S.finding && !q ? '<p class="empty">장소, 배달 음식, 저장한 글을 한꺼번에 찾아요.</p>'
+  $('list').innerHTML = S.finding && !q ? recHTML()
     : !list.length && !ds.length && !ws.length ? `<p class="empty">${q ? '그 이름은 없어요. 한글이나 중국어로 다시 찾아 보세요.' : '맞는 곳이 없어요. 다른 동네나 종류를 골라 보세요.'}</p>`
     : (q && list.length ? `<section class="sec"><h2>장소 <small>${list.length}곳</small></h2>` : '') + (list.length ? `<div class="box">${list.map(row).join('')}</div>` : '') + (q && list.length ? '</section>' : '')
       + (ds.length ? `<section class="sec"><h2>배달 <small>${ds.length}가지</small></h2><div class="box">${ds.map(drow).join('')}</div></section>` : '')
