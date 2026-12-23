@@ -462,6 +462,7 @@ summary::-webkit-details-marker{display:none}
 .ptools .btn.main{min-height:50px;font-size:1rem}
 .pempty{padding:26px 18px;text-align:center;color:var(--soft);font-size:.9375rem}
 .pempty b{display:block;margin-bottom:4px;font-size:1.0625rem;color:var(--ink)}
+.wst{display:flex;gap:8px;margin:0 0 12px;padding:10px 14px;border-radius:12px;background:color-mix(in srgb,var(--road) 10%,var(--card));font-size:.875rem;font-weight:600;line-height:1.45}.wst i{flex:none;font-style:normal}.wst.warn{background:color-mix(in srgb,#D08A00 18%,var(--card))}
 .got{margin:0 0 16px;padding:14px;border-radius:16px;background:color-mix(in srgb,var(--road) 12%,var(--card))}
 .got p{margin:0;font-size:.9375rem}
 .dplan{padding:10px 16px 0}
@@ -636,7 +637,7 @@ small.brok,p.brok{color:var(--ok);font-weight:600}small.brno,p.brno{color:var(--
       <li><b>다녀온 곳</b>: 계획에서 사진을 누르거나 가게 화면의 ‘다녀왔어요’를 누르면 체크되고 흐려져요. 한 번 더 누르면 지워져요. 이 휴대폰에만 저장돼요.</li>
       <li><b>동선 점검</b>: 맨 위에 그날 동선이 괜찮은지 나와요. 많이 돌아가면 순서나 날짜를 바꾸라고 알려 줘요. 거리와 시간은 어림값이에요. 야경처럼 때가 정해진 곳은 시간을 적어 두면 그 순서를 지켜요.</li>
       <li><b>지도</b>: 위쪽 ‘지도’를 누르면 그날 갈 곳만 번호로 나와요. 선은 순서를 보여 주는 직선이고, 실제 길은 장소 사이의 ‘가는 길’을 누르면 고덕지도에서 나와요.</li>
-      <li><b>나누기</b>: 계획은 휴대폰마다 따로 저장돼요. ‘친구에게 보내기’로 링크를 보내면 같은 계획을 볼 수 있어요.</li></ul></div></details>
+      <li><b>나누기</b>: 단톡방의 <b>함께 보기 링크</b>를 한 번 열면 모두 같은 계획을 보고 같이 고칠 수 있어요. 열지 않은 휴대폰에서는 고친 계획이 그 휴대폰에만 저장돼요.</li></ul></div></details>
     <details class="acc"><summary>골라 보기, 찾기</summary><div><p>‘동네’와 ‘종류’를 누르면 고를 수 있어요. ‘영업 중’은 상하이 시간으로 지금 연 곳만 보여 줘요. 출처마다 시간이 달라서 대략이에요. ‘📍 내 근처’는 가까운 순으로 줄을 세우고 걸어서 몇 분인지 보여 줘요. 돋보기로 찾으면 장소, 배달 음식, 저장한 글을 한꺼번에 찾아요.</p></div></details>
     <details class="acc"><summary>지도</summary><div><p>위쪽 ‘지도’를 누르면 나와요. 점 테두리 색은 동네, 점 안 그림은 종류(🍴 밥, ☕ 카페·간식, 🍺 술집, 📷 볼거리, 💆 마사지)예요. 확대하면 점이 가게 사진으로 바뀌어요. 숫자 동그라미는 가까이 모인 곳이고, 누르면 가게 목록이 떠요. 아래 카드를 옆으로 넘기면 지도가 따라가고, 카드를 누르면 자세히 볼 수 있어요. 문 닫은 곳은 흐려져요.</p></div></details>
     <details class="acc"><summary>가게 화면의 버튼</summary><div><ul>
@@ -1605,11 +1606,128 @@ try { const s = localStorage.getItem(PLAN); if (s) { const o = JSON.parse(s); PL
 const planSame = o => JSON.stringify(planPack(o).days) === JSON.stringify(planPack(planClean(D.plan)).days);
 const planSize = o => o.days.reduce((n, d) => n + d.length, 0);
 // 처음 계획 그대로면 날짜만 저장한다. 그래야 나중에 처음 계획을 고쳐 올렸을 때 그 휴대폰에도 새 계획이 나온다
-const planSave = () => { try { const o = planPack(PL); if (planSame(PL)) delete o.days; localStorage.setItem(PLAN, JSON.stringify(o)); } catch {} };
+// 함께 보는 계획(W)이면 통째로 저장하고 조금 뒤에 올린다. quiet: 받은 것을 적기만 할 때
+const planSave = quiet => { try { const o = planPack(PL); if (!W && planSame(PL)) delete o.days; localStorage.setItem(PLAN, JSON.stringify(o)); } catch {} if (W && !quiet) { wBar(); wSoon(); } };
+// ───── 함께 보는 계획 ─────
+// 함께 보기 링크(…#with=…)를 한 번 연 휴대폰끼리는 계획을 하나로 쓴다. 누가 고치면 1~2초 뒤에 올라가고, 다른 휴대폰은 15초 안에 받는다.
+// 저장하는 곳은 깃허브의 비공개 보관함(WREPO)에 있는 plan.json 하나: {n 고친 횟수, date, days}. n은 늘 1씩 늘어야 한다(옛것을 새것으로 잘못 받지 않게).
+// 링크에 든 열쇠로는 그 보관함만 고칠 수 있다. 열쇠는 휴대폰에만(sh4-with) 있고, 이 파일이나 src/에는 절대 적지 않는다.
+// 둘이 같이 고치면 마지막으로 맞춘 계획(WB.p)과 견주어 날짜별, 장소별로 합친다. 인터넷이 없으면 이 휴대폰에 두었다가 연결되면 보낸다.
+const WITH = 'sh4-with', WBASE = 'sh4-with-base', WREPO = 'eunsu6797-ux/shanghai-plan';
+const withOK = w => !!w && /^[\w.-]+\/[\w.-]+$/.test(w.r) && /^\w{20,300}$/.test(w.k);
+const J = JSON.stringify, unb64 = s => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/').replace(/\s/g, '')), c => c.charCodeAt(0)));
+// W 열쇠, WB 마지막으로 맞춘 것 {n, sha, tag, p}, wSt 상태(on·off·bad·old), wT 다음에 맞출 때, wKey 마지막으로 글자를 친 때
+let W = null, WB = null, wSt = '', wBusy = false, wMore = false, wT = 0, wKey = 0, wMake = false;
+try { const w = JSON.parse(localStorage.getItem(WITH)); if (withOK(w)) { W = w; const b = JSON.parse(localStorage.getItem(WBASE)); if (b?.n > 0 && b.sha) WB = {n: b.n, sha: b.sha, tag: '', p: planClean(b.p)}; } } catch {}
+const wKeep = () => { try { localStorage.setItem(WITH, J(W)); WB ? localStorage.setItem(WBASE, J({n: WB.n, sha: WB.sha, p: planPack(WB.p)})) : localStorage.removeItem(WBASE); return true; } catch { return false; } };
+const wDirty = () => !WB || J(planClean(PL)) !== J(WB.p);
+// 같은 날에 같은 곳이 두 번 나올 수 있어서 몇 번째인지까지 붙여 알아본다
+const tagged = a => { const n = {}; return a.map(s => ({...s, id: s.k + '#' + (n[s.k] = (n[s.k] || 0) + 1)})); };
+// b에서 갈라진 m(내 것)과 t(남의 것)를 합친다. 한쪽만 바꾼 것은 바꾼 쪽, 둘 다 바꾼 것은 내 것. 한쪽이 뺀 곳은 뺀다
+function merge3(b, m, t) {
+  const pick = (x, y, z) => J(y) === J(x) ? z : y;
+  return planClean({date: pick(b.date, m.date, t.date), days: DAYI.map(i => {
+    const [B, M, T] = [b, m, t].map(o => o.days[i]);
+    if (J(M) === J(B) || J(M) === J(T)) return T;
+    if (J(T) === J(B)) return M;
+    const [bs, ms, ts] = [B, M, T].map(tagged), of = (a, id) => a.find(s => s.id === id);
+    const keep = id => of(bs, id) ? of(ms, id) && of(ts, id) : true, ord = a => J(a.map(s => s.id).filter(id => of(bs, id) && of(ms, id) && of(ts, id)));
+    const [L, O] = ord(ms) !== ord(bs) ? [ms, ts] : [ts, ms], out = L.map(s => s.id).filter(keep);
+    O.forEach(({id}, j) => { if (!keep(id) || out.includes(id)) return; let p = j - 1; while (p >= 0 && !out.includes(O[p].id)) p--; out.splice(p < 0 ? 0 : out.indexOf(O[p].id) + 1, 0, id); });
+    return out.map(id => { const x = of(bs, id), y = of(ms, id), z = of(ts, id); return !y || !z ? y || z : x ? {k: y.k, t: pick(x.t, y.t, z.t), m: pick(x.m, y.m, z.m)} : y; });
+  })});
+}
+async function wCall(opt = {}) {
+  const c = new AbortController(), t = setTimeout(() => c.abort(), 15000), at = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && W.u || 'https://api.github.com';
+  try {
+    const r = await fetch(`${at}/repos/${W.r}/contents/plan.json`, {...opt, cache: 'no-store', signal: c.signal, headers: {Authorization: 'Bearer ' + W.k, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', ...opt.headers}});
+    if (r.status === 304 || r.status === 409 || r.status === 422) return {code: r.status};
+    // 너무 자주 불러서 막힌 것(403·429)은 잠깐 쉬면 되고, 열쇠가 틀리거나 끝난 것(401·404)은 새 링크가 있어야 한다
+    if (!r.ok) throw r.status === 401 || r.status === 404 || (r.status === 403 && !r.headers.get('retry-after') && r.headers.get('x-ratelimit-remaining') !== '0') ? 'bad' : 'off';
+    return {code: r.status, tag: r.headers.get('etag') || '', j: await r.json()};
+  } finally { clearTimeout(t); }
+}
+async function wGet() {
+  const r = await wCall(WB?.tag ? {headers: {'If-None-Match': WB.tag}} : {}); if (!r.j) return null;
+  const o = JSON.parse(unb64(r.j.content)), p = planClean(o), size = o.days?.reduce((n, d) => n + d.length, 0) || 0;
+  // 이 화면이 모르는 장소가 들어 있으면(새 판에서 넣은 곳) 지워 버리지 않게 보내지 않고 새로 열라고 한다
+  if (size !== planSize(p)) throw 'old';
+  return {n: o.n, sha: r.j.sha, tag: r.tag, p};
+}
+// 글자를 치거나 끄는 중에는 화면을 바꾸지 않고 조금 기다린다
+const wHold = () => !document.hidden && (!!document.querySelector('.pbox.drag') || (/^(ed-[tm]|pk-in)$/.test(document.activeElement?.id) && Date.now() - wKey < 5000));
+const wSoon = (ms = 1200) => { clearTimeout(wT); if (W) wT = setTimeout(wSync, ms); };
+async function wSync() {
+  clearTimeout(wT); if (!W) return;
+  if (wBusy) { wMore = true; return; }
+  if (wHold()) { wSoon(2000); return; }
+  wBusy = true; const w = W; let wait = 0;
+  try {
+    for (let i = 0; i < 6; i++) {
+      const g = await wGet(); if (W !== w) return;
+      if (g && wHold()) { wait = 2000; break; }
+      if (g) wTake(g);
+      if (!wDirty()) break;
+      const p = planClean(PL), n = WB.n + 1;
+      const r = await wCall({method: 'PUT', body: J({message: '계획', content: btoa(String.fromCharCode(...new TextEncoder().encode(J({n, ...planPack(p)})))), sha: WB.sha, committer: {name: 'plan', email: 'plan@example.invalid'}})}); if (W !== w) return;
+      if (!r.j) { WB.tag = ''; await new Promise(ok => setTimeout(ok, 300 + Math.random() * 900)); continue; } // 그새 다른 휴대폰이 먼저 올렸다: 다시 받아서 합친다
+      WB = {n, sha: r.j.content.sha, tag: '', p}; wKeep();
+    }
+    wSt = 'on';
+  } catch (e) { wSt = e === 'bad' || e === 'old' ? e : 'off'; }
+  finally { wBusy = false; if (W === w) { wBar(); const more = wMore; wMore = false; if (!document.hidden) wSoon(more ? 300 : wait || (wSt === 'bad' ? 3e5 : S.tab === 'plan' || wSt !== 'on' ? 15000 : 60000)); } }
+}
+function wTake(g) {
+  if (WB && g.n < WB.n) return; // 방금 보낸 것보다 옛것이 늦게 온 것
+  const first = !WB, was = PL, now = first ? g.p : merge3(WB.p, PL, g.p), mine = first && planSize(was) && !planSame(was) && J(was.days) !== J(now.days);
+  WB = g; wKeep(); if (J(was) === J(now)) { planSave(true); return; }
+  const days = DAYI.filter(i => J(was.days[i]) !== J(now.days[i])).map(i => i + 1), ed = ED >= 0 ? tagged(PL.days[S.day])[ED]?.id : '', on = document.activeElement?.id;
+  PL = planClean(now); ED = ed ? tagged(PL.days[S.day]).findIndex(s => s.id === ed) : -1; planSave(true);
+  if (was.date !== PL.date) { dayWas = today(); if (dayWas >= 0 && ED < 0) { S.day = dayWas; S.city = false; } }
+  if (!$('pop').hidden) popClose(); planDraw(); if (ED >= 0 && /^ed-/.test(on)) $(on)?.focus({preventScroll: true});
+  if (mine) toast('함께 보는 계획으로 바꿨어요', '내 계획으로', () => planSet(o => Object.assign(o, {days: was.days}), '모두의 계획을 내 계획으로 바꿨어요'));
+  else if (first) toast('함께 보는 계획이에요. 고치면 모두 같이 바뀌어요');
+  else if (days.length) toast(`다른 휴대폰에서 ${days.join(', ')}일차를 바꿨어요`, planOn() && $('picker').hidden && days.includes(S.day + 1) ? '' : '보기', () => leave(() => { S.day = days[0] - 1; S.city = false; if (S.finding) findOff(true); if (S.tab === 'plan') { render(); scrollTo(0, 0); } else { scrolls.plan = 0; setTab('plan'); } }));
+}
+const wText = () => wSt === 'bad' ? '이 함께 보기 링크는 이제 안 돼요. 새 링크를 받아서 열어 주세요. 고친 것은 이 휴대폰에만 남아 있어요.'
+  : wSt === 'old' ? '새 화면이 나왔어요. 이 페이지를 닫았다가 다시 열어 주세요. 그 전에 고친 것은 이 휴대폰에만 남아 있어요.'
+  : wSt === 'off' ? wDirty() ? '인터넷이 안 돼서 고친 것을 아직 못 보냈어요. 연결되면 저절로 보내요.' : '인터넷이 안 돼서 마지막으로 받은 계획이에요.'
+  : !wSt ? '함께 보는 계획을 받는 중이에요.' : wDirty() ? '모두에게 보내는 중이에요.' : '함께 보는 계획이에요. 고치면 모두 같이 바뀌어요.';
+const wBar = () => { const el = $('wst'); if (el) { el.className = 'wst' + (wSt === 'bad' || wSt === 'old' || (wSt === 'off' && wDirty()) ? ' warn' : ''); el.lastChild.textContent = wText(); } };
+// 링크 열기: 열쇠와, 들어 있으면 숙소까지 이 휴대폰에 적는다
+function withRead(text) {
+  const m = /#with=([\w-]+)/.exec(text); if (!m) return null;
+  try { const o = JSON.parse(unb64(m[1])), w = {r: o.r || WREPO, k: o.k, ...(o.u ? {u: o.u} : {})}; return withOK(w) ? {w, s: stayOK(o.s) ? o.s : null} : null; } catch { return null; }
+}
+function withOn({w, s}) {
+  const same = W?.k === w.k && W?.r === w.r; W = w; if (!same) { WB = null; wSt = ''; } wMake = false; planGot = null;
+  if (s) { stays = s; staySave(s); }
+  const ok = wKeep(); if (!same) planSave(true); wSoon(50);
+  return ok ? '' : '이 브라우저는 저장이 안 돼서 닫으면 함께 보기가 꺼져요. 사파리나 크롬으로 여세요.';
+}
+const withURL = () => location.origin + location.pathname + '#with=' + b64(J({...(W.r === WREPO ? {} : {r: W.r}), k: W.k, ...(W.u ? {u: W.u} : {}), ...(stays.length ? {s: stays} : {})}));
+async function withSend(copy) {
+  const url = withURL();
+  if (navigator.share && !copy) { try { await navigator.share({title: '상하이 계획', text: '우리 상하이 계획이에요. 눌러서 열면 네 명이 같은 계획을 보고 같이 고칠 수 있어요. 우리끼리만 봐요.', url}); return; } catch (e) { if (e.name === 'AbortError') return; } }
+  toast(await copyText(url) ? '함께 보기 링크를 복사했어요. 단톡방에만 붙여 넣으세요.' : '복사가 안 됐어요. 잠시 뒤에 다시 눌러 보세요.');
+}
+// 처음 만들기(…#make): 깃허브에서 만든 열쇠를 붙여 넣으면 되는지 보고 켠다
+async function withMake() {
+  const k = $('with-key').value.trim(), w = {r: WREPO, k, ...(/^(localhost|127\.0\.0\.1)$/.test(location.hostname) && window.WAPI ? {u: window.WAPI} : {})};
+  if (!withOK(w)) { toast('열쇠가 아니에요. github_pat_로 시작하는 글자를 모두 복사해서 붙여 넣으세요.'); return; }
+  const old = [W, WB]; W = w; WB = null; let r = '';
+  try { await wGet(); } catch (e) { r = e; }
+  [W, WB] = old; if (r) { toast(r === 'bad' ? '이 열쇠로는 열리지 않아요. 보관함과 권한을 다시 확인해 주세요.' : r === 'old' ? '새 화면이 나왔어요. 페이지를 새로 연 뒤 다시 해 주세요.' : '인터넷 연결을 확인하고 다시 눌러 주세요.'); return; }
+  withOn({w}); render(); scrollTo(0, 0);
+}
+addEventListener('input', () => wKey = Date.now(), true);
+addEventListener('online', () => wSync());
+addEventListener('pageshow', () => wSync());
+document.addEventListener('visibilitychange', () => { if (!document.hidden || (W && wDirty())) wSync(); });
 // 바꾸기는 모두 여기로: 저장하고, 화면을 고치고, ‘되돌리기’를 띄운다
 function planSet(fn, msg, label, act) {
-  const old = JSON.stringify(PL), was = msg ? allBad() : null; ED = -1; fn(PL); PL = planClean(PL); planSave(); planDraw();
-  if (msg) toast(msg + ($('d-plan') && !$('detail').hidden ? '' : newBad(was)), label || '되돌리기', act || (() => { PL = JSON.parse(old); planSave(); planDraw(); }));
+  const old = JSON.stringify(PL), was = msg ? allBad() : null; ED = -1; fn(PL); PL = planClean(PL); const mine = planClean(PL); planSave(); planDraw();
+  if (msg) toast(msg + ($('d-plan') && !$('detail').hidden ? '' : newBad(was)), label || '되돌리기', act || (() => { PL = W ? merge3(mine, JSON.parse(old), PL) : JSON.parse(old); ED = -1; planSave(); planDraw(); })); // 함께 볼 때는 내가 바꾼 것만 되돌리고 그새 남이 바꾼 것은 둔다
 }
 function planDraw() {
   if (S.tab === 'plan' || isPlace(S.tab)) render(S.tab === 'plan');
@@ -1678,15 +1796,18 @@ function planHTML() {
   const a = stops(), d = dayAt(S.day); let prev = null;
   const bad = probs(S.day), rows = a.map(s => { const h = stopHTML(s, prev, bad); if (s.p) prev = s; return h; }).join('');
   const chk = checkHTML(S.day);
-  const got = planGot ? `<div class="got"><p><b>친구가 보낸 계획이 있어요.</b> ${planGot.days.map((x, i) => x.length ? `${i + 1}일차 ${x.length}곳` : '').filter(Boolean).join(', ')}</p><p class="btns"><button class="btn main" type="button" data-got="1">이 계획으로 바꾸기</button><button class="btn" type="button" data-got="0">내 계획 그대로</button></p></div>` : '';
+  const got = planGot ? `<div class="got"><p><b>친구가 보낸 계획이 있어요.</b> ${planGot.days.map((x, i) => x.length ? `${i + 1}일차 ${x.length}곳` : '').filter(Boolean).join(', ')}</p><p class="btns"><button class="btn main" type="button" data-got="1">${W ? '모두의 계획을 이걸로 바꾸기' : '이 계획으로 바꾸기'}</button><button class="btn" type="button" data-got="0">내 계획 그대로</button></p></div>` : '';
   // 첫날 날짜를 아직 안 정했으면 위에 한 줄로 물어본다. 정하고 나면 맨 아래 ‘첫날 날짜’에서 고친다
   const ask = PL.date ? '' : `<div class="pdate"><b>여행 첫날은 언제예요?</b><small>정해 두면 여행 날에 오늘 계획이 먼저 열려요</small>${dateRow('정하기')}</div>`;
-  return `${got}${ask}${chk}<section class="sec"><h2>${S.day + 1}일차${d ? ' · ' + d : ''} <small>${a.length && !chk ? daySum(S.day) : ''}</small></h2>
+  const wst = W ? `<p class="${'wst' + (wSt === 'bad' || wSt === 'old' || (wSt === 'off' && wDirty()) ? ' warn' : '')}" id="wst" role="status"><i aria-hidden="true">👥</i><span>${wText()}</span></p>` : '';
+  const make = wMake ? `<div class="pdate"><b>함께 보기 켜기</b><small>깃허브에서 만든 열쇠를 붙여 넣으세요. 이 휴대폰에만 저장돼요.</small><div class="inrow"><input class="stayin" id="with-key" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="github_pat_…" aria-label="열쇠 붙여 넣기"><button class="btn main" type="button" data-make>켜기</button></div></div>` : '';
+  return `${make}${wst}${got}${ask}${chk}<section class="sec"><h2>${S.day + 1}일차${d ? ' · ' + d : ''} <small>${a.length && !chk ? daySum(S.day) : ''}</small></h2>
     ${a.length ? `<div class="pbox">${rows}</div>` : `<div class="box pempty"><b>아직 비어 있어요</b>아래 버튼으로 넣거나, 가게 화면에서 ‘${S.day + 1}일차’를 누르세요.</div>`}
     <div class="ptools"><button class="btn main" type="button" data-pick2>＋ ${S.day + 1}일차에 장소 넣기</button></div></section>
   <section class="sec"><h2>계획 나누기</h2><div class="box">
-    <details class="acc"><summary>친구에게 보내기</summary><div><p>고친 계획은 이 휴대폰에만 저장돼요. 링크를 보내면 친구 휴대폰에서도 같은 계획을 볼 수 있어요. 그 뒤에 또 고치면 다시 보내 주세요.</p><p class="btns"><button class="btn main" type="button" data-send${planSize(PL) ? '' : ' disabled'}>계획 링크 보내기</button></p></div></details>
-    <details class="acc"><summary>받은 계획 넣기</summary><div><p>링크를 누르면 바로 열려요. 홈 화면 아이콘으로 쓰고 있다면 링크를 복사해서 여기에 붙여 넣으세요.</p><div class="inrow"><input class="stayin" id="plan-in" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="계획 링크 붙여 넣기" aria-label="계획 링크 붙여 넣기"><button class="btn main" type="button" data-paste>넣기</button></div></div></details>
+    ${W ? `<details class="acc"><summary>함께 보기<small>켜짐 ✓</small></summary><div><p>이 링크를 연 휴대폰은 모두 같은 계획을 보고 같이 고칠 수 있어요.${stays.length ? ' 숙소 위치도 들어 있어요.' : ''} 우리끼리만 보내세요.</p><p class="btns"><button class="btn main" type="button" data-withsend>함께 보기 링크 보내기</button><button class="btn" type="button" data-withcopy>링크 복사</button><button class="btn" type="button" data-withoff>이 휴대폰에서 끄기</button></p></div></details>` : ''}
+    <details class="acc"${W ? ' hidden' : ''}><summary>친구에게 보내기</summary><div><p>고친 계획은 이 휴대폰에만 저장돼요. 링크를 보내면 친구 휴대폰에서도 같은 계획을 볼 수 있어요. 그 뒤에 또 고치면 다시 보내 주세요. 단톡방의 <b>함께 보기 링크</b>를 열면 다시 보내지 않아도 모두 같이 바뀌어요.</p><p class="btns"><button class="btn main" type="button" data-send${planSize(PL) ? '' : ' disabled'}>계획 링크 보내기</button></p></div></details>
+    <details class="acc"><summary>받은 계획 넣기</summary><div><p>링크를 누르면 바로 열려요. 홈 화면 아이콘이나 앱으로 쓰고 있다면 링크를 복사해서 여기에 붙여 넣으세요. 함께 보기 링크도 여기에 넣어요.</p><div class="inrow"><input class="stayin" id="plan-in" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="계획 링크 붙여 넣기" aria-label="계획 링크 붙여 넣기"><button class="btn main" type="button" data-paste>넣기</button></div></div></details>
     ${PL.date ? `<details class="acc"><summary>첫날 날짜<small>${dayAt(0)}</small></summary><div><p>여행 날에는 이 페이지를 열 때 오늘 계획이 먼저 나와요. 계획 링크를 보내면 날짜도 같이 가요.</p>${dateRow('바꾸기')}</div></details>` : ''}
     ${D.plan && !planSame(PL) ? '<button class="wide" type="button" data-first>처음 계획으로 되돌리기</button>' : ''}${a.length ? `<button class="wide" type="button" data-clear>${S.day + 1}일차 비우기</button>` : ''}</div></section>`;
 }
@@ -1995,6 +2116,12 @@ function planTake(o) {
   PL = o; planSave(); return '받은 계획을 넣었어요';
 }
 function planFromHash() {
+  if (location.hash === '#make') { wMake = !W; history.replaceState(null, '', location.pathname + location.search + '#plan'); return W ? '함께 보기는 이미 켜져 있어요' : ''; }
+  if (location.hash.startsWith('#with=')) {
+    const w = withRead(location.hash); history.replaceState(null, '', location.pathname + location.search + '#plan');
+    if (!w) return '링크가 잘린 것 같아요. 링크 전체를 다시 눌러 보세요.';
+    const m = withOn(w); stayDraw(); staySync(); return m;
+  }
   if (!location.hash.startsWith('#plan=')) return null;
   const o = planRead(location.hash); history.replaceState(null, '', location.pathname + location.search + '#plan');
   return o ? planTake(o) : '계획 링크가 잘린 것 같아요. 링크 전체를 다시 눌러 보세요.';
@@ -2241,12 +2368,17 @@ document.addEventListener('click', async e => {
   else if (v.more) $('pop').hidden ? moreOpen(t) : popClose();
   else if (v.act) moreDo(v);
   else if (v.eddone != null) { ED = -1; render(false); }
-  else if (v.first != null) { planSet(o => { o.days = planClean(D.plan).days; }, '처음 계획으로 되돌렸어요'); }
+  else if (v.first != null) { planSet(o => { o.days = planClean(D.plan).days; }, W ? '모두의 계획을 처음 계획으로 되돌렸어요' : '처음 계획으로 되돌렸어요'); }
   else if (v.date != null) dateSet();
   else if (v.tidy != null) tidy();
   else if (v.spot) spotDo(...v.spot.split(',').map(Number));
   else if (v.clear != null) planSet(o => o.days[S.day] = [], `${S.day + 1}일차를 비웠어요`);
   else if (v.send != null) planSend();
+  else if (v.withsend != null) withSend();
+  else if (v.withcopy != null) withSend(true);
+  else if (v.withoff != null) { const w = W, b = WB; W = WB = null; clearTimeout(wT); try { localStorage.removeItem(WITH); localStorage.removeItem(WBASE); } catch {} planSave(); render(); toast('함께 보기를 껐어요. 이제 고친 것은 이 휴대폰에만 남아요.', '다시 켜기', () => { W = w; WB = b; wKeep(); render(); wSync(); }); }
+  else if (v.make != null) withMake();
+  else if (v.paste != null && /#with=/.test($('plan-in').value)) { const w = withRead($('plan-in').value); if (!w) { toast('링크가 잘린 것 같아요. 링크 전체를 복사해서 붙여 넣으세요.'); return; } const m = withOn(w); stayDraw(); draw(); staySync(); render(); scrollTo(0, 0); if (m) toast(m); }
   else if (v.paste != null) { const o = planRead($('plan-in').value); if (!o) { toast('계획 링크가 아니에요. 링크 전체를 복사해서 붙여 넣으세요.'); return; } const m = planTake(o); render(); scrollTo(0, 0); if (m) toast(m); }
   else if (v.got) { const o = planGot; planGot = null; if (v.got === '1') planSet(x => Object.assign(x, o), '받은 계획으로 바꿨어요'); else render(); }
   else if (v.set) { S[v.set] = v.v; S.group = null; S.br = false; popClose(); remember(); render(); if (S.view === 'list') scrollTo(0, 0); document.querySelector(`[data-pop=${v.set}]`)?.focus({preventScroll: true}); }
@@ -2312,6 +2444,7 @@ function staySync() {
   $('stay-del').hidden = !stays.length; $('stay-st').textContent = stays.length ? '표시 중 ✓' : '';
 }
 $('stay-add').addEventListener('click', () => {
+  const w = withRead($('stay-in').value); if (w) { const m = withOn(w); $('stay-in').value = ''; stayDraw(); draw(); staySync(); toast(m || '함께 보기를 켰어요. ‘계획’에서 볼 수 있어요.'); return; }
   const a = stayRead($('stay-in').value); if (!a) { toast('숙소 링크가 아니에요. 링크 전체를 복사해서 붙여 넣으세요.'); return; }
   stays = a; $('stay-in').value = ''; stayDraw(); draw(); staySync();
   toast(staySave(a) ? '🏠 숙소를 이 휴대폰 지도에 표시했어요' : '이 브라우저는 저장이 안 돼서 닫으면 사라져요');
@@ -2418,6 +2551,7 @@ if (tabOf()) { S.tab = tabOf(); if (isPlace(S.tab)) S.mode = S.tab; }
 else if (today() >= 0 && !JUST) S.tab = 'plan';
 hoodOK();
 render(); if (gotMsg) toast(gotMsg);
+wSync();
 }
 </script>
 </body>
