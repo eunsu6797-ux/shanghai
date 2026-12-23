@@ -431,6 +431,9 @@ summary::-webkit-details-marker{display:none}
 @keyframes pulse{50%{box-shadow:0 0 0 10px rgb(26 115 232/.12),0 1px 4px rgb(0 0 0/.4)}}
 .locbtn{display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:4px;background:var(--card);color:var(--ink);cursor:pointer}
 .locbtn[aria-pressed=true]{color:#1A73E8}
+.north{position:absolute;z-index:1000;top:10px;right:64px;display:grid;place-items:center;width:44px;height:44px;padding:0;border:1px solid var(--hair);border-radius:50%;background:var(--card);color:var(--ink);box-shadow:0 2px 8px rgb(0 0 0/.15);cursor:pointer}
+.north[hidden]{display:none}
+.north svg{transform:rotate(var(--rot,0deg))}
 .btn.full{width:100%}
 .why{margin:12px 16px 0;font-size:.9375rem;line-height:1.55}
 .stb{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:0 10px;align-items:center;min-height:56px;margin:0 0 16px;padding:7px 8px 7px 14px;border-radius:16px;background:var(--card)}
@@ -632,6 +635,7 @@ small.brok,p.brok{color:var(--ok);font-weight:600}small.brno,p.brno{color:var(--
   <section class="mapbox" aria-label="장소 지도">
     <div id="map" role="region" aria-label="상하이 지도. 두 손가락으로 확대하고, 점을 누르면 아래 카드가 그 장소로 넘어가요. 숫자는 가까이 모인 곳이고, 누르면 목록이 떠요."></div>
     <div class="mapcap" id="mapcap" hidden></div>
+    <button type="button" id="north" class="north" title="북쪽을 위로" aria-label="지도를 북쪽이 위로 오게 되돌리기" hidden><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><path d="M13 2 18 13H8Z" fill="#D93A20"/><path d="M13 24 8 13h10Z" fill="currentColor" opacity=".45"/></svg></button>
     <button class="mapfit" id="mapfit" type="button" data-city hidden></button>
     <div class="deck" id="deck" role="list" aria-label="지도에 나온 가게. 옆으로 넘기면 지도가 따라가요" hidden></div>
     <div class="peek" id="peek" hidden></div>
@@ -1000,9 +1004,49 @@ const icon = (p, on, off, bn) => L.divIcon({className: 'pinbox', iconSize: [40, 
   html: `<span class="pin${on ? ' on' : ''}${off ? ' shut' : ''}${bn ? ' been' : ''}" style="--c:var(--h-${p.hood})"><i></i>${on ? `<b>${esc(p.ko)}</b>` : `<u${isSpot(p) ? ' class="sp"' : ''}>${esc(mapNm(p))}</u>`}</span>`});
 // 우리 지도는 시내에서 사방 65km까지(공항, 주자자오, 바다까지). 화면이 지도 밖으로 나가지 않는 만큼만 축소된다
 const WORLD = 65400, setMin = () => { const s = map.getSize(); if (s.x) map.setMinZoom(Math.max(-7.5, Math.ceil(Math.log2(Math.max(s.x, s.y) / 2 / WORLD) * 4) / 4)); };
+// 지도 돌리기(2026-12-24 은수님: "지도 회전도 되게 해줘"). 두 손가락으로 돌리고, 나침반(#north)을 누르면 북쪽이 위로 돌아온다. 컴퓨터에서는 오른쪽 단추나 Shift를 누르고 끈다.
+// 좌표를 돌린 자리로 바꿔 주는 CRS라서 점·선·이름·맞추기는 저절로 돌아간 자리에 놓이고 글씨는 똑바로 선다. 그림인 지도 조각만 Tiles가 따로 돌린다
+const TURN = {a: 0, c: 1, s: 0}; // a는 시계 방향으로 돌린 각도
+const deg180 = d => ((d + 180) % 360 + 360) % 360 - 180;
+const setTurn = a => { TURN.a = deg180(a); TURN.c = Math.cos(TURN.a * Math.PI / 180); TURN.s = Math.sin(TURN.a * Math.PI / 180); $('map').style.setProperty('--rot', TURN.a + 'deg'); $('north').hidden = !TURN.a; };
+const spun = p => L.point(p.x * TURN.c - p.y * TURN.s, p.x * TURN.s + p.y * TURN.c);
+const llAt = (x, y) => L.latLng(-(y * TURN.c - x * TURN.s), x * TURN.c + y * TURN.s); // 돌린 화면 방향의 미터(오른쪽 x, 아래 y)에서 제자리로
+// 돌린 화면에서 이 점들을 딱 감싸는 네모. fitBounds와 maxBounds가 네 모서리를 물어볼 때 돌린 자리로 답한다
+const corners = (b, f) => Object.assign(b, {getNorthWest: () => { const [x, y] = f(); return llAt(x, y); }, getNorthEast: () => { const [, y, x] = f(); return llAt(x, y); }, getSouthWest: () => { const [x, , , y] = f(); return llAt(x, y); }, getSouthEast: () => { const [, , x, y] = f(); return llAt(x, y); }, getCenter: () => { const [x, y, X, Y] = f(); return llAt((x + X) / 2, (y + Y) / 2); }});
+const boxOf = ll => { const q = ll.map(l => spun(L.point(l[1], -l[0]))), xs = q.map(p => p.x), ys = q.map(p => p.y), f = [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]; return corners(L.latLngBounds(ll), () => f); };
+// ll 자리가 화면의 pt에 오게 돌리고 확대한다
+function spinTo(a, z, ll, pt) {
+  const turned = deg180(a) !== TURN.a; if (turned) setTurn(a);
+  const c = map.unproject(map.project(ll, z).subtract(pt).add(map.getSize().divideBy(2)), z);
+  map._move(c, z, {pinch: true, round: false}); if (turned) { map.fire('viewreset', {pinch: true}); tiles._update(c); }
+}
+let spinRun = 0;
+function spinEase(a, z, ll, pt, ms = 260) {
+  const a0 = TURN.a, z0 = map.getZoom(), da = deg180(a - a0), id = ++spinRun, t0 = performance.now(); if (matchMedia('(prefers-reduced-motion: reduce)').matches) ms = 0;
+  const step = () => { if (id !== spinRun) return; const k = ms ? Math.min(1, (performance.now() - t0) / ms) : 1, e = 1 - (1 - k) ** 3; spinTo(k < 1 ? a0 + da * e : a, k < 1 ? z0 + (z - z0) * e : z, ll, pt); if (k < 1) requestAnimationFrame(step); else map._moveEnd(true); };
+  step();
+}
+function northUp() { const c = map.getSize().divideBy(2); map._stop(); map._moveStart(true, false); spinEase(0, map.getZoom(), map.getCenter(), c); }
 if (window.L) {
-  map = L.map('map', {crs: L.CRS.Simple, minZoom: -7.5, maxZoom: 1, zoomSnap: 0.25, zoomDelta: 0.5, wheelPxPerZoomLevel: 120,
-    attributionControl: false, zoomControl: false, maxBounds: [[WORLD, -WORLD], [-WORLD, WORLD]], maxBoundsViscosity: 0.8});
+  // 두 손가락: 벌리고 오므리기는 Leaflet과 같고, 12도 넘게 비틀면 그때부터 돌린다(확대만 하려던 손가락에 지도가 기울지 않게). 놓을 때 북쪽에서 8도 안이면 북쪽으로 붙인다
+  const TZ = L.Map.TouchZoom.prototype, zStart = TZ._onTouchStart, zEnd = TZ._onTouchEnd, two = (m, e) => { const p = m.mouseEventToContainerPoint(e.touches[0]), q = m.mouseEventToContainerPoint(e.touches[1]); return {d: p.distanceTo(q), c: p.add(q).divideBy(2), g: Math.atan2(q.y - p.y, q.x - p.x) * 180 / Math.PI}; };
+  TZ._onTouchStart = function (e) { const was = this._zooming; spinRun++; zStart.call(this, e); if (!was && this._zooming) Object.assign(this, {_a0: TURN.a, _g: two(this._map, e).g, _da: 0, _slip: 0, _at: null}); };
+  TZ._onTouchMove = function (e) {
+    if (!e.touches || e.touches.length !== 2 || !this._zooming) return;
+    const m = this._map, o = two(m, e); this._da += deg180(o.g - this._g); this._g = o.g;
+    const lim = this._a0 ? 6 : 12; if (!this._slip && Math.abs(this._da) > lim) this._slip = Math.sign(this._da) * lim;
+    this._zoom = m.getScaleZoom(o.d / this._startDist, this._startZoom); this._at = o.c; this._to = this._slip ? this._a0 + this._da - this._slip : this._a0;
+    if (!this._moved) { m._moveStart(true, false); this._moved = true; }
+    L.Util.cancelAnimFrame(this._animRequest); this._animRequest = L.Util.requestAnimFrame(() => { spinTo(this._to, this._zoom, this._pinchStartLatLng, this._at); this._center = m.getCenter(); });
+    L.DomEvent.preventDefault(e);
+  };
+  TZ._onTouchEnd = function (e) {
+    const go = this._moved && this._zooming && this._at && (TURN.a || this._to); if (go) { this._moved = false; L.DomEvent.off(document, 'touchmove', this._onTouchMove, this); L.DomEvent.off(document, 'touchend touchcancel', this._onTouchEnd, this); L.Util.cancelAnimFrame(this._animRequest); }
+    if (go) { const a = deg180(this._to); spinEase(Math.abs(a) < 8 ? 0 : a, this._map._limitZoom(this._zoom), this._pinchStartLatLng, this._at, 200); this._zooming = false; } else zEnd.call(this, e);
+  };
+  const Turned = L.extend({}, L.CRS.Simple, {projection: {project: l => L.point(l.lng * TURN.c + l.lat * TURN.s, l.lat * TURN.c - l.lng * TURN.s), unproject: p => L.latLng(p.x * TURN.s + p.y * TURN.c, p.x * TURN.c - p.y * TURN.s), bounds: L.CRS.Simple.projection.bounds}});
+  map = L.map('map', {crs: Turned, boxZoom: false, minZoom: -7.5, maxZoom: 1, zoomSnap: 0.25, zoomDelta: 0.5, wheelPxPerZoomLevel: 120,
+    attributionControl: false, zoomControl: false, maxBounds: corners(L.latLngBounds([[WORLD, -WORLD], [-WORLD, WORLD]]), () => [-WORLD, -WORLD, WORLD, WORLD]), maxBoundsViscosity: 0.8});
   L.control.zoom({position: 'topright', zoomInTitle: '확대', zoomOutTitle: '축소'}).addTo(map);
   const Loc = L.Control.extend({onAdd() {
     const b = L.DomUtil.create('button', 'locbtn leaflet-bar');
@@ -1013,12 +1057,30 @@ if (window.L) {
     return b;
   }});
   new Loc({position: 'topright'}).addTo(map);
+  $('map').append($('north')); L.DomEvent.disableClickPropagation($('north')); $('north').addEventListener('click', northUp);
+  L.DomEvent.on($('map'), 'contextmenu', L.DomEvent.preventDefault);
+  $('map').addEventListener('mousedown', e => {
+    if (e.button !== 2 && !(e.shiftKey && !e.button) || e.target.closest('.leaflet-control,#north')) return; e.preventDefault();
+    const c = map.getSize().divideBy(2), g = v => { const p = map.mouseEventToContainerPoint(v).subtract(c); return Math.atan2(p.y, p.x) * 180 / Math.PI; }, ll = map.getCenter(), z = map.getZoom(); let was = g(e), a = TURN.a, on = false; spinRun++; map._stop();
+    const mv = v => { if (!on) { on = true; map._moveStart(true, false); } const n = g(v); a += deg180(n - was); was = n; spinTo(a, z, ll, c); }, up = () => { removeEventListener('mousemove', mv); removeEventListener('mouseup', up); if (on) spinEase(Math.abs(deg180(a)) < 8 ? 0 : a, z, ll, c, 200); };
+    addEventListener('mousemove', mv); addEventListener('mouseup', up);
+  });
   L.control.attribution({position: 'bottomleft', prefix: false})
     .addAttribution('© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> · <a href="https://openmaptiles.org/" target="_blank" rel="noopener">OpenMapTiles</a>').addTo(map);
   // 자세한 조각은 시내에만 있다. 없는 자리는 한 단계씩 넓은 조각을 찾아 그 부분만 잘라서 키워 보여 준다(조금 흐려도 비지 않게)
   const turl = c => `tiles/${theme}${c.z}${c.z < 0 ? 'q' : ''}/${c.x}_${c.y}.jpg`, have = c => HAVE.has(`${c.z}/${c.x}_${c.y}`);
   const wider = c => { for (let n = 1; n < 9; n++) { const o = {n, z: c.z - n, x: c.x >> n, y: c.y >> n}; if (have(o)) return o; } return null; };
+  const flat = (l, z) => L.CRS.Simple.latLngToPoint(L.latLng(l), z); // 돌리지 않은 자리(조각은 늘 북쪽이 위인 그림이다)
   const Tiles = L.TileLayer.extend({
+    _setZoomTransform(l, c, z) {
+      if (!l.flat) { l.origin = flat(c, l.zoom).round(); l.flat = true; }
+      const s = map.getZoomScale(z, l.zoom), q = spun(l.origin.multiplyBy(s)).subtract(map._getNewPixelOrigin(c, z)); if (!TURN.a) q._round();
+      l.el.style.transform = `translate3d(${q.x}px,${q.y}px,0) rotate(${TURN.a}deg) scale(${s})`;
+    },
+    _getTiledPixelBounds(c) {
+      const z = map._animatingZoom ? Math.max(map._animateToZoom, map.getZoom()) : map.getZoom(), h = map.getSize().divideBy(map.getZoomScale(z, this._tileZoom) * 2), u = Math.abs(TURN.c), v = Math.abs(TURN.s), k = L.point(h.x * u + h.y * v, h.x * v + h.y * u), o = flat(c, this._tileZoom).floor();
+      return L.bounds(o.subtract(k), o.add(k));
+    },
     getTileUrl: c => have(c) ? turl(c) : BLANK,
     createTile(c, done) {
       const o = !have(c) && wider(c); if (!o) return L.TileLayer.prototype.createTile.call(this, c, done);
@@ -1085,16 +1147,16 @@ function fit(list, anim = false) {
   setMin();
   if (S.near && me && S.tab !== 'plan' && !S.br) {
     const pts = [[-me.xy[1], me.xy[0]], ...list.slice(0, 3).map(at)];
-    map.fitBounds(L.latLngBounds(pts), {paddingTopLeft: [40, 50], paddingBottomRight: [80, 30 + deckH()], maxZoom: 0, animate: anim && !first});
+    map.fitBounds(boxOf(pts), {paddingTopLeft: [40, 50], paddingBottomRight: [80, 30 + deckH()], maxZoom: 0, animate: anim && !first});
     first = false; return;
   }
   const all = S.tab !== 'plan' && !S.br && S.hood === 'all' && S.kind === 'all' && !S.q.trim() && !S.openOnly, dh = deckH();
-  if (!list.length || all) map.fitBounds(L.latLngBounds([...HOME[S.mode], ...stays.slice(stayAuto(), stayAuto() + 1)].map(at)), {paddingTopLeft: [36, 34], paddingBottomRight: [62, Math.min(14 + dh, sz.y * .5)], maxZoom: -0.5, animate: anim && !first});
+  if (!list.length || all) map.fitBounds(boxOf([...HOME[S.mode], ...stays.slice(stayAuto(), stayAuto() + 1)].map(at)), {paddingTopLeft: [36, 34], paddingBottomRight: [62, Math.min(14 + dh, sz.y * .5)], maxZoom: -0.5, animate: anim && !first});
   else {
     // 눕힌 휴대폰처럼 지도가 낮으면 위아래를 비울 자리가 없다. 왼쪽 위 글자는 옆으로 피하고, 비우는 높이는 지도에 맞춰 줄인다
     const plan = planOn(), low = sz.y < 330, side = plan ? 56 : 70, cap = plan ? Math.max($('mapcap').offsetWidth, $('mapfit').offsetWidth) : 0;
     const top = low ? 38 : plan ? $('mapcap').offsetHeight + ($('mapfit').hidden ? 40 : 76) : 50, bot = (low ? 16 : 30) + dh, k = Math.min(1, sz.y * .72 / (top + bot));
-    map.fitBounds(L.latLngBounds(list.map(at)), {paddingTopLeft: [low && sz.x > 560 ? cap + 40 : side, top * k], paddingBottomRight: [side, bot * k], maxZoom: -0.5, animate: anim && !first});
+    map.fitBounds(boxOf(list.map(at)), {paddingTopLeft: [low && sz.x > 560 ? cap + 40 : side, top * k], paddingBottomRight: [side, bot * k], maxZoom: -0.5, animate: anim && !first});
   }
   first = false;
 }
@@ -1148,7 +1210,7 @@ function sceneDraw(rects, segs, gone, W, H) {
     if (z >= o.lo && z < o.hi && !gone.has(o.id)) {
       const fs = (o.river ? 12 : o.land ? 13 : z < -3.6 ? 15 : 17) * K, w = (labelW['sc:' + o.ko + fs] ??= textW(o.ko, `800 ${fs}px ` + FONT) + (o.land ? 0 : o.ko.length * fs * .1)) / 2;
       const e = o.land ? 10 : 3, boxes = (x, y) => [[x - w - e, y - fs * .65, x + w + e, y + fs * .65]]; // 랜드마크 이름이 옆에 있는 가게 점의 이름처럼 보이지 않게 좌우를 더 비운다
-      const look = (x, y, d) => { if (o.side && (x - c0.x) * o.side > 5) return; const bs = boxes(x, y); if (bs.some(hit)) return; if (bs.some(cross)) return; const cost = d; if (!best || cost < best.cost) best = {dx: x - c0.x, dy: y - c0.y, bs, cost}; };
+      const look = (x, y, d) => { if (o.side && ((x - c0.x) * TURN.c + (y - c0.y) * TURN.s) * o.side > 5) return; const bs = boxes(x, y); if (bs.some(hit)) return; if (bs.some(cross)) return; const cost = d; if (!best || cost < best.cost) best = {dx: x - c0.x, dy: y - c0.y, bs, cost}; };
       if (o.alts) o.alts.forEach((a, i) => { const q = map.latLngToContainerPoint([-a[1], a[0]]); look(q.x, q.y, i); });
       else {
         // 동네는 넓으니까, 가운데가 화면 밖으로 조금 나가도 가장자리 안쪽에 이름을 적는다
@@ -1225,7 +1287,7 @@ function splitZoom(ps) {
   const z0 = map.getZoom(), top = map.getMaxZoom();
   for (let t = z0 + 0.5; t <= top; t += 0.25) if (grouping(ps, t).length > 1) {
     // 풀리는 단계보다 조금 더(이름표 자리), 다만 묶였던 곳이 다 화면에 들어가는 만큼까지만
-    const fitZ = map.getBoundsZoom(L.latLngBounds(ps.map(at)), false, L.point(90, 170));
+    const fitZ = map.getBoundsZoom(boxOf(ps.map(at)), false, L.point(90, 170));
     return Math.max(t, Math.min(t + 0.75, fitZ, top));
   }
   return null;
@@ -1233,7 +1295,7 @@ function splitZoom(ps) {
 function zoomGroup(ps) {
   const z = splitZoom(ps); if (z == null) return;
   S.group = null; peek();
-  map.flyTo(L.latLngBounds(ps.map(at)).getCenter(), z, {duration: 0.5, animate: !matchMedia('(prefers-reduced-motion: reduce)').matches});
+  map.flyTo(boxOf(ps.map(at)).getCenter(), z, {duration: 0.5, animate: !matchMedia('(prefers-reduced-motion: reduce)').matches});
 }
 
 // 내 위치 점과 오차 범위(옅은 원). 지도 단위가 미터라서 오차(m)를 그대로 반지름으로 쓴다.
@@ -1316,7 +1378,7 @@ function place() {
   const over = (b, o) => b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1];
   const dots = items.map(it => [it.c.x - it.r, it.c.y - it.r, it.c.x + it.r, it.c.y + it.r]);
   // 오른쪽 위 확대·축소·내 위치 버튼 자리와 왼쪽 아래 출처 글자 자리는 비워 둔다
-  const fixed = [[size.x - 60, 0, size.x, 166], ...($('mapcap').hidden ? [] : [[0, 0, $('mapcap').offsetWidth + 14, $('mapcap').offsetHeight + ($('mapfit').hidden ? 14 : 58)]]), [0, bottom - 22, 215, bottom], [0, bottom, size.x, size.y]];
+  const fixed = [[size.x - 60, 0, size.x, 166], ...(TURN.a ? [[size.x - 114, 0, size.x - 60, 60]] : []), ...($('mapcap').hidden ? [] : [[0, 0, $('mapcap').offsetWidth + 14, $('mapcap').offsetHeight + ($('mapfit').hidden ? 14 : 58)]]), [0, bottom - 22, 215, bottom], [0, bottom, size.x, size.y]];
   const pick = items.find(it => it.id && it.id === S.pick);
   if (pick) fixed.push([pick.c.x - 90, pick.c.y - 62, pick.c.x + 90, pick.c.y - 18]);
   const H = 9 * KM;
@@ -2538,7 +2600,7 @@ function planPins() {
     for (const c of ['pl1', onFoot(m) ? 'pl2 wk' : 'pl2']) planLine.push(L.polyline([map.unproject(p, z), map.unproject(q, z)], {className: c + dim, interactive: false}).addTo(map));
     const deg = Math.atan2(q.y - p.y, q.x - p.x) * 180 / Math.PI;
     for (const f of d < 58 ? [] : d < 260 ? [.4] : [64 / d, 1 - 64 / d]) planArr.push(L.marker(map.unproject(p.add(q.subtract(p).multiplyBy(f)), z), {interactive: false, keyboard: false, zIndexOffset: 300,
-      icon: L.divIcon({className: 'pinbox arr' + dim, iconSize: [18, 18], iconAnchor: [9, 9], html: `<span style="transform:rotate(${Math.round(deg)}deg)">${ARR}</span>`})}).addTo(map));
+      icon: L.divIcon({className: 'pinbox arr' + dim, iconSize: [18, 18], iconAnchor: [9, 9], html: `<span style="transform:rotate(calc(var(--rot,0deg) + ${Math.round(deg - TURN.a)}deg))">${ARR}</span>`})}).addTo(map));
   });
   for (const d of [true, false]) for (const c of ['pl1', 'pl2']) planLine.filter(l => l.options.className.startsWith(c) && l.options.className.endsWith('dim') === d).forEach(l => l.bringToFront());
 }
