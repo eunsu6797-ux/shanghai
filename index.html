@@ -18,7 +18,7 @@
 :root{color-scheme:light dark;
 --bg:light-dark(#EFF2EF,#0A1114);--ink:light-dark(#10201F,#ECF2EF);--soft:light-dark(#566663,#9DAEAB);--hair:light-dark(#D5DCD7,#263338);--card:light-dark(#FFFFFF,#121C20);
 --road:light-dark(#0B4A9E,#6FA8F5);--onroad:light-dark(#FFFFFF,#06182E);--neon:light-dark(#C2371F,#F0694F);--top:light-dark(#C2371F,#6E1C10);
---h-people:light-dark(#C2371F,#F0694F);--h-jingan:light-dark(#1F6B4A,#52B98C);--h-xintiandi:light-dark(#96590A,#E2A848);--h-bund:light-dark(#9A2F6E,#E58ABF);--h-wukang:light-dark(#55701A,#A9C65E);--h-pudong:light-dark(#0B7080,#5CC3D2);--h-far:light-dark(#51616A,#97A8B0);--k1:light-dark(#C2371F,#F0694F);--k2:light-dark(#B06F00,#E8B04A);--k3:light-dark(#0B7080,#5CC3D2);--ok:light-dark(#18794A,#5BCB8A);--soon:light-dark(#B25400,#F3A64A);
+--h-people:light-dark(#C2371F,#F0694F);--h-jingan:light-dark(#1F6B4A,#52B98C);--h-xintiandi:light-dark(#96590A,#E2A848);--h-bund:light-dark(#9A2F6E,#E58ABF);--h-wukang:light-dark(#55701A,#A9C65E);--h-pudong:light-dark(#0B7080,#5CC3D2);--h-far:light-dark(#51616A,#97A8B0);--ok:light-dark(#18794A,#5BCB8A);--soon:light-dark(#B25400,#F3A64A);
 --land:light-dark(#F2F3EE,#10181C);--water:light-dark(#B3D3EA,#14344A);--park:light-dark(#CFE4C9,#163026);--mroad:light-dark(#FFFFFF,#2A383E);--redge:light-dark(#D7DBD3,#1A252A);--halo:light-dark(#FBFCF9,#0C1316);--wink:light-dark(#2F6C97,#7DB4DC)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -132,10 +132,15 @@ body[data-view] #listbox{display:block}
 :root[data-theme=dark] .leaflet-water-pane{mix-blend-mode:lighten}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .leaflet-water-pane{mix-blend-mode:lighten}}
 .ar{position:absolute;left:0;top:0;white-space:nowrap;pointer-events:none}
-.ar{margin-top:-.65em;font-size:1rem;font-weight:700;line-height:1.3;letter-spacing:.14em;color:light-dark(#7C8A86,#7F908F);-webkit-text-stroke:4px var(--land);paint-order:stroke fill}
-.ar.sm{font-size:.875rem}
+.ar{margin-top:-.65em;font-size:1.0625rem;font-weight:800;line-height:1.3;letter-spacing:.1em;color:var(--c);-webkit-text-stroke:4px var(--land);paint-order:stroke fill}
+.ar.sm{font-size:.9375rem}
 .ar.rv{font-size:.75rem;color:light-dark(#3F7CA6,#8FBBD6);-webkit-text-stroke-color:light-dark(#A9D3EE,#1D4E68)}
-.ar.lm{font-size:.75rem;letter-spacing:0;color:var(--soft)}
+.ar.lm{font-size:.8125rem;letter-spacing:0}
+.ar.lm[data-go]{pointer-events:auto;cursor:pointer}
+.zone{fill:var(--c);fill-opacity:.13;stroke:var(--c);stroke-opacity:.6;stroke-width:1.5px;stroke-dasharray:4 5}
+#map.wide .leaflet-zone-pane{display:none}
+#map.close .zone{fill-opacity:.07}
+.pin u.sp{color:var(--c);font-weight:800}
 .ar[hidden]{display:none}
 /* 이름표: 점 오른쪽, 왼쪽, 아래, 위 중 빈 곳에 붙는다(place()가 고른다). --g는 점 가운데에서 이름표까지 거리 */
 .pin{--g:9px}
@@ -580,9 +585,6 @@ button.dka{background:none;font-family:inherit;cursor:pointer}
 .edw:empty{display:none}.edw p{margin:0}
 .days u{display:inline-block;width:8px;height:8px;margin-left:4px;border-radius:50%;background:var(--soon);vertical-align:2px}.days u.lv2{background:var(--neon)}@media(max-width:350px){.days button{position:relative}.days u{position:absolute;top:2px;right:1px;margin:0}}
 .pin.num.many i,#map.far .pin.num.many i{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:auto;min-width:34px;padding:0 7px;border-radius:11px;white-space:nowrap}
-.mapcap.key{display:flex;gap:10px;top:8px;padding:3px 10px;font-size:.75rem;box-shadow:0 1px 3px rgb(0 0 0/.18)}
-.mapcap.key[hidden]{display:none}
-.mapcap.key i{display:inline-block;width:9px;height:9px;margin-right:4px;border-radius:50%;background:var(--c)}
 /* 계획 지도의 아래 칸: 윗줄은 고른 곳, 그 밑은 번호와 이름. 지도에는 번호와 선만 있으니 여기서 이름을 본다 */
 .deck.nums{display:block;padding:6px 12px 10px;overflow:visible;background:var(--card);border-radius:16px 16px 0 0;box-shadow:0 -2px 12px rgb(0 0 0/.14)}
 .deck.nums[hidden]{display:none}
@@ -970,20 +972,32 @@ const pins = {};
 let map = null, tiles = null, theme = darkNow() ? 'd' : 'l', first = true;
 // 점은 종류 색만. 이름은 대표 몇 곳만 보이고, NAME_Z부터는 자리가 되는 대로 다 보인다. 문 닫은 곳은 흐리게(shut)
 const NAME_Z = -2.25;
-const KC = {eat: [['밥', ['meal']], ['카페·간식', ['cafe']], ['술집', ['bar']]], see: [['볼거리', ['sight', 'view', 'walk', 'museum']], ['쇼핑', ['shop']], ['놀이·마사지', ['play', 'massage']]]};
-const kc = p => KC[modeOf(p)].findIndex(([, a]) => a.includes(sub(p))) + 1 || 1;
 // 큰 동네 이름과 랜드마크. 어디가 어딘지 한눈에 보이게 가게 점과 길 아래에 옅은 글씨로만 깔고, 점이나 이름표와 겹치면 옆으로 비키거나 숨긴다(눌리지 않는다)
 // [이름, 자리(m), 색(동네), 보이는 확대 단계 처음, 끝, 이름이 비켜 가도 되는 거리(m)]. 그보다 멀리 가야 하면 숨긴다(엉뚱한 동네에 붙지 않게)
 // 자리가 여러 개면 그 가운데 빈 곳에만 놓는다(푸둥은 꼭 강 동쪽)
-const AREAS = [['난징둥루', [620, -1650], 'people', -5.1, 9, 800], ['푸둥', [[4300, -1300], [3450, -1200], [4700, -300], [5300, -1900], [4300, 700], [5600, 900], [7500, -2300], [5200, 2300]], 'pudong', -5.1, 9], ['신천지', [650, 520], 'xintiandi', -5.1, 9, 800], ['징안', [-2250, -1250], 'jingan', -5.1, 9, 1200],
-  ['우캉루', [-3350, 1000], 'wukang', -5.1, 9, 1200], ['쉬자후이', [-3650, 2850], 'far', -5.1, 9, 1500], ['훙커우', [900, -4300], 'far', -5.1, 9, 1300], ['상하이 시내', [-600, -300], 'people', -9, -5.1, 9000]];
+const AREAS = [['난징둥루', [330, -2380], 'people', -5.6, 9, 900], ['신천지', [420, 900], 'xintiandi', -5.6, 9, 900], ['징안', [-2100, -1500], 'jingan', -5.6, 9, 1000], ['푸둥', [[3000, -2850], [3250, -1350], [3450, -2300], [4300, -1300], [4700, -300], [5600, 900], [7500, -2300], [5200, 2300]], 'pudong', -5.6, 9],
+  ['우캉루', [-3500, 1000], 'wukang', -5.6, 9, 1000], ['쉬자후이', [-3650, 2650], 'far', -5.6, 9, 900], ['훙커우', [900, -4300], 'far', -5.6, 9, 1300], ['상하이 시내', [-600, -300], 'people', -9, -5.6, 9000]];
+// 동네 구역: 옅은 색과 점선 테두리로 어디까지가 어느 동네인지 보여 준다(2026-12-23 은수님이 보내 준 ‘4개 코스로 보기’ 그림처럼). 여행 때 묶어 다닐 만한 범위를 어림으로 그린 것이고 행정 구역이 아니다
+const ZONES = {people: [[-650, -2250], [100, -2700], [900, -2650], [1230, -2100], [1200, -1300], [850, -780], [0, -820], [-600, -1250]],
+  bund: [[1400, -2960], [1545, -2880], [1555, -2500], [1590, -2130], [1690, -1800], [1900, -1470], [2150, -1160], [2260, -820], [1950, -580], [1500, -600], [1330, -1000], [1345, -1900]],
+  pudong: [[2130, -2700], [2700, -2900], [3500, -2500], [3700, -1700], [3200, -1220], [2700, -1420], [2250, -1850]],
+  xintiandi: [[-500, -480], [250, -640], [800, -250], [800, 700], [250, 1250], [-650, 1480], [-980, 1000], [-750, 200]],
+  jingan: [[-3150, -1000], [-2700, -2050], [-1500, -2250], [-850, -1900], [-850, -950], [-1500, -480], [-2700, -250]],
+  wukang: [[-4950, 600], [-4100, 250], [-2950, 60], [-2550, 500], [-2850, 1450], [-3500, 1950], [-4500, 1600]],
+  far: [[-4150, 2650], [-3500, 2300], [-3100, 2750], [-3150, 3350], [-3800, 3500]]};
+// 와이탄과 푸둥 쪽 이름은 강을 넘어가지 않게 강 쪽으로는 안 비킨다(side)
 // 황푸강 이름은 강 위의 이 자리들 가운데 화면에 보이는 빈 곳에 놓는다
 const RIVAT = [[3133, -3197], [2650, -905], [3357, 300], [1946, -1900], [2775, 1600], [1250, 2945], [-264, 3713], [5000, -3400]];
-// [이름, 자리, 처음 보이는 확대 단계]. 앞에 있는 것부터 한 화면에 둘까지만. 자리에 장소 id를 적은 것은 그 장소가 점으로 나와 있으면 숨긴다. 계획 지도에는 안 나온다
-const LANDS = [['동방명주', 'pearl', -5.1], ['와이탄', 'bund', -5.1], ['예원', 'yuyuan', -4.3], ['징안쓰', 'jingansi', -5.1], ['인민광장', 'peoplesquare', -4.3], ['상하이타워', 'shtower', -4.3],
-  ['우캉맨션', 'wukang', -5.1], ['톈쯔팡', 'tianzifang', -4.3], ['상하이역', [-1693, -3650], -5.1], ['훙차오역·공항', [-14600, 2660], -9], ['푸둥공항', 'airport', -9], ['디즈니랜드', 'disney', -9], ['주자자오', 'zhujiajiao', -9]];
+// [이름, 자리, 동네 색, 처음 보이는 확대 단계]. 앞에 있는 것부터 빈 곳에 놓는다. 자리에 장소 id를 적은 것은 누르면 그 장소가 열리고, 그 장소가 점이나 번호로 나와 있으면 숨긴다(점 옆에 이름이 붙는다)
+const LANDS = [['와이탄', 'bund', 'bund', -5.6], ['동방명주', 'pearl', 'pudong', -5.6], ['징안쓰', 'jingansi', 'jingan', -5.6], ['우캉맨션', 'wukang', 'wukang', -5.6], ['예원', 'yuyuan', 'bund', -4.6], ['인민광장', 'peoplesquare', 'people', -4.3], ['상하이타워', 'shtower', 'pudong', -4.6],
+  ['톈쯔팡', 'tianzifang', 'xintiandi', -4.6], ['임시정부', 'linzheng', 'xintiandi', -4.3], ['난징루', 'nanjingroad', 'people', -4.3], ['신천지 거리', 'xintiandi', 'xintiandi', -3], ['장위안', 'thelouis', 'jingan', -3.6], ['안푸루', 'anfulu', 'wukang', -4.3], ['쉬자후이 서원', 'zikawei', 'far', -4.3], ['와이바이두교', [1498, -2806], 'bund', -3.6],
+  ['피스 호텔', [1384, -2338], 'bund', -2.9], ['해양수족관', [2587, -2500], 'pudong', -3.3], ['자연사박물관', [-1141, -1872], 'jingan', -3.6], ['쓰난공관', [-114, 629], 'xintiandi', -3.3], ['북와이탄', 'northbund', 'far', -4.3], ['짝퉁시장', 'market', 'pudong', -4.6], ['박물관 동관', 'shmuseum', 'pudong', -3.6], ['콜롬비아 서클', 'columbia', 'wukang', -4], ['루쉰공원', [802, -5857], 'far', -4.6],
+  ['상하이역', [-1693, -3650], 'far', -5.6], ['훙차오역·공항', [-14600, 2660], 'far', -9], ['푸둥공항', 'airport', 'far', -9], ['디즈니랜드', 'disney', 'far', -9], ['주자자오', 'zhujiajiao', 'far', -9]];
+// 지도에 적는 짧은 이름. 없으면 원래 이름
+const MN = {...Object.fromEntries(LANDS.filter(l => typeof l[1] === 'string').map(l => [l[1], l[0]])), rtmart: '따룬파마트', erashow: 'ERA 서커스', maeheon: '윤봉길 기념관', mapudong: '푸동미술관', cruise: '유람선'};
+const mapNm = p => MN[p.id] || p.ko, isSpot = p => p.kind === 'sight' || p.id === 'airport';
 const icon = (p, on, off, bn) => L.divIcon({className: 'pinbox', iconSize: [40, 40], iconAnchor: [20, 20],
-  html: `<span class="pin${on ? ' on' : ''}${off ? ' shut' : ''}${bn ? ' been' : ''}" style="--c:var(--k${kc(p)})"><i></i>${on ? `<b>${esc(p.ko)}</b>` : `<u>${esc(p.ko)}</u>`}</span>`});
+  html: `<span class="pin${on ? ' on' : ''}${off ? ' shut' : ''}${bn ? ' been' : ''}" style="--c:var(--h-${p.hood})"><i></i>${on ? `<b>${esc(p.ko)}</b>` : `<u${isSpot(p) ? ' class="sp"' : ''}>${esc(mapNm(p))}</u>`}</span>`});
 // 우리 지도는 시내에서 사방 65km까지(공항, 주자자오, 바다까지). 화면이 지도 밖으로 나가지 않는 만큼만 축소된다
 const WORLD = 65400, setMin = () => { const s = map.getSize(); if (s.x) map.setMinZoom(Math.max(-7.5, Math.ceil(Math.log2(Math.max(s.x, s.y) / 2 / WORLD) * 4) / 4)); };
 if (window.L) {
@@ -1015,9 +1029,15 @@ if (window.L) {
   tiles = new Tiles('', {tileSize: 512, minZoom: -7.5, maxZoom: 1, minNativeZoom: -7, maxNativeZoom: 0, noWrap: true, keepBuffer: 1, errorTileUrl: BLANK}).addTo(map);
   map.setView([0, 0], -3, {animate: false});
   // 강과 물: 바탕 지도를 연하게 깔아서 잘 안 보이던 강을 파랗게 한 번 더 그린다(어느 쪽이 푸둥인지 바로 보이게). 자료는 D.water(앞 점에서 옮겨 간 미터)
-  Object.assign(map.createPane('water').style, {zIndex: 250, pointerEvents: 'none'}); Object.assign(map.createPane('scene').style, {zIndex: 390, pointerEvents: 'none'});
+  Object.assign(map.createPane('water').style, {zIndex: 250, pointerEvents: 'none'}); Object.assign(map.createPane('zone').style, {zIndex: 260, pointerEvents: 'none'}); Object.assign(map.createPane('scene').style, {zIndex: 390, pointerEvents: 'none'}); map.getPane('scene').addEventListener('click', e => { if (map.dragging.moved()) e.stopPropagation(); }); // 지도를 끌다가 이름 위에서 손을 떼면 열리지 않게
   L.polygon(JSON.parse(D.water || '[]').map(f => { let x = 0, y = 0; const o = []; for (let i = 0; i < f.length; i += 2) o.push([-(y += f[i + 1]), x += f[i]]); return [o]; }),
     {pane: 'water', className: 'water', interactive: false, stroke: false, fillRule: 'nonzero', smoothFactor: .7}).addTo(map);
+  for (const [h, q] of Object.entries(ZONES)) {
+    // 꼭짓점을 둥글게 잇는다
+    const o = [], g = i => q[(i + q.length) % q.length];
+    q.forEach((_, i) => { const [a, b, c, d] = [g(i - 1), g(i), g(i + 1), g(i + 2)]; for (let s = 0; s < 1; s += .125) { const f = k => .5 * (2 * b[k] + (c[k] - a[k]) * s + (2 * a[k] - 5 * b[k] + 4 * c[k] - d[k]) * s * s + (3 * b[k] - a[k] - 3 * c[k] + d[k]) * s ** 3); o.push([-f(1), f(0)]); } });
+    L.polygon(o, {pane: 'zone', className: 'zone', interactive: false, smoothFactor: .5}).addTo(map).getElement().style.setProperty('--c', `var(--h-${h})`);
+  }
   // 밝은/어두운 화면이 바뀌면 떠 있는 지도 조각의 그림만 바꿔 끼운다.
   // (tiles.redraw()는 확대 단계가 -2.75처럼 조각 단계 사이일 때 없는 조각을 찾아서 지도가 비어 버린다)
   const retheme = () => {
@@ -1113,30 +1133,30 @@ stayDraw();
 let scene = [];
 function sceneInit() {
   const add = (o, html, xy) => { o.xy = xy; o.m = L.marker([-xy[1], xy[0]], {pane: 'scene', interactive: false, keyboard: false, icon: L.divIcon({className: 'pinbox', iconSize: [0, 0], html})}).addTo(map); o.el = o.m.getElement().firstChild; scene.push(o); };
-  LANDS.forEach(([ko, k, lo]) => { const p = BY[k]; add({ko, id: p && k, lo, hi: 9, land: 1}, `<span class="ar lm" aria-hidden="true">${ko}</span>`, p ? p.xy : k); });
   AREAS.forEach(([ko, xy, h, lo, hi, far]) => { const many = xy[0].length && xy; add({ko, lo, hi, far, alts: many}, `<span class="ar" aria-hidden="true" style="--c:var(--h-${h})">${ko}</span>`, many ? xy[0] : xy); });
-  add({ko: '황푸강', river: 1, lo: -5.1, hi: 9, alts: RIVAT}, '<span class="ar rv" aria-hidden="true">황푸강</span>', RIVAT[0]);
+  LANDS.forEach(([ko, k, h, lo]) => { const p = BY[k]; add({ko, id: p && k, lo, hi: 9, land: 1, side: h === 'bund' ? 1 : h === 'pudong' ? -1 : 0}, `<span class="ar lm" aria-hidden="true" style="--c:var(--h-${h})"${p ? ` data-go="${k}"` : ''}>${ko}</span>`, p ? p.xy : k); });
+  add({ko: '황푸강', river: 1, lo: -5.6, hi: 9, alts: RIVAT}, '<span class="ar rv" aria-hidden="true">황푸강</span>', RIVAT[0]);
 }
 // rects: 이미 놓인 점과 이름표와 단추 자리. segs: 동선의 선(되도록 안 걸치게)
 function sceneDraw(rects, segs, gone, W, H) {
   if (!scene.length) sceneInit();
-  let lands = planOn() ? 0 : 2;
   const z = map.getZoom(), used = [...rects], hit = b => b[0] < 3 || b[1] < 3 || b[2] > W - 3 || b[3] > H - 3 || used.some(o => b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1]);
-  const cross = b => segs.reduce((n, [p, q]) => { for (let i = 0; i <= 24; i++) { const x = p.x + (q.x - p.x) * i / 24, y = p.y + (q.y - p.y) * i / 24; if (x > b[0] && x < b[2] && y > b[1] && y < b[3]) return n + 1; } return n; }, 0);
+  // 선이 이 네모를 지나가는지(화면 밖까지 긴 선도 맞게)
+  const cross = b => segs.some(([p, q]) => { let a = 0, z = 1; for (const [d, lo, hi] of [[q.x - p.x, b[0] - p.x, b[2] - p.x], [q.y - p.y, b[1] - p.y, b[3] - p.y]]) { if (Math.abs(d) < .01) { if (lo > 0 || hi < 0) return false; continue; } a = Math.max(a, Math.min(lo / d, hi / d)); z = Math.min(z, Math.max(lo / d, hi / d)); } return a <= z; });
   for (const o of scene) {
     const c0 = map.latLngToContainerPoint(o.m.getLatLng()); let best = null;
-    if (z >= o.lo && z < o.hi && !gone.has(o.id) && !(o.land && !lands)) {
-      const fs = (o.land || o.river ? 12 : z < -3.6 ? 14 : 16) * K, w = (labelW['sc:' + o.ko + fs] ??= textW(o.ko, `700 ${fs}px ` + FONT) + (o.land ? 0 : o.ko.length * fs * .14)) / 2;
-      const boxes = (x, y) => [[x - w - 3, y - fs * .65, x + w + 3, y + fs * .65]];
-      const look = (x, y, d) => { const bs = boxes(x, y); if (bs.some(hit)) return; const cost = d + bs.reduce((n, b) => n + cross(b), 0) * 30; if (!best || cost < best.cost) best = {dx: x - c0.x, dy: y - c0.y, bs, cost}; };
+    if (z >= o.lo && z < o.hi && !gone.has(o.id)) {
+      const fs = (o.river ? 12 : o.land ? 13 : z < -3.6 ? 15 : 17) * K, w = (labelW['sc:' + o.ko + fs] ??= textW(o.ko, `800 ${fs}px ` + FONT) + (o.land ? 0 : o.ko.length * fs * .1)) / 2;
+      const e = o.land ? 10 : 3, boxes = (x, y) => [[x - w - e, y - fs * .65, x + w + e, y + fs * .65]]; // 랜드마크 이름이 옆에 있는 가게 점의 이름처럼 보이지 않게 좌우를 더 비운다
+      const look = (x, y, d) => { if (o.side && (x - c0.x) * o.side > 5) return; const bs = boxes(x, y); if (bs.some(hit)) return; if (bs.some(cross)) return; const cost = d; if (!best || cost < best.cost) best = {dx: x - c0.x, dy: y - c0.y, bs, cost}; };
       if (o.alts) o.alts.forEach((a, i) => { const q = map.latLngToContainerPoint([-a[1], a[0]]); look(q.x, q.y, i); });
       else {
         // 동네는 넓으니까, 가운데가 화면 밖으로 조금 나가도 가장자리 안쪽에 이름을 적는다
-        const max = o.land ? 16 : Math.min(100, Math.max(20, o.far * 2 ** z)), c = o.land ? c0 : L.point(Math.min(Math.max(c0.x, w + 8), W - w - 8), Math.min(Math.max(c0.y, 16), H - 16)), left = max - c.distanceTo(c0);
+        const max = o.land ? z < -5.6 ? 16 : 22 : Math.min(100, Math.max(20, o.far * 2 ** z)), c = o.land ? c0 : L.point(Math.min(Math.max(c0.x, w + 8), W - w - 8), Math.min(Math.max(c0.y, 16), H - 16)), left = max - c.distanceTo(c0);
         for (const f of left < 0 ? [] : [0, .3, .6, 1]) { const d = left * f; for (let k = 0; k < (d ? 12 : 1); k++) look(c.x + Math.cos(k * Math.PI / 6) * d, c.y + Math.sin(k * Math.PI / 6) * d, d); if (best && best.cost <= d) break; }
       }
     }
-    o.el.hidden = !best; if (!best) continue; if (o.land) lands--;
+    o.el.hidden = !best; if (!best) continue;
     o.el.style.transform = `translate(calc(-50% + ${best.dx.toFixed(1)}px),${best.dy.toFixed(1)}px)`; o.el.classList.toggle('sm', z < -3.6); used.push(...best.bs);
   }
 }
@@ -1174,18 +1194,20 @@ function grouping(ps, z) {
   }
   return gs;
 }
-// 점 놓기. 완전히 포개진 점은 하나로 보이지 않게 조금만 벌린다(원래 자리에서 8px까지)
+// 점 놓기. 완전히 포개진 점은 하나로 보이지 않게 조금만 벌린다(원래 자리에서 8px, 아주 멀리 볼 때는 16px까지)
 function dotsDraw() {
   if (!map || map.getZoom() === undefined) return;
   planPins();
-  const z = map.getZoom(), on = new Set(planOn() ? [] : shown().map(p => p.id)), a = PB.filter(p => on.has(p.id)).map(p => { const o = map.project(at(p), z); return {p, o, q: o}; });
+  const z = map.getZoom(), far = z < -4.6 ? 16 : 8, on = new Set(planOn() ? [] : shown().map(p => p.id)), a = PB.filter(p => on.has(p.id)).map(p => { const o = map.project(at(p), z); return {p, o, q: o}; });
   for (let n = 0; n < 10; n++) a.forEach((x, i) => a.forEach((y, j) => {
     if (j <= i) return;
     let v = y.q.subtract(x.q), d = Math.hypot(v.x, v.y); if (d >= 9) return;
     if (d < .1) { v = L.point(Math.cos(i * 2.4 + j), Math.sin(i * 2.4 + j)); d = 1; v.x *= .01; v.y *= .01; d = .01; }
     const m = v.multiplyBy((9 - d) / 2 / d); x.q = x.q.subtract(m); y.q = y.q.add(m);
   }));
-  for (const {p, o, q} of a) { const d = o.distanceTo(q), c = d > 8 ? o.add(q.subtract(o).multiplyBy(8 / d)) : q; pins[p.id].setLatLng(map.unproject(c, z)); }
+  // 숙소 집 그림에 가린 점도 조금 비켜 놓는다
+  if (a.length) stays.forEach((s, i) => { if (!stayPins[i] || !map.hasLayer(stayPins[i])) return; const h = map.project(at(s), z); for (const x of a) { const v = x.q.subtract(h), d = Math.max(.1, Math.hypot(v.x, v.y)); if (d < 18) x.q = d < .2 ? h.add([18, 0]) : h.add(v.multiplyBy(18 / d)); } });
+  for (const {p, o, q} of a) { const d = o.distanceTo(q), c = d > far ? o.add(q.subtract(o).multiplyBy(far / d)) : q; pins[p.id].setLatLng(map.unproject(c, z)); }
   for (const p of PB) { const m = pins[p.id]; if (!on.has(p.id)) m.remove(); else if (!map.hasLayer(m)) m.addTo(map); }
 }
 const dotAt = id => map.latLngToContainerPoint(pins[id].getLatLng());
@@ -1273,22 +1295,22 @@ const labelW = {}; let kept = {z: null, ids: new Set()}; // 지도를 밀어도 
 function place() {
   if (!map || map.getZoom() === undefined) return;
   const z = map.getZoom(), far = isFar(z), size = map.getSize(), dh = deckH(), bottom = size.y - dh;
-  $('map').classList.toggle('far', far);
+  $('map').classList.toggle('far', far); $('map').classList.toggle('wide', z < -5.6); $('map').classList.toggle('close', z >= NAME_Z);
   const at2 = ll => map.latLngToContainerPoint(ll);
   const items = [], KM = Math.min(K, 1.3);  // 글씨를 아주 크게 쓰는 휴대폰에서도 지도 이름은 17px까지만(서로 가리지 않게)
   // 화면 안에 있는 점에만 이름을 붙인다(밖에 있는 점 이름이 가장자리에 걸리지 않게)
   const inView = c => c.x >= 0 && c.x <= size.x && c.y >= 0 && c.y <= bottom;
   // 이름은 대표 몇 곳만: 내 근처를 켰으면 가까운 순서, 아니면 계획에 넣은 곳, 이름난 곳, 저장한 글이 많은 곳 순서. 크게 보거나 골라 본 곳이 적으면 다 붙인다
-  const list = planOn() ? [] : shown(), most = z >= NAME_Z || list.length <= 8 ? 99 : z >= -2.9 ? 8 : 5;
+  const list = planOn() ? [] : shown(), most = z >= NAME_Z || S.mode === 'see' || list.length <= 8 ? 99 : z >= -2.9 ? 6 : 3;
   const famous = new Set(LANDS.map(l => l[1])), keep = kept.z === z ? kept.ids : new Set(), rank = p => (keep.has(p.id) ? 1e6 : 0) + (S.near && me ? -dist(p) : (inPlan(p.id) ? 1e4 : 0) + (famous.has(p.id) ? 1e3 : 0) + (svAt[p.id]?.length || 0) * 10 + (Number(p.rating) || 0));
   for (const p of list.map(p => [rank(p), p]).sort((a, b) => b[0] - a[0]).map(x => x[1])) if (map.hasLayer(pins[p.id])) {
-    const w = labelW[p.id] ??= Math.ceil(textW(p.ko, `700 ${13 * KM}px ` + FONT)) + 6;
+    const w = labelW[p.id] ??= Math.ceil(textW(mapNm(p), `800 ${13 * KM}px ` + FONT)) + 6;
     const u = pins[p.id].getElement()?.querySelector('u'), c = dotAt(p.id);
     if (inView(c)) items.push({c, r: p.id === S.pick ? 14 : 7, g: 9, w, u, id: p.id}); else if (u) delete u.dataset.side;
   }
   for (const {m, s, label, w: mw, many} of planMarks) {
     const u = m.getElement()?.querySelector('u'), c = at2(m.getLatLng()); if (!u) { items.push({c, r: 11 + mw}); continue; }
-    if (inView(c)) items.push({c, r: 14 + mw, g: 17 + mw, w: labelW['plan' + label] ??= Math.ceil(textW(label, `700 ${13 * KM}px ` + FONT)) + 6, u, no: many ? '' : s.no}); else delete u.dataset.side;
+    if (inView(c)) items.push({c, r: 14 + mw, g: 17 + mw, w: labelW['plan' + label] ??= Math.ceil(textW(label, `800 ${13 * KM}px ` + FONT)) + 6, u, id0: s.k, no: many ? '' : s.no}); else delete u.dataset.side;
   }
   stays.forEach((s, i) => { if (stayPins[i] && map.hasLayer(stayPins[i])) items.push({c: at2(at(s)), r: 14}); });
   const over = (b, o) => b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1];
@@ -1321,7 +1343,7 @@ function place() {
       if (!it.u) return;
       it.sp = [];
       const out = (c, b) => Math.hypot(Math.max(b[0] - c.x, 0, c.x - b[2]), Math.max(b[1] - c.y, 0, c.y - b[3]));
-      for (const e of [0, 7, 15, 25, 38]) for (const no of it.no ? ['', it.no] : ['']) {
+      for (const e of it.id0 === S.pick ? [0, 7, 15, 25, 38] : [0, 7]) for (const no of it.no ? ['', it.no] : ['']) {
         const w = it.w + (no ? textW(no + ' ', `800 ${13 * KM}px ` + FONT) : 0), x = it.g + e + w / 2, y = it.g - 3 + H + e;
         for (const [dx, dy, c] of [[x, 0, 0], [-x, 0, 1], [0, y, 2], [0, -y, 2], ...[-1, 1].flatMap(k => [[x - 2, k * H, 3], [2 - x, k * H, 3], [w / 4, k * y, 3], [-w / 4, k * y, 3], [w / 2 - 8, k * y, 4], [8 - w / 2, k * y, 4]])]) {
           const b = [it.c.x + dx - w / 2, it.c.y + dy - H, it.c.x + dx + w / 2, it.c.y + dy + H]; if (blocked(b, i)) continue;
@@ -1380,7 +1402,7 @@ function peek() {
     const canZoom = map && splitZoom(grp) != null;
     el.innerHTML = `<div><b>여기 ${grp.length}곳이 모여 있어요</b>${canZoom ? '<button class="zoomlink" type="button" data-zoom>지도에서 크게 보기 ›</button>' : '<small>같은 건물이거나 아주 가까워요</small>'}</div>
       <button class="x" data-close aria-label="닫기">✕</button>
-      <ul class="pick">${grp.map(p => `<li><button type="button" data-pick="${p.id}" style="--c:var(--k${kc(p)})"><span class="pi" aria-hidden="true">${ICON[sub(p)]}</span><span><b>${esc(p.ko)}</b><small lang="zh-CN">${esc(p.zh)}</small></span></button></li>`).join('')}</ul>`;
+      <ul class="pick">${grp.map(p => `<li><button type="button" data-pick="${p.id}" style="--c:var(--h-${p.hood})"><span class="pi" aria-hidden="true">${ICON[sub(p)]}</span><span><b>${esc(p.ko)}</b><small lang="zh-CN">${esc(p.zh)}</small></span></button></li>`).join('')}</ul>`;
     const ul = el.querySelector('.pick'), more = () => ul.classList.toggle('tail', ul.scrollTop + ul.clientHeight < ul.scrollHeight - 2);
     more(); ul.addEventListener('scroll', more, {passive: true});
     return;
@@ -1399,7 +1421,7 @@ function deckRender(list) {
   deck.setAttribute('aria-label', plan ? '이날 갈 곳. 누르면 지도에서 보여요' : '지도에 나온 가게. 옆으로 넘기면 지도가 따라가요');
   const card = p => {
     const d = dist(p), info = d != null ? '📍 ' + howFar(d) : [star(p), p.price || ''].filter(Boolean).join(' · ') || p.label || KIND[sub(p)], bn = been(p.id);
-    return `<div class="dk${bn ? ' been' : ''}" role="listitem" data-dk="${p.id}" data-go="${p.id}" style="--c:var(--k${kc(p)})">${p.icon ? `<span class="noimg" aria-hidden="true">${p.icon}</span>` : `<img src="photos/m_${p.id}.jpg" alt="" loading="lazy" width="54" height="54">`}
+    return `<div class="dk${bn ? ' been' : ''}" role="listitem" data-dk="${p.id}" data-go="${p.id}" style="--c:var(--h-${p.hood})">${p.icon ? `<span class="noimg" aria-hidden="true">${p.icon}</span>` : `<img src="photos/m_${p.id}.jpg" alt="" loading="lazy" width="54" height="54">`}
       <div class="dkt"><button class="dkn" type="button" data-go="${p.id}">${esc(p.ko)}${bn ? ' <em class="beenm">✓ 다녀옴</em>' : ''}</button>${openHTML(p) || `<p class="dkp">${esc(p.pitch)}</p>`}
       <div class="dkr"><small>${esc(info).replace(/\u00a0/g, ' ')}</small><a class="dka" ${app('mark', p)} aria-label="${esc(p.ko)} 고덕지도로 열기">고덕지도${OUT}</a></div></div></div>`;
   };
@@ -2487,10 +2509,11 @@ function planPins() {
   }
   const named = {}, mark = (ll, s, on, cls, no, label, tap, bn) => {
     const w = cls ? Math.max(34, Math.ceil(textW(no, '800 ' + (on ? 15 : 12) + 'px ' + FONT)) + 18) / 2 - 10.5 : 0;  // 묶음 알약이 동그라미보다 옆으로 넓은 만큼 이름표를 비켜 놓는다
+    const nm = named[s.k] ? '' : on ? label : !cls && isSpot(s.p) ? mapNm(s.p) : '';
     const m = L.marker(ll, {title: `${no}번 ${label}`, keyboard: true, zIndexOffset: on ? 1500 : 1000 - s.no, icon: L.divIcon({className: 'pinbox', iconSize: [40, 40], iconAnchor: [20, 20],
-      html: `<span class="pin num${cls}${on ? ' on' : ''}${bn ? ' been' : ''}" style="--c:var(--neon)${cls ? `;--g:${13 + w}px` : ''}"><i>${no}</i>${on && !named[s.k] ? `<u>${esc(label)}</u>` : ''}</span>`})}).addTo(map);
+      html: `<span class="pin num${cls}${on ? ' on' : ''}${bn ? ' been' : ''}" style="--c:var(--neon)${cls ? `;--g:${13 + w}px` : ''}"><i>${no}</i>${nm ? `<u${isSpot(s.p) ? ` class="sp" style="--c:var(--h-${s.p.hood || 'far'})"` : ''}>${esc(nm)}</u>` : ''}</span>`})}).addTo(map);
     m.on('click', e => { L.DomEvent.stopPropagation(e); tap(); });
-    if (on) named[s.k] = 1; planMarks.push({m, s, label, w, many: !!cls});
+    if (nm) named[s.k] = 1; planMarks.push({m, s, label: nm, w, many: !!cls});
   };
   // 겹치면 가장 가까운 빈 자리로만 비켜 놓는다(번호가 엉뚱한 곳에 가 있지 않게)
   const free = q => { for (let d = 0; d <= 48; d += 6) for (let k = 0; k < (d ? 16 : 1); k++) { const n = q.add([Math.cos(k * Math.PI / 8) * d, Math.sin(k * Math.PI / 8) * d]); if (!used.some(u => Math.hypot(u.x - n.x, u.y - n.y) < 23.5)) return n; } return q; }, pos = new Map(); // pos 번호를 실제로 놓은 자리. 길도 여기에 잇는다
@@ -2636,10 +2659,8 @@ function render(refit = true) {
   $('locbtn')?.setAttribute('aria-pressed', S.near);
   if (S.tab === 'dlv') dlvDraw(); if (S.tab === 'saved') savedDraw();
   if (!place) return;
-  const kinds = plan || S.br ? [] : KC[S.mode].map(([ko], i) => [ko, i + 1]).filter(([, i]) => list.some(p => modeOf(p) === S.mode && kc(p) === i));
-  $('mapcap').hidden = !S.br && kinds.length < 2; $('mapcap').classList.toggle('key', !S.br); mapFit();
-  if (!S.br) $('mapcap').innerHTML = kinds.map(([ko, i]) => `<span><i style="--c:var(--k${i})"></i>${ko}</span>`).join('');
-  else $('mapcap').innerHTML = `점도덕 지점 ${list.length}곳 <button type="button" data-broff>모든 가게 보기</button>`;
+  $('mapcap').hidden = !S.br; mapFit();
+  if (S.br) $('mapcap').innerHTML = `점도덕 지점 ${list.length}곳 <button type="button" data-broff>모든 가게 보기</button>`;
   if (plan) {
     planTabs();
     const acc = [...$('list').querySelectorAll('.acc')].map(d => d.open);

@@ -1,6 +1,6 @@
 // 넷이서 상하이: 인터넷이 없어도 페이지가 열리게 하는 일꾼.
 // 페이지 뼈대(core)는 판이 바뀔 때마다 새로 받고, 지도 조각과 사진(files)은 한 번 받으면 계속 쓴다.
-const V = 'dd2a1884f3';
+const V = 'd575898d44';
 const CORE = 'core-' + V, FILES = 'files-1';
 const SHELL = ['./', 'leaflet/leaflet.min.js', 'leaflet/leaflet.min.css', 'manifest.webmanifest',
   'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
