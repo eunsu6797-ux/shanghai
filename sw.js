@@ -1,6 +1,6 @@
 // 넷이서 상하이: 인터넷이 없어도 페이지가 열리게 하는 일꾼.
 // 페이지 뼈대(core)는 판이 바뀔 때마다 새로 받고, 지도 조각과 사진(files)은 한 번 받으면 계속 쓴다.
-const V = '91eebf382f';
+const V = '6fe8bf2eaf';
 const CORE = 'core-' + V, FILES = 'files-1';
 const SHELL = ['./', 'leaflet/leaflet.min.js', 'leaflet/leaflet.min.css', 'manifest.webmanifest',
   'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
@@ -11,8 +11,8 @@ self.addEventListener('install', e => {
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys()
     .then(ks => Promise.all(ks.filter(k => k.startsWith('core-') && k !== CORE).map(k => caches.delete(k))))
-    // 글씨가 있던 예전 지도 조각은 휴대폰 자리만 차지하니 지운다
-    .then(() => caches.open(FILES)).then(c => c.keys().then(rs => Promise.all(rs.filter(r => /\/tiles\/[ld]-\d+w?\//.test(r.url)).map(r => c.delete(r)))))
+    // 예전 그림의 지도 조각(끝에 r이 안 붙은 폴더)은 휴대폰 자리만 차지하니 지운다
+    .then(() => caches.open(FILES)).then(c => c.keys().then(rs => Promise.all(rs.filter(r => /\/tiles\/[ld]-?\d+[wq]?\//.test(r.url)).map(r => c.delete(r)))))
     .then(() => self.clients.claim()));
 });
 
@@ -41,7 +41,7 @@ self.addEventListener('fetch', e => {
         return res;
       } catch (err) {
         // 인터넷이 없을 때, 밝은 지도와 어두운 지도 중 저장된 쪽이라도 보여 준다
-        const m = path.match(/^tiles\/([ld])(-?\d+q?\/.*)$/);
+        const m = path.match(/^tiles\/([ld])(-?\d+r?\/.*)$/);
         const other = m && await c.match(new URL('tiles/' + (m[1] === 'l' ? 'd' : 'l') + m[2], self.registration.scope).href);
         return other || new Response('', {status: 504});
       }
