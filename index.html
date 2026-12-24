@@ -1098,7 +1098,7 @@ const howFar = m => m * 1.3 > 2500 ? `${meters(m)} · 지하철이나 택시` : 
 const NEAR = Object.fromEntries(P.map(p => [p.id, P.filter(q => q !== p).map(q => ({q, m: gap(p.xy, q.xy)}))
   .filter(o => o.m <= 900).sort((a, b) => a.m - b.m).slice(0, 3)]));
 
-let S = {mode: 'eat', hood: 'all', kind: 'all', q: '', pick: null, near: false, group: null, openOnly: false, tab: 'eat', view: 'list', pview: 'list', city: true, finding: false, fix: false};
+let S = {mode: 'eat', hood: 'all', kind: 'all', q: '', pick: null, near: false, group: null, openOnly: false, tab: 'eat', view: 'list', pview: 'list', city: false, finding: false, fix: false};
 // 마지막에 본 칸(먹기/구경)과 동네는 다음에 열 때도 그대로. JUST = 20분 안에 먹기나 구경을 보고 있었는지
 const VIEW = 'sh4-view';
 let JUST = false;
@@ -2652,7 +2652,7 @@ function wTake(g) {
   PL = planClean(now); ED = ed ? tagged(PL.days[S.day]).findIndex(s => s.id === ed) : -1; planSave(true);
   if (!$('pop').hidden) popClose(); planDraw(); if (ED >= 0 && /^ed-/.test(on)) $(on)?.focus({preventScroll: true});
   if (first && planMine) toast('전에 이 기기에서 짠 계획은 ‘계획’ 맨 위에 남겨 뒀어요.');
-  else if (days.length) toastNext(`다른 기기에서 ${days.join(', ')}일차를 바꿨어요`, planOn() && $('picker').hidden && days.includes(S.day + 1) ? '' : '보기', () => leave(() => { S.day = days[0] - 1; S.city = true; if (S.finding) findOff(true); if (S.tab === 'plan') { render(); scrollTo(0, 0); } else { scrolls.plan = 0; setTab('plan'); } }));
+  else if (days.length) toastNext(`다른 기기에서 ${days.join(', ')}일차를 바꿨어요`, planOn() && $('picker').hidden && days.includes(S.day + 1) ? '' : '보기', () => leave(() => { S.day = days[0] - 1; S.city = false; if (S.finding) findOff(true); if (S.tab === 'plan') { render(); scrollTo(0, 0); } else { scrolls.plan = 0; setTab('plan'); } }));
 }
 const wText = () => wSt === 'bad' ? '지금은 저장이 안 돼요. 고친 것은 이 기기에만 남아 있어요.'
   : wSt === 'old' ? '이 화면이 모르는 장소가 들어 있어요. 페이지를 닫았다가 다시 열어 주세요. 그래도 그대로면 아래 ‘이전 계획’에서 되돌리세요.'
@@ -2711,7 +2711,7 @@ function stayDay(fresh) {
   try { if (!fresh && localStorage.getItem('sh4-noday')) return; localStorage.removeItem('sh4-noday'); } catch {}
   const now = shMs(), y = new Date(now).getUTCFullYear();
   PL.date = new Date([y - 1, y, y + 1].map(x => Date.UTC(x, m[1] - 1, +m[2])).reduce((a, b) => Math.abs(b - now) < Math.abs(a - now) ? b : a)).toISOString().slice(0, 10); planSave(true);
-  if (fresh) { dayWas = today(); if (dayWas >= 0) { S.day = dayWas; S.city = true; } }
+  if (fresh) { dayWas = today(); if (dayWas >= 0) { S.day = dayWas; S.city = false; } }
 }
 stayDay(); S.day = Math.max(0, today());
 const planOn = () => S.tab === 'plan' && !S.finding;
@@ -2866,7 +2866,7 @@ function dateSet() {
   const v = $('plan-date').value; if (!v && !PL.date) { toast('먼저 날짜를 골라 주세요'); return; }
   planSet(o => { o.date = v; }, v ? `첫날을 ${v.slice(5).replace('-', '/').replace(/\b0/g, '')}로 정했어요` : '첫날 날짜를 지웠어요');
   if (!v) try { localStorage.setItem('sh4-noday', '1'); } catch {}
-  dayWas = today(); if (dayWas >= 0) { S.day = dayWas; S.city = true; render(); }
+  dayWas = today(); if (dayWas >= 0) { S.day = dayWas; S.city = false; render(); }
 }
 const planTabs = () => { $('days').innerHTML = DAYI.map(i => `<button type="button" data-day="${i}" aria-pressed="${S.day === i}">${i + 1}일차${dayDot(i)}</button>`).join(''); };
 const dayChips = id => `<div class="dph"><b>계획에 넣기</b><button class="beenb" type="button" data-been="${id}" aria-pressed="${beenNow(id)}"><i class="ck" aria-hidden="true">✓</i>${beenNow(id) ? '다녀온 곳' : '다녀왔어요'}</button></div><div class="dchips">${DAYI.map(i => `<button type="button" data-put="${id}" data-on="${i}" aria-pressed="${has(i, id)}">${has(i, id) ? '✓ ' : ''}${i + 1}일차${chipNote(id, i)}</button>`).join('')}</div>${planDays(id).map(d => putBox(id, d)).join('')}`;
@@ -2876,7 +2876,7 @@ const putIn = (o, day, k) => o.days[day].splice(endAt(o.days[day], day), 0, {k})
 function planPut(id, day) {
   const on = has(day, id), name = BY[id].ko, inPick = !$('picker').hidden; if (inPick) pkLast = on ? '' : id;
   planSet(o => { if (on) o.days[day] = o.days[day].filter(s => s.k !== id); else putIn(o, day, id); },
-    inPick ? '' : on ? `${day + 1}일차에서 뺐어요` : `${name}: ${day + 1}일차에 넣었어요`, on ? '' : '계획 보기', on ? null : () => leave(() => { S.day = day; S.city = true; S.pview = 'list'; if (S.finding) findOff(true); if (S.tab === 'plan') { render(); scrollTo(0, 0); } else { scrolls.plan = 0; setTab('plan'); } }));
+    inPick ? '' : on ? `${day + 1}일차에서 뺐어요` : `${name}: ${day + 1}일차에 넣었어요`, on ? '' : '계획 보기', on ? null : () => leave(() => { S.day = day; S.city = false; S.pview = 'list'; if (S.finding) findOff(true); if (S.tab === 'plan') { render(); scrollTo(0, 0); } else { scrolls.plan = 0; setTab('plan'); } }));
 }
 const planMove = (i, to, msg) => planSet(o => { const a = o.days[S.day]; a.splice(to, 0, a.splice(i, 1)[0]); }, msg);
 // ───── 동선 점검 ─────
@@ -3167,7 +3167,7 @@ async function planSend() {
 }
 // 받은 계획: 내 계획이 비어 있으면 바로 넣고, 있으면 바꿀지 물어본다
 function planTake(o) {
-  planGot = null; const d = o.days.findIndex(x => x.length); S.day = d < 0 ? 0 : d; S.city = true; S.pview = 'list';
+  planGot = null; const d = o.days.findIndex(x => x.length); S.day = d < 0 ? 0 : d; S.city = false; S.pview = 'list';
   if (!o.date) o.date = PL.date;
   if (JSON.stringify(o) === JSON.stringify(PL)) return '지금 계획과 같아요';
   if (W || (planSize(PL) && !planSame(PL))) { planGot = o; return ''; }
@@ -3180,13 +3180,14 @@ function planFromHash() {
 }
 // 지도: 그날 들를 곳만 번호로 보여 주고 순서대로 잇는다. 겹치는 번호는 옆으로 비켜 놓는다.
 // 멀리 볼 때(공항·주자자오까지 다 담을 때)는 다닥다닥 붙는 번호를 ‘2~6’ 한 덩이로 묶고, 누르면 거기만 크게 보여 준다.
-// 공항이나 주자자오가 낀 날에는 시내를 먼저 크게 보여 주고, 왼쪽 위 버튼으로 먼 곳까지 넓혀 본다(S.city)
+// 그날 가는 곳이 처음부터 다 보이게 줄인다. 공항이나 주자자오가 낀 날에는 왼쪽 위 버튼으로 시내만 크게 본다(S.city)
 // 걷는 길은 점선, 차로 가는 길은 굵은 선. 가는 방향은 화살표로 알려 준다. 숙소는 그날 나서고 돌아오는 곳만 보여 준다
 let planMarks = [], planLine = [], planArr = [];
 const ARR = '<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M5.500 3.500 12 9l-6.500 5.500" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const planAt = id => at(BY[id]);
 const inCity = s => gap(s.p.xy, BASE.p.xy) < 14000;
 const planFit = () => { const a = trail(S.day); return (S.city && canCity() ? a.filter(inCity) : a).map(s => s.p); };
+const planTo = id => { const s = trail(S.day).find(s => s.k === id); if (!s || !canCity() || inCity(s) === S.city || inCity(s) && planMarks.some(o => o.s.k === id && !o.many)) return false; S.city = inCity(s); mapFit(); fit(planFit(), true); return true; };
 const canCity = () => { const a = trail(S.day), n = a.filter(inCity).length; return n > 1 && n < a.length; };
 const nos = a => { const r = []; for (const s of a) { const l = r.at(-1); if (l && s.no === l[1] + 1) l[1] = s.no; else r.push([s.no, s.no]); } return r.map(([x, y]) => x === y ? x : `${x}~${y}`).join('·'); };
 function planPins() {
@@ -3437,7 +3438,7 @@ document.addEventListener('click', async e => {
   if (v.tab) setTab(v.tab);
   else if (v.view) setView(v.view);
   else if (v.pop) $('pop').hidden || popFrom !== v.pop ? popOpen(t) : popClose(true);
-  else if (v.day) { S.day = +v.day; S.city = true; ED = -1; S.pick = null; render(); if (S.pview === 'list') scrollTo(0, 0); }
+  else if (v.day) { S.day = +v.day; S.city = false; ED = -1; S.pick = null; render(); if (S.pview === 'list') scrollTo(0, 0); }
   else if (v.put) planPut(v.put, +v.on);
   else if (v.done) stopToggle(+v.done);
   else if (v.been) beenTap(v.been);
@@ -3484,7 +3485,7 @@ document.addEventListener('click', async e => {
   else if (v.broff !== undefined) { S.br = false; S.pick = null; render(); }
   else if (v.city !== undefined) { S.city = !S.city; S.pick = null; mapFit(); draw(); fit(planFit(), true); }
   else if (v.onmap) onMap(v.onmap);
-  else if (v.num) { if (S.pick === v.num) return go(v.num); S.pick = v.num; S.group = null; draw(); peek(); deckMark(v.num); map.panInside(planAt(v.num), {paddingTopLeft: [70, 70], paddingBottomRight: [98, deckH() + 40]}); }
+  else if (v.num) { if (S.pick === v.num) return go(v.num); S.pick = v.num; S.group = null; draw(); peek(); deckMark(v.num); if (!planTo(v.num)) map.panInside(planAt(v.num), {paddingTopLeft: [70, 70], paddingBottomRight: [98, deckH() + 40]}); }
   else if (v.home != null) stayOpen(+v.home);
   else if (v.go) openD('p:' + v.go, side);
   else if (v.dish) { openD('d:' + v.dish, side); if (side) $('pg-dlv').querySelector(`[data-dish="${CSS.escape(v.dish)}"]`)?.closest('.it').scrollIntoView({block: 'nearest'}); }
@@ -3605,7 +3606,7 @@ document.addEventListener('visibilitychange', () => {
   reText(); tick();
   const n = today(); if (n === dayWas) return;
   dayWas = n; if (n < 0) return;
-  S.day = n; S.city = true; ED = -1;
+  S.day = n; S.city = false; ED = -1;
   if (S.tab === 'plan') { if (!S.finding) render(); } else if (isPlace(S.tab) && !S.finding && !history.state?.n) setTab('plan');
 });
 addEventListener('pagehide', remember);
