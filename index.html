@@ -270,7 +270,7 @@ body[data-view=map] #listbox{display:none}
 .inst{width:100%;border-collapse:collapse;font-size:.9375rem}.inst :is(th,td){padding:7px 0;border-bottom:1px solid var(--hair);text-align:right}.inst :is(th,td):first-child{text-align:left}.inst th{font-size:.8125rem;font-weight:600;color:var(--soft)}
 .insl{margin:0 0 8px;padding-left:20px;display:grid;gap:6px;font-size:.9375rem;line-height:1.5}.insb .btn{width:100%;gap:5px;margin-top:8px}.insb .gon{text-align:left}.insb>.gon{margin-top:12px}.insb .gon a{color:var(--road)}
 .mapl{display:inline-flex;align-items:center;gap:4px;min-height:44px;margin-bottom:-8px;color:var(--road);font-size:.875rem;font-weight:700;text-decoration:none}
-.sos{margin:4px 0 20px}.sos .wide{justify-content:space-between;min-height:52px}.sos .wide:first-child{border-top:0}.sos .chv{font-style:normal;font-size:1.25rem;line-height:1}
+.sos{margin:4px 0 20px}.sos .wide{justify-content:space-between;min-height:52px}.sos .wide:first-child{border-top:0}.sos .wide span{display:grid;gap:2px;text-align:left}.sos .wide small{color:var(--soft);font-size:.8125rem;font-weight:400}.sos .chv{font-style:normal;font-size:1.25rem;line-height:1}
 .cp{flex:none;min-height:40px;padding:0 13px;border-radius:20px;border:0;background:var(--bg);color:var(--road);font-size:.875rem;font-weight:700;cursor:pointer}
 .mline{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;align-items:center}
 .mline b{font-size:1rem;line-height:1.35}
@@ -619,7 +619,7 @@ button.dka{background:none;font-family:inherit;cursor:pointer}
 .chk summary::-webkit-details-marker{display:none}.chk summary::after{margin-left:auto}.chk[open] summary::after{margin-top:5px;transform:rotate(225deg)}
 .chk .ico{color:var(--ok)}.chk.lv1 .ico{color:var(--soon)}.chk.lv2 .ico{color:var(--neon)}
 .chk>div{display:grid;gap:10px;padding:0 14px 14px 38px;font-size:.9375rem;line-height:1.5}
-.chk p{margin:0}.chk .btn{width:100%;min-height:44px;margin-top:8px}
+.chk .okb{justify-self:start;margin:-4px 0 -8px -10px}.chk p{margin:0}.chk .btn{width:100%;min-height:44px;margin-top:8px}
 /* 넣은 자리에서 바로 보여 주는 점검 결과 */
 .pbx{display:grid;gap:8px;margin:8px 0 0;padding:12px 14px;border-radius:14px;background:var(--card);border:1.5px solid var(--ok)}
 .pbx.lv1{border-color:var(--soon)}.pbx.lv2{border-color:var(--neon)}
@@ -2362,6 +2362,7 @@ const TK = {
   rub: ['마사지', [['轻一点。', '살살 해 주세요'], ['重一点。', '세게 해 주세요'], ['这里疼。', '여기가 아파요'], ['几点结束？', '몇 시에 끝나요?']]],
   pay: ['계산', [['买单。', '계산할게요'], ['可以用支付宝吗？', '알리페이 돼요?'], ['可以刷卡吗？', '카드 돼요?']]],
   help: ['급할 때', [['我迷路了，请帮帮我。', '길을 잃었어요. 도와주세요'], ['我不舒服，想去医院。', '아파요. 병원에 가고 싶어요'], ['请帮我打110报警。', '경찰 110에 전화해 주세요'], ['请帮我打120叫救护车。', '구급차 120을 불러 주세요']]],
+  near: ['찾을 때', [['洗手间在哪里？', '화장실 어디예요?'], ['附近有药店吗？', '근처에 약국 있어요?']]],
   docs: ['보험 서류 받을 때', [['请给我诊断证明和发票。', '진단서와 영수증을 주세요'], ['请给我病历和处方。', '진료 기록과 처방전을 주세요'], ['我的东西被偷了，我要报案。', '도둑맞았어요. 신고할게요'], ['请给我报案回执。', '신고 확인서를 주세요']]],
   etc: ['그 밖에', [['洗手间在哪里？', '화장실 어디예요?'], ['请给我一杯水。', '물 한 잔 주세요'], ['谢谢！', '고마워요!']]],
 };
@@ -2386,7 +2387,7 @@ const tkSet = k => `<h4>${TK[k][0]}</h4><div class="tkg">${TK[k][1].map(([zh, ko
 // 급할 때: 설정 맨 위에서 바로 연다. 인터넷이 없어도 나온다. 110의 한국어 안내는 상하이시 누리집(english.shanghai.gov.cn)에서 확인했다
 function talkHelp(only) {
   $('tk-title').textContent = '이 화면을 보여 주세요';
-  $('tk-list').innerHTML = only ? tkSet(only) : `<h4>직접 걸 때</h4><div class="tkcall">${[['110', '경찰', '한국어도 돼요'], ['120', '구급차', '돈을 내요'], ['119', '불', '']].map(([n, a, b]) => `<a href="tel:${n}"><b>${n}</b>${a}${b ? `<small>${b}</small>` : ''}</a>`).join('')}</div>` + tkSet('help') + tkSet('docs');
+  $('tk-list').innerHTML = only ? tkSet(only) : `<h4>직접 걸 때</h4><div class="tkcall">${[['110', '경찰', '한국어도 돼요'], ['120', '구급차', '돈을 내요'], ['119', '불', '']].map(([n, a, b]) => `<a href="tel:${n}"><b>${n}</b>${a}${b ? `<small>${b}</small>` : ''}</a>`).join('')}</div>` + tkSet('help') + tkSet('near') + tkSet('docs');
   layer('talk'); $('tk-list').scrollTop = 0; talkSay(); $('tk-close').focus();
 }
 function talk(p) {
@@ -2678,7 +2679,7 @@ function wTake(g) {
   if (!$('pop').hidden) popClose(); holdPlace(planDraw); if (ED >= 0 && /^ed-/.test(on)) $(on)?.focus({preventScroll: true});
   if (first && planMine) toast('전에 이 기기에서 짠 계획은 ‘계획’ 맨 위에 남겨 뒀어요.');
   else if (sk.length && !days.length) toastNext(`다른 기기에서 ‘${nameOf({k: skCut(sk[0])[2], p: BY[skCut(sk[0])[2]]})}’${sk.length > 1 ? ` 외 ${sk.length - 1}곳` : ''} 건너뛰기를 눌렀어요`);
-  else if (days.length) toastNext(`다른 기기에서 ${days.join(', ')}일차를 바꿨어요`, planOn() && $('picker').hidden && days.includes(S.day + 1) ? '' : '보기', () => leave(() => { S.day = days[0] - 1; S.city = false; if (S.finding) findOff(true); if (S.tab === 'plan') { render(); scrollTo(0, 0); } else { scrolls.plan = 0; setTab('plan'); } }));
+  else if (!first && days.length) toastNext(`다른 기기에서 ${days.join(', ')}일차를 바꿨어요`, planOn() && $('picker').hidden && days.includes(S.day + 1) ? '' : '보기', () => leave(() => { S.day = days[0] - 1; S.city = false; if (S.finding) findOff(true); if (S.tab === 'plan') { render(); scrollTo(0, 0); } else { scrolls.plan = 0; setTab('plan'); } }));
 }
 const wText = () => wSt === 'bad' ? '지금은 저장이 안 돼요. 고친 것은 이 기기에만 남아 있어요.'
   : wSt === 'old' ? '이 화면이 모르는 장소가 들어 있어요. 페이지를 닫았다가 다시 열어 주세요. 그래도 그대로면 아래 ‘이전 계획’에서 되돌리세요.'
@@ -2853,10 +2854,18 @@ function dueOf(a) {
   const z = a.findLastIndex(spot), due = a.map((s, i) => { const d = come[i] + (i === f && L >= 0 ? Math.max(60, stayMin(s, a)) : stayMin(s, a)); return i === z && s.k !== 'airport' ? Math.max(d, Math.min(d + 90, 1260)) : d; });
   return {L, f, z, spot, come, due};
 }
+// 다음 갈 곳은 하나만 파랗게(2026-12-29: 도착날 숙소와 와이탄이 같이 떠서 헷갈렸다). 가는 길에 들르는 숙소가 있으면 거기서 나설 때쯤까지는 숙소, 그 뒤에는 다음 장소.
+// 숙소는 다녀온 표시가 없어서 시각으로 본다: 바로 앞 장소를 다녀온 때에 이동과 쉬는 시간을 더하고, 그때를 모르면 어림 시각에 20분을 더 준다
 function nextStops(a) {
   if (S.day !== today()) return new Set();
-  const {L, f, z, spot, due} = dueOf(a), now = tripMin(), n = a.findIndex((s, i) => i > L && spot(s, i) && due[i] > now);
-  return new Set([...a.filter((s, i) => i === n || s.p && !s.skip && isStay(s.k) && (n < 0 ? i > z : i > Math.max(L, 0) && i < n && (n === f && L >= 0 || due[i] > now))).map(s => s.i), ...(n < 0 ? ['in'] : [])]);
+  const {L, f, z, spot, due} = dueOf(a), now = tripMin(), n = a.findIndex((s, i) => i > L && spot(s, i) && due[i] > now), home = s => s.p && !s.skip && isStay(s.k);
+  if (n < 0) return new Set([...a.filter((s, i) => home(s) && i > z).map(s => s.i), 'in']);
+  let at = L < 0 ? 0 : beenAt(), last = a[L];
+  for (let i = Math.max(L, 0) + 1; i < n; i++) if (home(a[i])) {
+    if (at && i < f) { at += trip(last, a[i]); last = a[i]; if (at + 40 > now) return new Set([a[i].i]); at += 20; }
+    else if (due[i] + 20 > now) return new Set([a[i].i]);
+  }
+  return new Set([a[n].i]);
 }
 // ‘지금 출발하면 ○시쯤’: 바로 다음 갈 곳 한 줄에만. 앞 장소에 가 있을 시각이 아니면 숨겨 둔다
 const goText = m => `지금 출발하면 ${about(tripMin() + m)}쯤`;
@@ -2969,7 +2978,7 @@ function bestOK(day) {
 function moveTip(day) {
   const loop = d => [BASE, ...located(d).filter(s => s.k !== 'airport'), BASE], a = loop(day), extra = (x, s, y) => g2(x, s) + g2(s, y) - g2(x, y); let top = null;
   for (let i = 1; i < a.length - 1; i++) {
-    const s = a[i]; if (!s.no || a.filter(x => x.k === s.k).length > 1 || (onFoot(g2(a[i - 1], s)) && onFoot(g2(s, a[i + 1])))) continue;
+    const s = a[i]; if (!s.no || s.t || a.filter(x => x.k === s.k).length > 1 || (onFoot(g2(a[i - 1], s)) && onFoot(g2(s, a[i + 1])))) continue;
     const out = extra(a[i - 1], s, a[i + 1]);
     for (const d of DAYI) if (d !== day && !has(d, s.k)) {
       const b = loop(d); if (b.length < 4) continue;
@@ -3057,23 +3066,26 @@ const shift = (o, day, i, d, at) => { const [it] = o.days[day].splice(i, 1); o.d
 const moved = (day, i, d, at) => { const now = score(day) + (d === day ? 0 : score(d)); return whatIf(o => shift(o, day, i, d, at), () => score(day) + (d === day ? 0 : score(d))) - now; };
 // 끼울 수 있는 자리: 공항·숙소 출발 앞과, 숙소로 돌아오거나 공항으로 떠난 뒤에는 넣지 않는다
 const spotsIn = day => { const a = PL.days[day], n = a.length, hi = endAt(a, day), lo = n && (isStay(a[0].k) || a[0].k === 'airport' && hi) ? 1 : 0; return Array.from({length: Math.max(1, hi - lo + 1)}, (_, i) => Math.min(lo + i, n)); };
-// 고칠 방법: 같은 날 다른 자리나 다른 날로 옮겨서 나아지는 곳을 찾는다
+// 고칠 방법: 같은 날 다른 자리나 다른 날로 옮겨서 나아지는 곳을 찾는다. 옮겨 간 날이 덩달아 나아지는 것은 세지 않는다(아무거나 끼워 뒤가 늦어지면
+// ‘아직 안 열어요’가 풀려서 거의 모든 곳에 ‘4일차로 옮기기’가 나왔다). 시간을 적은 곳은 예약일 수 있어서 다른 날로 옮기라고 하지 않는다
 function fixFor(day, i) {
   const s = PL.days[day][i]; if (!s || isStay(s.k) || isText(s.k) || s.k === 'airport') return null;
   const base = DAYI.map(cost), sum = base.reduce((a, b) => a + b, 0); let top = null;
-  for (const d of DAYI) if (d === day || !has(d, s.k)) {
+  for (const d of DAYI) if (d === day || !s.t && !has(d, s.k)) {
     const at = whatIf(o => o.days[day].splice(i, 1), () => spotsIn(d));
     for (const x of at) if (d !== day || x !== i) {
-      const c = whatIf(o => shift(o, day, i, d, x), () => { const own = probs(d).filter(b => b.i === x && b.lv).reduce((n, b) => n + b.lv, 0); return {own, c: cost(d) + (d === day ? 0 : cost(day))}; });
+      const c = whatIf(o => shift(o, day, i, d, x), () => { const own = probs(d).filter(b => b.i === x && b.lv).reduce((n, b) => n + b.lv, 0); return {own, c: d === day ? cost(d) : Math.max(base[d], cost(d)) + cost(day)}; });
       const win = base[day] + (d === day ? 0 : base[d]) - c.c - (d === day ? 0 : 3);
       if (win > 5 && !c.own && (!top || win > top.win)) top = {d, at: x, win};
     }
   }
   return top;
 }
+const moveSay = k => { const n = nameOf({k, p: BY[k]}); return `${esc(n)}${josa(n, '을', '를')} `; }; // 단추마다 무엇을 옮기는지 적는다. ‘4일차로 옮기기’가 두 개면 구분이 안 됐다
 const fixBtn = (day, i, small) => { const x = fixFor(day, i); if (!x) return '';
-  const a = PL.days[day].filter((_, j) => j !== i), b = a[x.at - 1], l = x.d !== day ? `${x.d + 1}일차로 옮기기` : !b ? '맨 앞으로 옮기기' : `‘${esc(nameOf({k: b.k, p: isText(b.k) ? null : BY[b.k]}))}’ 다음으로 옮기기`;
+  const a = PL.days[day].filter((_, j) => j !== i), b = a[x.at - 1], l = moveSay(PL.days[day][i].k) + (x.d !== day ? `${x.d + 1}일차로 옮기기` : !b ? '맨 앞으로 옮기기' : `‘${esc(nameOf({k: b.k, p: isText(b.k) ? null : BY[b.k]}))}’ 다음으로 옮기기`);
   return `<button class="btn${small ? ' txt' : ''}" type="button" data-spot="${[day, i, x.d, x.at]}">${l}</button>`; };
+const moveBtn = (day, i) => { const m = moveTip(day); return m?.s.i === i ? `<button class="btn txt" type="button" data-spot="${[day, i, m.d, m.to]}">${moveSay(m.s.k)}${m.d + 1}일차로 옮기기</button>` : ''; }; // 계획 화면의 ‘더 가까워요’와 같은 말을 한다
 function spotDo(day, i, d, at) { const s = PL.days[day][i]; if (!s) return; if (!$('picker').hidden) pkLast = d === S.day ? s.k : ''; planSet(o => shift(o, day, i, d, at), d === day ? '자리를 옮겼어요' : `${d + 1}일차로 옮겼어요`); }
 
 // 넣은 곳 하나를 놓고 본 결과: 그곳의 문제, 그곳 때문에 다른 곳에 새로 생긴 문제, 늘어난 이동
@@ -3092,7 +3104,7 @@ function putBox(id, day) {
   const same = DAYI.flatMap(d => PL.days[d].filter(s => !isText(s.k) && !isStay(s.k) && CHAIN(s.k) === CHAIN(id) && (d !== day || s.k !== id)).map(s => s.k === id ? `${d + 1}일차에도 들어 있어요.` : `${d + 1}일차에 같은 집 다른 지점(${esc(BY[s.k].ko)})이 있어요.`));
   info.push(...new Set(same)); if (p.wait) info.push('⏳ 오래 기다리는 집이에요. 번호표부터 받으세요.'); const book = p.memos?.find(m => m[0] === '예약'); if (book) info.push('📌 ' + esc(book[1]));
   if (noHours(p)) info.push('가기 전에 고덕지도에서 확인하세요.');
-  return `<div class="pbx lv${R.lv || (noHours(p) ? 1 : 0)}" role="status"><p><b>${R.lv > 1 ? '⚠️ 이대로는 안 맞아요' : R.lv ? '🤔 확인해 보세요' : noHours(p) ? '🤔 여는 시간을 몰라요' : '👍 걸리는 것이 없어요'}</b><small>${day + 1}일차 ${no}번째 · ${PL.days[day][i].t || `${about(R.eta)}쯤`} 도착${R.more[0] > 300 ? ` · 이동 ${meters(R.more[0])} 늘어남` : ''}</small></p>${R.bad.map(b => `<p>${b.h}</p>`).join('')}${R.lv ? fixBtn(day, i, true) : ''}${info.length ? `<p class="pbi">${info.join('<br>')}</p>` : ''}</div>`;
+  return `<div class="pbx lv${R.lv || (noHours(p) ? 1 : 0)}" role="status"><p><b>${R.lv > 1 ? '⚠️ 이대로는 안 맞아요' : R.lv ? '🤔 확인해 보세요' : noHours(p) ? '🤔 여는 시간을 몰라요' : '👍 걸리는 것이 없어요'}</b><small>${day + 1}일차 ${no}번째 · ${PL.days[day][i].t || `${about(R.eta)}쯤`} 도착${R.more[0] > 300 ? ` · 이동 ${meters(R.more[0])} 늘어남` : ''}</small></p>${R.bad.map(b => `<p>${b.h}</p>`).join('')}${R.lv ? moveBtn(day, i) || fixBtn(day, i, true) : ''}${info.length ? `<p class="pbi">${info.join('<br>')}</p>` : ''}</div>`;
 }
 // 넣기 전에 미리 보기: 그날 가장 알맞은 자리에 넣어도 남는 문제만 말한다
 const SHORT = {off: '쉬는 날', offq: '요일 확인', shut: '늦어요', entry: '늦어요', late: '늦어요', tight: '늦어요', early: '기다려요', part: '시간 확인', dawn: '빠듯해요', short: '빠듯해요', order: '빠듯해요', end: '꽉 찼어요', far: '멀어요'};
@@ -3108,7 +3120,7 @@ function preview(id, day) {
 }
 const chipNote = (id, day) => { const b = has(day, id) ? null : preview(id, day); return b ? `<small class="lv${b.lv}">${b.own ? SHORT[b.type] : '빠듯해요'}</small>` : ''; };
 const pickNote = (id, on) => { const i = PL.days[S.day].findLastIndex(s => s.k === id), b = on ? pkLast === id ? null : impact(S.day, i).bad[0] : preview(id, S.day); return b ? `<small class="pw lv${b.lv}">${on || b.own ? b.short : '다른 일정이 늦어져요'}</small>` : ''; };
-const dayDot = i => { const lv = Math.max(0, ...probs(i).map(b => b.lv)); return lv ? `<u class="lv${lv}" role="img" aria-label="확인할 것 있음"></u>` : ''; };
+const dayDot = i => { const lv = Math.max(0, ...probs(i).filter(b => !okd(i, okKey(b))).map(b => b.lv)); return lv ? `<u class="lv${lv}" role="img" aria-label="확인할 것 있음"></u>` : ''; };
 const edWarn = i => probs(S.day).filter(b => b.i === i && b.lv).map(b => `<p class="pw lv${b.lv}">${b.h}</p>`).join('');
 // 옮기거나 빼서 새로 생긴 문제는 아래 알림에 한 줄로 붙인다
 const allBad = () => DAYI.flatMap(d => probs(d).filter(b => b.lv).map(b => ({...b, d, id: d + b.type + b.k})));
@@ -3116,30 +3128,40 @@ function newBad(was) {
   const ids = new Set(was.map(b => b.id)), now = allBad(), n = now.filter(b => !ids.has(b.id)).sort((a, b) => b.lv - a.lv)[0];
   return n ? `. ⚠️ ${n.d === S.day ? '' : `${n.d + 1}일차 `}${nameOf({k: n.k, p: BY[n.k]})}: ${n.short}` : was.length && !now.length ? '. 👍 걸리는 것이 없어요' : '';
 }
-function routeCheck(day) {
-  const a = located(day), L = legsOf(trail(day)), bad = probs(day).filter(b => b.lv), out = []; if (!a.length) return null;
+// 알고 있는 알림: ‘알고 있어요’를 누른 휴대폰에서만 접는다. 새 문제가 생기면 그것만 다시 나온다. 편집할 때는 다 보인다
+let OKS = {}; try { OKS = JSON.parse(localStorage.getItem('sh4-ok')) || {}; } catch {}
+const okKey = b => `${b.type}${b.lv}:${b.k}`, okd = (day, key) => !!OKS[day]?.includes?.(key);
+const okKeep = () => { try { localStorage.setItem('sh4-ok', JSON.stringify(OKS)); } catch {} };
+function okSet(day, on) {
+  const was = OKS[day]; if (on) OKS[day] = routeCheck(day, true).keys; else delete OKS[day];
+  okKeep(); render(false);
+  toast(on ? `${day + 1}일차 알림을 접었어요` : `${day + 1}일차 알림을 다시 켰어요`, '되돌리기', () => { if (was) OKS[day] = was; else delete OKS[day]; okKeep(); render(false); });
+}
+function routeCheck(day, every) {
+  const keys = [], show = key => { keys.push(key); return every || !okd(day, key); };
+  const a = located(day), L = legsOf(trail(day)), bad = probs(day).filter(b => b.lv && show(okKey(b))), out = []; if (!a.length) return null;
   const b = bestOK(day), win = b ? b.was - b.now : 0;
-  if (win > Math.max(800, b?.was * .12)) out.push({lv: win > Math.max(4000, b.was * .3) ? 2 : 1, turn: 1, line: `순서를 바꾸면 이동이 ${meters(win)} 줄어요`, h: `순서를 바꾸면 이동이 ${meters(b.was)}에서 ${meters(b.now)}로 줄어요.`, btn: '<button class="btn" type="button" data-tidy>가까운 순서로 바꾸기</button>'});
-  const mv = moveTip(day);
-  if (mv) out.push({lv: 1, turn: 1, line: `${esc(mv.s.p.ko)}: ${mv.d + 1}일차와 더 가까워요`, h: `‘${esc(mv.s.p.ko)}’${josa(mv.s.p.ko, '은', '는')} ${mv.d + 1}일차 장소들과 더 가까워요. 옮기면 전체 이동이 ${meters(mv.win)}쯤 줄어요.`, btn: `<button class="btn" type="button" data-act="day" data-i="${mv.s.i}" data-to="${mv.d}" data-at="${mv.to}">${mv.d + 1}일차로 옮기기</button>`});
+  if (win > Math.max(800, b?.was * .12) && show('tidy')) out.push({lv: win > Math.max(4000, b.was * .3) ? 2 : 1, turn: 1, line: `순서를 바꾸면 이동이 ${meters(win)} 줄어요`, h: `순서를 바꾸면 이동이 ${meters(b.was)}에서 ${meters(b.now)}로 줄어요.`, btn: '<button class="btn" type="button" data-tidy>가까운 순서로 바꾸기</button>'});
+  let mv = moveTip(day); if (mv && !show(`move:${mv.s.k}`)) mv = null;
+  if (mv) out.push({lv: 1, turn: 1, line: `${esc(mv.s.p.ko)}: ${mv.d + 1}일차와 더 가까워요`, h: `‘${esc(mv.s.p.ko)}’${josa(mv.s.p.ko, '은', '는')} ${mv.d + 1}일차 장소들과 더 가까워요. 옮기면 전체 이동이 ${meters(mv.win)}쯤 줄어요.`, btn: `<button class="btn" type="button" data-act="day" data-i="${mv.s.i}" data-to="${mv.d}" data-at="${mv.to}">${moveSay(mv.s.k)}${mv.d + 1}일차로 옮기기</button>`});
   // 문 닫은 뒤에 도착하는 곳이 줄줄이면 첫 곳만 자세히 말하고 나머지는 이름만. 고치는 버튼은 한 곳에 하나
   // 같은 말로 시작하는 줄은 두 번째부터 앞부분을 뺀다
   const said = new Set(), cut = x => { if (!x.lead || !said.has(x.lead)) { said.add(x.lead); return x.h; } return x.h.slice(x.lead.length + 1); };
   const done = new Set(), chain = bad.filter(b => b.lv < 2 && b.type === 'shut'), tail = chain.slice(1);
-  for (const x of bad) if (!tail.includes(x)) { const btn = done.has(x.i) ? '' : fixBtn(day, x.i); done.add(x.i); if (mv && x.i === mv.s.i && btn.includes(`>${mv.d + 1}일차`)) out.splice(out.findIndex(o => o.btn?.includes('data-act="day"')), 1);
+  for (const x of bad) if (!tail.includes(x)) { const btn = done.has(x.i) ? '' : fixBtn(day, x.i); done.add(x.i); if (mv && x.i === mv.s.i && btn.includes(`data-spot="${day},${x.i},${mv.d},`)) out.splice(out.findIndex(o => o.btn?.includes('data-act="day"')), 1);
     out.push({...x, h: cut(x) + (x === chain[0] && tail.length ? ` 그 뒤 ${tail.map(t => `‘${esc(nameOf({k: t.k, p: BY[t.k]}))}’`).join(', ')}도 늦어요.` : ''), btn}); }
   const all = L.reduce((x, l) => x + mins(l.m), 0), far = [...L].sort((x, y) => y.m - x.m)[0];
-  if (legsOf(a).reduce((x, l) => x + mins(l.m), 0) > 150) out.push({lv: 1, h: `이동에만 ${minT(Math.round(all / 5) * 5)}쯤 걸려요. 가장 긴 구간은 ${esc(nameOf(far.a))} → ${esc(nameOf(far.b))}, ${legT(far.m)}이에요.`, line: `${esc(nameOf(far.b))}까지 ${onFoot(far.m) ? '걸어서' : '차로'} ${minT(mins(far.m))}`});
+  if (legsOf(a).reduce((x, l) => x + mins(l.m), 0) > 150 && show('long')) out.push({lv: 1, h: `이동에만 ${minT(Math.round(all / 5) * 5)}쯤 걸려요. 가장 긴 구간은 ${esc(nameOf(far.a))} → ${esc(nameOf(far.b))}, ${legT(far.m)}이에요.`, line: `${esc(nameOf(far.b))}까지 ${onFoot(far.m) ? '걸어서' : '차로'} ${minT(mins(far.m))}`});
   out.sort((x, y) => (y.lv > 1 && !y.turn) - (x.lv > 1 && !x.turn));
   const lv = Math.max(0, ...out.map(o => o.lv));
-  const no = a.filter(s => !isStay(s.k) && noHours(s.p)).map(s => esc(s.p.ko));
+  const no = a.filter(s => !isStay(s.k) && noHours(s.p) && show(`nohr:${s.k}`)).map(s => esc(s.p.ko));
   const note = [no.length ? `${[...new Set(no)].join(', ')}: 여는 시간을 못 찾았어요. 가기 전에 고덕지도에서 확인하세요.` : '', PL.date ? '' : '쉬는 날은 첫날 날짜를 정하면 봐요.'].filter(Boolean).join(' ');
-  return {lv: lv || (no.length ? 1 : 0), out, note, none: no.length > 1 ? `여는 시간을 모르는 곳이 ${no.length}곳 있어요` : no.length ? `${no[0]}: 여는 시간을 몰라요` : '걸리는 것이 없어요'};
+  return {keys, lv: lv || (no.length ? 1 : 0), out, note, none: no.length > 1 ? `여는 시간을 모르는 곳이 ${no.length}곳 있어요` : no.length ? `${no[0]}: 여는 시간을 몰라요` : '걸리는 것이 없어요'};
 }
 function checkHTML(day) {
-  const c = routeCheck(day); if (!c || !c.out.length && !c.note) return ''; // 걸리는 것이 없으면 아무것도 안 나온다
+  const c = routeCheck(day, S.fix); if (!c || !c.out.length && !c.note) return ''; // 걸리는 것이 없으면 아무것도 안 나온다
   const o = c.out[0], n = c.out.length - 1, line = !o ? c.none : o.line || `${esc(nameOf({k: o.k, p: BY[o.k]}))}: ${o.short}`;
-  return `<details class="chk lv${c.lv}"${c.lv > 1 ? ' open' : ''}><summary>${ic(c.lv ? PI.warn : PI.ok, 18)}<span>${line}${n > 0 ? ` 외 ${n}건` : ''}</span></summary><div>${c.out.map(o => `<div><p>${o.h}</p>${o.btn || ''}</div>`).join('')}${c.note ? `<p>${c.note}</p>` : ''}</div></details>`;
+  return `<details class="chk lv${c.lv}"${c.lv > 1 ? ' open' : ''}><summary>${ic(c.lv ? PI.warn : PI.ok, 18)}<span>${line}${n > 0 ? ` 외 ${n}건` : ''}</span></summary><div>${c.out.map(o => `<div><p>${o.h}</p>${o.btn || ''}</div>`).join('')}${c.note ? `<p>${c.note}</p>` : ''}${c.keys.length ? c.keys.every(k => okd(day, k)) ? '<button class="tbn okb" type="button" data-ok="0">알림 다시 켜기</button>' : '<button class="tbn okb" type="button" data-ok="1">알고 있어요</button>' : ''}</div></details>`;
 }
 // ⋯ 목록: 위로, 아래로, 다른 날로, 빼기
 function moreOpen(btn) {
@@ -3444,16 +3466,26 @@ function render(refit = true) {
   }
   chipsDraw();
   const ds = q ? DV.dishes.filter(d => [d.ko, d.id, d.find, d.what, d.shops].join(' ').toLowerCase().includes(q.toLowerCase())) : [];
-  const ws = q ? SV.filter(s => svText(s).includes(q.toLowerCase())) : [];
+  const ws = q ? SV.filter(s => svText(s).includes(q.toLowerCase())) : [], hs = q ? sosFind(q) : '';
   $('list').innerHTML = S.finding && !q ? recHTML()
-    : !list.length && !ds.length && !ws.length ? `<p class="empty">${q ? '그 이름은 없어요. 한글이나 중국어로 다시 찾아 보세요.' : '맞는 곳이 없어요. 다른 동네나 종류를 골라 보세요.'}</p>`
-    : (q && list.length ? `<section class="sec"><h2>장소 <small>${list.length}곳</small></h2>` : '') + (!list.length ? '' : q || S.hood !== 'all' || S.near && me ? `<div class="box">${list.map(row).join('')}</div>` : byHood(list, p => row(p, true))) + (q && list.length ? '</section>' : '')
+    : !list.length && !ds.length && !ws.length && !hs ? `<p class="empty">${q ? '그 이름은 없어요. 한글이나 중국어로 다시 찾아 보세요.' : '맞는 곳이 없어요. 다른 동네나 종류를 골라 보세요.'}</p>`
+    : hs + (q && list.length ? `<section class="sec"><h2>장소 <small>${list.length}곳</small></h2>` : '') + (!list.length ? '' : q || S.hood !== 'all' || S.near && me ? `<div class="box">${list.map(row).join('')}</div>` : byHood(list, p => row(p, true))) + (q && list.length ? '</section>' : '')
       + (ds.length ? `<section class="sec"><h2>배달 <small>${ds.length}가지</small></h2><div class="box">${ds.map(drow).join('')}</div></section>` : '')
       + (ws.length ? `<section class="sec"><h2>저장한 글 <small>${ws.length}개</small></h2><div class="box">${fold(ws.map(svItem), 5, '글')}</div></section>` : '');
   if (S.finding && !WIDE.matches) return;
   deckRender(list);
   if (refit) fit(list);
   draw(); peek(); deckMark(S.pick, true);
+}
+
+// 찾기에서 급할 때 말과 보험으로 바로 간다. 낱말을 두 글자만 쳐도, 긴 문장 속에 낱말이 있어도 찾는다
+const SOS = [
+  ['data-talk="help"', '급할 때 보여 줄 중국어', '병원, 경찰, 구급차, 화장실, 약국', '급할때 급해 응급 응급실 도움 도와주세요 병원 의사 아파요 아플때 다쳤어요 다쳐 배탈 경찰 신고 도둑 소매치기 도난 분실 여권 잃어버 길잃 길을잃 구급차 앰뷸런스 불 화재 소방서 110 120 119 화장실 약 약국 감기약 소화제 진통제 두통 열나 전화번호 중국어'],
+  ['data-ins', '여행자 보험', '도움 전화, 받을 수 있는 돈', '보험 여행자보험 삼성화재 병원비 치료비 병원 다쳤어요 아파요 지연 결항 비행기 수하물 캐리어 짐 잃어버 분실 도난 도둑 소매치기 여권 청구 진단서 식중독'],
+];
+function sosFind(q) {
+  const w = q.toLowerCase().replace(/[\s·,.?!]/g, ''), hit = SOS.filter(([,,, k]) => w && k.split(' ').some(x => x === w || w.length > 1 && x.startsWith(w) || x.length > 1 && w.includes(x)));
+  return hit.length ? `<div class="box sos">${hit.map(([d, a, b]) => `<button class="wide" type="button" ${d}><span>${a}<small>${b}</small></span><i class="chv" aria-hidden="true">›</i></button>`).join('')}</div>` : '';
 }
 
 // 복사: 새 방식이 막히면(오래된 휴대폰, 권한) 숨은 글상자를 골라 복사하는 옛 방식으로 한 번 더
@@ -3569,6 +3601,7 @@ document.addEventListener('click', async e => {
   else if (v.go) openD('p:' + v.go, side);
   else if (v.dish) { openD('d:' + v.dish, side); if (side) $('pg-dlv').querySelector(`[data-dish="${CSS.escape(v.dish)}"]`)?.closest('.it').scrollIntoView({block: 'nearest'}); }
   else if (v.ins != null) openD('i:ins', side);
+  else if (v.ok) okSet(S.day, v.ok === '1');
   else if (v.talk) v.talk === 'help' ? talkHelp() : v.talk === 'docs' ? talkHelp('docs') : talk(BY[v.talk]);
   else if (v.menu) menuOpen(BY[v.menu]);
   else if (v.taxi) taxi(BY[v.taxi]);
@@ -3698,6 +3731,24 @@ addEventListener('claude:export', e => e.detail.setRows('#list', P.map(p => ({
 }))));
 
 // 인터넷 없어도 열리게 저장: 페이지 뼈대는 sw.js가 알아서 저장하고, 지도 조각과 사진은 여기서 한꺼번에 받아 둔다.
+// 계획에 있는 사진은 조용히 미리 받아 둔다(1MB쯤). 인터넷이 끊겨도 계획에 사진이 다 나오게. 데이터 아끼기를 켠 휴대폰은 받지 않는다
+let phT = 0;
+function photosSoon() { clearTimeout(phT); phT = setTimeout(planPhotos, 4000); }
+async function planPhotos() {
+  if (!('caches' in window) || !navigator.onLine || navigator.connection?.saveData) return;
+  try {
+    const c = await caches.open(FILES);
+    for (const k of new Set(PL.days.flat().map(s => s.k))) {
+      if (isText(k) || isStay(k) || !BY[k] || BY[k].icon) continue;
+      const u = new URL(`photos/m_${k}.jpg`, location.href).href; if (await c.match(u)) continue;
+      const res = await fetch(u); if (res.ok) await c.put(u, res);
+    }
+  } catch {} // 끊기면 다음에 열 때 이어서 받는다
+}
+photosSoon();
+// 못 받은 사진 자리: 아이폰은 파란 물음표를 그린다. 빈 칸으로 두고, 인터넷이 돌아오면 다시 받는다
+document.addEventListener('error', e => { const i = e.target; if (i.tagName === 'IMG' && /\/photos\//.test(i.src)) { i.dataset.miss = i.src; i.src = BLANK; } }, true);
+addEventListener('online', () => { for (const i of document.querySelectorAll('img[data-miss]')) { i.src = i.dataset.miss; delete i.dataset.miss; } photosSoon(); });
 const FILES = 'files-1', SAVE = D.save, SAVE_N = SAVE.files.length;
 const CAN_SAVE = 'serviceWorker' in navigator && 'caches' in window && isSecureContext;
 const STANDALONE = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
@@ -3747,7 +3798,7 @@ async function saveAll() {
 }
 $('save').addEventListener('click', () => saveAll().catch(() => saveCheck()));
 // 저장해 둔 화면을 먼저 띄우고(sw.js) 새 판은 뒤에서 받는다. 새 판이 준비됐을 때 막 연 화면을 아직 안 만졌으면 바로 새 판으로 바꾸고, 쓰는 중이면 다음에 열 때 바뀐다
-const BUILD = 'ff09d914e8';
+const BUILD = '7c47910637';
 if (CAN_SAVE) {
   const sw = navigator.serviceWorker, had = !!sw.controller; let reg = null, asked = Date.now();
   sw.register('sw.js').then(r => { reg = r; if (had) return r.update(); }).catch(() => {}); // 새 판이 있는지 열 때마다 바로 물어본다
