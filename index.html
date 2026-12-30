@@ -52,6 +52,19 @@ h1 small{margin-left:6px;font-size:.875rem;font-weight:600;color:var(--soft);let
 .flt .seg{width:100%;max-width:560px}
 .chips{display:flex;gap:6px;overflow-x:auto;margin:0 -16px;padding:0 16px;scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
+#f-place:not([hidden]){display:flex;gap:4px;padding-right:8px}#f-place .chips{flex:1;margin-right:0;padding-right:4px}#lay{flex:none;color:var(--soft)}
+/* 격자로 보기: 사진, 이름, 파는 것만. 문 닫은 곳은 사진이 흐리고 여는 시각이 적힌다 */
+.gr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 8px;overflow:visible;border-radius:0;background:none}
+.big .gr{grid-template-columns:repeat(2,minmax(0,1fr))}
+.gi{display:grid;align-content:start;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.gp{position:relative;aspect-ratio:4/3;margin-bottom:5px;border-radius:12px;overflow:hidden;background:var(--hair)}
+.gp img{display:block;width:100%;height:100%;object-fit:cover}.gp.off img{opacity:.6}
+.gp :is(.dayb,.beenm){position:absolute;left:5px;top:5px;padding:1px 6px;border-radius:7px;background:var(--card);font-size:.6875rem}
+.gs{position:absolute;left:0;right:0;bottom:0;padding:2px 4px 3px;background:rgb(16 24 28/.72);color:#fff;font-size:.71875rem;font-weight:700;line-height:1.4;text-align:center;white-space:nowrap}
+.gs.s-soon{background:#A8480A}
+.gn{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;padding:0;border:0;background:none;color:inherit;font:inherit;font-size:.875rem;font-weight:700;line-height:1.3;text-align:left;cursor:pointer}
+.gi small{overflow:hidden;color:var(--soft);font-size:.75rem;line-height:1.4;text-overflow:ellipsis;white-space:nowrap}
+@media(min-width:600px){.gr{grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:16px 12px}}
 .wide.bln{gap:10px;color:var(--ink);text-align:left}.bln span{flex:1;min-width:0}.bln small{flex:none;max-width:50%;color:var(--soft);font-size:.8125rem;font-weight:600;text-align:right}
 .btx{margin:0 2px 10px;font-size:1rem;line-height:1.5}#pg-buy .insb{margin:18px 0 0}.sayr .nb{margin:0}a.wide{text-decoration:none}.sayr{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.box+.box.b2{margin-top:10px}
 .chip{flex:none;min-height:44px;padding:0 12px;border-radius:22px;border:1px solid var(--hair);background:var(--card);font-size:.875rem;font-weight:600;cursor:pointer;white-space:nowrap}
@@ -939,6 +952,7 @@ body{padding:0 0 0 var(--rail)}
 .tb,.flt{max-width:1560px;margin:0;padding-inline:32px}.tb{padding-right:24px}
 .page{max-width:1560px;margin:0;padding:20px 32px 48px}
 .split #topb{width:var(--side)}
+.split .gr{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 8px}.big .split .gr{grid-template-columns:repeat(2,minmax(0,1fr))}
 .split :is(.tb,.flt){padding-inline:16px 8px}.split .chips{margin-right:-8px}
 .split .page{padding:14px 16px 28px}
 #pg-place{width:var(--side)}
@@ -1022,7 +1036,7 @@ body.split:not(.mapfull) .mapbig{display:block;position:absolute;z-index:1;right
     <div id="find" role="search"><input id="q" type="search" placeholder="장소, 살 것, 배달, 글" aria-label="장소, 살 것, 배달 음식, 모은 글 찾기" autocomplete="off"><button id="q-x" type="button">닫기</button></div>
   </div>
   <div class="flt" id="f-buy" hidden><div class="seg" id="bseg" role="group" aria-label="쇼핑 안의 칸"></div></div>
-  <div class="flt" id="f-place"><div class="chips" id="chips" role="group" aria-label="골라 보기"></div></div>
+  <div class="flt" id="f-place"><div class="chips" id="chips" role="group" aria-label="골라 보기"></div><button class="ib" id="lay" type="button"></button></div>
   <div class="flt" id="f-plan" hidden><div class="seg days" id="days" role="group" aria-label="며칠째인지"></div></div>
   <div class="flt" id="f-map" hidden><div class="chips" id="mchips" role="group" aria-label="지도에 보일 종류"></div></div>
   <div class="flt" id="f-dlv" hidden><div class="seg" id="dseg" role="group" aria-label="배달 안의 칸"></div></div>
@@ -1089,7 +1103,7 @@ body.split:not(.mapfull) .mapbig{display:block;position:absolute;z-index:1;right
       <li><b>다녀온 곳</b>: 여행 날 이름 오른쪽 동그라미나 가게 화면의 ‘다녀왔어요’를 눌러요.</li>
       <li><b>동선 점검</b>: 걸리는 것이 있는 날에만 위에 한 줄로 나와요. 누르면 까닭과 고치는 버튼이 나와요. 거리와 시간은 어림값이에요.</li>
       <li><b>같이 고치기</b>: 누가 고치면 모두의 화면에 바로 나와요. 잘못 바꿨으면 맨 아래 ‘이전 계획으로 되돌리기’를 누르세요. 누구나 볼 수 있으니 예약 번호는 적지 마세요.</li></ul></div></details>
-    <details class="acc"><summary>골라 보기, 찾기</summary><div><p>‘동네’와 ‘종류’를 누르면 고를 수 있어요. ‘영업 중’은 상하이 시간으로 지금 연 곳만 보여 줘요. 출처마다 시간이 달라서 대략이에요. ‘📍 내 근처’는 가까운 순으로 줄을 세우고 걸어서 몇 분인지 보여 줘요. 돋보기로 찾으면 장소, 살 것, 배달 음식, 모은 글을 한꺼번에 찾아요.</p></div></details>
+    <details class="acc"><summary>골라 보기, 찾기</summary><div><p>‘내 근처’ 옆 단추로 줄로 보기와 격자로 보기를 바꿔요. ‘동네’와 ‘종류’를 누르면 고를 수 있어요. ‘영업 중’은 상하이 시간으로 지금 연 곳만 보여 줘요. 출처마다 시간이 달라서 대략이에요. ‘📍 내 근처’는 가까운 순으로 줄을 세우고 걸어서 몇 분인지 보여 줘요. 돋보기로 찾으면 장소, 살 것, 배달 음식, 모은 글을 한꺼번에 찾아요.</p></div></details>
     <details class="acc"><summary>지도</summary><div><p>위에서 종류를 체크하면 그 종류만 지도에 나와요. 점 색은 체크 색과 같고, 옅은 동그라미는 동네예요(대략). 점을 누르면 그 가게가 나오고, 문 닫은 곳은 흐려요. 맨 아래 줄을 누르면 지금 화면에 있는 곳의 이름이 다 나와요. 계획에서는 그날 갈 곳이 번호로 나오고, ‘주변 보기’를 누르면 둘레의 밥집과 카페도 같이 나와요. 선은 순서를 잇는 직선이라 실제 길은 ‘길 찾기’를 누르세요. 두 손가락으로 돌리면 지도가 돌아가요.</p></div></details>
     <details class="acc"><summary>가게 화면의 버튼</summary><div><ul>
       <li><b>길 찾기</b>: 고덕지도가 열리고 내 위치부터 가는 길이 나와요. 아이폰은 ‘Amap에서 열겠습니까?’가 뜨면 ‘열기’. 앱이 안 열리면 그 화면 맨 아래 ‘웹으로 보기’.</li>
@@ -1372,9 +1386,24 @@ function mapTop() {
 }
 // 동네로 묶기(2026-12-24 은수님: "음식이랑 장소가 있는데 그거 지역으로 묶어줘"). 동네 순서는 ‘동네 ▾’ 목록과 같고, order를 주면 그 순서대로
 const HO = Object.keys(HOOD), hoodOf = p => HOOD[p.hood] ? p.hood : 'far';
-const byHood = (list, line, order = HO) => order.map(h => [h, list.filter(p => hoodOf(p) === h)]).filter(([, a]) => a.length)
-  .map(([h, a]) => `<section class="sec hs" style="--c:var(--h-${h})"><h2><span class="dot" aria-hidden="true"></span>${HOOD[h]} <small>${a.length}곳</small></h2><div class="box">${a.map(p => line(p)).join('')}</div></section>`).join('');
+const byHood = (list, line, order = HO, box = 'box') => order.map(h => [h, list.filter(p => hoodOf(p) === h)]).filter(([, a]) => a.length)
+  .map(([h, a]) => `<section class="sec hs" style="--c:var(--h-${h})"><h2><span class="dot" aria-hidden="true"></span>${HOOD[h]} <small>${a.length}곳</small></h2><div class="${box}">${a.map(p => line(p)).join('')}</div></section>`).join('');
 
+// 줄로 보기와 격자로 보기(2026-12-30 은수님: "격자보기랑 줄로 보기 선택할수 있게 해줘"). 처음은 격자(은수님: "기본을 격자로"). 줄로 바꾸면 이 기기에만 저장한다. 찾기 결과는 늘 줄로 나온다
+const LAYK = 'sh4-list';
+let GRID = true; try { GRID = localStorage.getItem(LAYK) !== 'list'; } catch {}
+const gridOn = () => GRID && isPlace(S.tab) && !S.finding && !S.q.trim();
+const layIc = d => `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+function layDraw() {
+  $('lay').innerHTML = layIc(GRID ? '<path d="M9.500 6H20M9.500 12H20M9.500 18H20M4.500 6h.1M4.500 12h.1M4.500 18h.1"/>' : '<rect x="4" y="4" width="6.500" height="6.500" rx="1.500"/><rect x="13.500" y="4" width="6.500" height="6.500" rx="1.500"/><rect x="4" y="13.500" width="6.500" height="6.500" rx="1.500"/><rect x="13.500" y="13.500" width="6.500" height="6.500" rx="1.500"/>');
+  $('lay').setAttribute('aria-label', GRID ? '줄로 보기' : '격자로 보기');
+}
+// 보던 곳이 그대로 보이게 바꾼다
+function layTap() {
+  const top = $('topb').getBoundingClientRect().bottom, seen = () => [...$('list').querySelectorAll('article[data-go]')], e = scrollY > 40 && seen().find(x => x.getBoundingClientRect().bottom > top + 60);
+  GRID = !GRID; try { GRID ? localStorage.removeItem(LAYK) : localStorage.setItem(LAYK, 'list'); } catch {}
+  render(false); const n = e && seen().find(x => x.dataset.go === e.dataset.go); if (n) scrollBy(0, n.getBoundingClientRect().top - top - 46);
+}
 // 고르기 한 줄: 동네 ▾, 종류 ▾(누르면 아래에 목록이 뜬다), 영업 중, 내 근처
 const inMode = p => S.mode === 'buy' ? !!p.buy : modeOf(p) === S.mode;
 const count = (k, v) => P.filter(p => inMode(p) && (v === 'all' || (k === 'kind' ? sub(p) : p[k]) === v)).length;
@@ -1385,6 +1414,7 @@ function chipsDraw() {
     + (S.mode === 'buy' ? '' : `<button class="chip" type="button" data-pop="kind" aria-haspopup="true" aria-expanded="false"${k ? ' data-on' : ''} aria-label="종류 고르기. 지금: ${k ? KIND[S.kind] : '모든 종류'}">${k ? KIND[S.kind] : '종류'}${CARET}</button>`)
     + `<button class="chip opennow" type="button" aria-pressed="${S.openOnly}">영업 중</button>`
     + `<button class="chip near${locating ? ' busy' : ''}" type="button" aria-pressed="${S.near}">📍 내 근처</button>`;
+  layDraw();
 }
 // 동네·종류 목록: 지도 점의 뜻풀이도 겸한다(동네 색 점 = 점 테두리 색, 종류 그림 = 점 안의 그림)
 let popFrom = null;
@@ -2112,6 +2142,11 @@ const row = (p, g) => `<article class="it${been(p.id) ? ' been' : ''}" data-go="
   <p class="itd">${esc(S.tab === 'buy' && !S.finding ? p.buy : p.pitch)}</p>
   ${dist(p) != null ? `<p class="dist">📍 ${howFar(dist(p))}</p>` : ''}
   <div class="l2">${openHTML(p)}${(m => m && `<p class="itm">${esc(m)}</p>`)([noTime(p), g === true ? '' : HOOD[p.hood], star(p)].filter(Boolean).join(' · '))}</div>${p.price ? `<p class="itm w">${esc(p.price)}</p>` : ''}</div></article>`;
+
+// 격자 한 칸. 사진 밑에는 이름과 파는 것. 파는 것이 이름에 이미 있으면 안 적는다
+const what = p => { const b = mapDo(p) || ''; return p.ko.replace(/ /g, '').includes(b.replace(/ /g, '')) ? '' : b; };
+const cell = p => { const s = ST[p.id], x = !s || s.open && !s.soon ? null : s.mb ? ['s-soon', '시간 확인'] : s.open ? ['s-soon', '곧 닫아요'] : ['off', s.at == null ? s.rest ? '오늘 쉬어요' : '문 닫음' : s.at >= 1440 ? `내일 ${hm(s.at)}부터` : `${hm(s.at)}에 열어요`];
+  return `<article class="gi${been(p.id) ? ' been' : ''}" data-go="${p.id}"><div class="gp${x?.[0] === 'off' ? ' off' : ''}"><img src="photos/m_${p.id}.jpg" alt="" loading="lazy">${beenBadge(p.id) || dayBadge(p.id)}${x ? `<span class="gs ${x[0]}">${x[1]}</span>` : ''}</div><button class="gn" type="button" data-go="${p.id}">${esc(p.ko)}</button>${(t => t && `<small>${esc(t)}</small>`)(dist(p) != null ? howFar(dist(p)).split(' · ')[dist(p) * 1.3 > 2500 ? 0 : 1] : what(p))}</article>`; };
 
 // 모은 글: D.saved = [{t: eat|buy|see|tip, src, title, sum, url, at: {장소: 그곳에서 먹을 것·살 것}, go: {장소: 그 장면 주소}}]
 const SV = D.saved || [];
@@ -3940,7 +3975,7 @@ function render(refit = true) {
   const bs = q ? BUY.items.filter(b => [b.ko, b.zh, b.why, b.c].join(' ').toLowerCase().includes(q.toLowerCase())) : [];
   $('list').innerHTML = S.finding && !q ? recHTML()
     : !list.length && !bs.length && !ds.length && !ws.length && !hs ? `<p class="empty">${q ? '그 이름은 없어요. 한글이나 중국어로 다시 찾아 보세요.' : '맞는 곳이 없어요. 다른 동네나 종류를 골라 보세요.'}</p>`
-    : hs + (q && list.length ? `<section class="sec"><h2>장소 <small>${list.length}곳</small></h2>` : '') + (!list.length ? '' : q || S.hood !== 'all' || S.near && me ? `<div class="box">${list.map(row).join('')}</div>` : byHood(list, p => row(p, true))) + (q && list.length ? '</section>' : '')
+    : hs + (q && list.length ? `<section class="sec"><h2>장소 <small>${list.length}곳</small></h2>` : '') + (!list.length ? '' : q || S.hood !== 'all' || S.near && me ? `<div class="${gridOn() ? 'gr' : 'box'}">${list.map(gridOn() ? cell : row).join('')}</div>` : gridOn() ? byHood(list, cell, HO, 'gr') : byHood(list, p => row(p, true))) + (q && list.length ? '</section>' : '')
       + (bs.length ? `<section class="sec"><h2>살 것 <small>${bs.length}가지</small></h2><div class="box">${bs.map(brow).join('')}</div></section>` : '')
       + (ds.length ? `<section class="sec"><h2>배달 <small>${ds.length}가지</small></h2><div class="box">${ds.map(drow).join('')}</div></section>` : '')
       + (ws.length ? `<section class="sec"><h2>모은 글 <small>${ws.length}개</small></h2><div class="box">${fold(ws.map(svItem), 5, '글')}</div></section>` : '');
@@ -4057,6 +4092,7 @@ document.addEventListener('click', async e => {
   else if (v.got) { const o = planGot; planGot = null; if (v.got === '1') planSet(x => Object.assign(x, W ? {days: o.days} : o), W ? '모두의 계획을 받은 계획으로 바꿨어요' : '받은 계획으로 바꿨어요'); else render(); }
   else if (v.set) { S[v.set] = v.v; S.group = null; S.br = false; popClose(); remember(); render(); if (S.view === 'list') scrollTo(0, 0); document.querySelector(`[data-pop=${v.set}]`)?.focus({preventScroll: true}); }
   else if (t.matches('.near')) S.near ? nearOff() : locate();
+  else if (t.id === 'lay') layTap();
   else if (t.matches('.opennow')) { S.openOnly = !S.openOnly; S.group = null; S.br = false; render(!FULL()); if (!FULL()) scrollTo(0, 0); }
   else if (v.stin != null) stayPaste(shownD ? 'detail' : 'pg-dlv');
   else if (v.dseg) { hpNow(); if (HM[v.dseg]) { DT = 'help'; HP.m = v.dseg; HP[v.dseg] = ''; } else DT = v.dseg; hpSave(); dlvDraw(); scrollTo(0, 0); }
@@ -4175,7 +4211,7 @@ function tick() {
   if (!P.some(p => key(n[p.id]) !== key(ST[p.id]))) return;
   const memb = S.openOnly && P.some(p => (n[p.id]?.open === true) !== isOpen(p));
   ST = n;
-  if (memb) { render(false); return; }
+  if (memb || gridOn() && !FULL()) { render(false); return; }
   document.querySelectorAll('[data-o]').forEach(el => { const x = stText(ST[el.dataset.o]); if (x) { el.className = 'stat ' + x[0]; el.lastChild.textContent = x[1]; } });
   draw();
 }
@@ -4301,7 +4337,7 @@ async function saveAll() {
 }
 $('save').addEventListener('click', () => saveAll().catch(() => saveCheck()));
 // 저장해 둔 화면을 먼저 띄우고(sw.js) 새 판은 뒤에서 받는다. 새 판이 준비됐을 때 막 연 화면을 아직 안 만졌으면 바로 새 판으로 바꾸고, 쓰는 중이면 다음에 열 때 바뀐다
-const BUILD = 'ee98561215';
+const BUILD = '461e6f6dbd';
 if (CAN_SAVE) {
   const sw = navigator.serviceWorker, had = !!sw.controller; let reg = null, asked = Date.now();
   sw.register('sw.js').then(r => { reg = r; if (had) return r.update(); }).catch(() => {}); // 새 판이 있는지 열 때마다 바로 물어본다
