@@ -61,7 +61,7 @@ h1 small{margin-left:6px;font-size:.875rem;font-weight:600;color:var(--soft);let
 .gp img{display:block;width:100%;height:100%;object-fit:cover}.gp.off img{opacity:.6}
 .gp :is(.dayb,.beenm){position:absolute;left:5px;top:5px;padding:1px 6px;border-radius:7px;background:var(--card);font-size:.6875rem}
 .gs{position:absolute;left:0;right:0;bottom:0;padding:2px 4px 3px;background:rgb(16 24 28/.72);color:#fff;font-size:.71875rem;font-weight:700;line-height:1.4;text-align:center;white-space:nowrap}
-.gs.s-soon{background:#A8480A}
+.gs.s-soon{background:#A8480A;color:#fff}
 .gn{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;padding:0;border:0;background:none;color:inherit;font:inherit;font-size:.875rem;font-weight:700;line-height:1.3;text-align:left;cursor:pointer}
 .gi small{overflow:hidden;color:var(--soft);font-size:.75rem;line-height:1.4;text-overflow:ellipsis;white-space:nowrap}
 @media(min-width:600px){.gr{grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:16px 12px}}
@@ -4337,7 +4337,7 @@ async function saveAll() {
 }
 $('save').addEventListener('click', () => saveAll().catch(() => saveCheck()));
 // 저장해 둔 화면을 먼저 띄우고(sw.js) 새 판은 뒤에서 받는다. 새 판이 준비됐을 때 막 연 화면을 아직 안 만졌으면 바로 새 판으로 바꾸고, 쓰는 중이면 다음에 열 때 바뀐다
-const BUILD = '461e6f6dbd';
+const BUILD = 'b074488d1e';
 if (CAN_SAVE) {
   const sw = navigator.serviceWorker, had = !!sw.controller; let reg = null, asked = Date.now();
   sw.register('sw.js').then(r => { reg = r; if (had) return r.update(); }).catch(() => {}); // 새 판이 있는지 열 때마다 바로 물어본다
