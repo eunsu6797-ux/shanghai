@@ -2,10 +2,13 @@
 // 페이지는 저장해 둔 것을 바로 띄운다(신호가 약하면 새 판을 기다리느라 5~20초씩 빈 화면이었다). 새 판은 이 파일이 바뀐 것을 브라우저가 알아채고
 // 뒤에서 통째로 받는다. 다 받아서 V(페이지 글자로 만든 번호)와 맞을 때만 바꿔 끼운다. 덜 온 것이나 옛것, 와이파이 로그인 화면은 저장되지 않는다.
 // 페이지 뼈대(core)는 판이 바뀔 때마다 새로 받고, 지도 조각과 사진(files)은 한 번 받으면 계속 쓴다.
-const V = '20933bdc9d';
+const V = '1421f8fcf4';
 const CORE = 'core-' + V, FILES = 'files-1';
 const SHELL = ['leaflet/leaflet.min.js', 'leaflet/leaflet.min.css', 'manifest.webmanifest',
   'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
+
+// 2026-12-31에 지도 색을 바꾸면서 폴더 끝 글자가 r에서 s로 바뀌었다. 같은 자리의 예전 조각 주소
+const old = (path, th) => new URL('tiles/' + th + path.slice(7).replace(/^(-?\d+)s\//, '$1r/'), self.registration.scope).href;
 
 async function pageIn(c) {
   const res = await fetch('./?v=' + V, {cache: 'no-cache'}); if (!res.ok) throw new Error(res.status);
@@ -42,12 +45,13 @@ self.addEventListener('fetch', e => {
       if (hit) return hit;
       try {
         const res = await fetch(r);
-        if (res.ok) c.put(r, res.clone());
+        if (res.ok) { c.put(r, res.clone()); if (path.startsWith('tiles/')) c.delete(old(path, path[6])); } // 새 색 조각을 받았으면 예전 색 조각은 지운다
         return res;
       } catch (err) {
-        // 인터넷이 없을 때, 밝은 지도와 어두운 지도 중 저장된 쪽이라도 보여 준다
-        const m = path.match(/^tiles\/([ld])(-?\d+r?\/.*)$/);
-        const other = m && await c.match(new URL('tiles/' + (m[1] === 'l' ? 'd' : 'l') + m[2], self.registration.scope).href);
+        // 인터넷이 없을 때, 밝은 지도와 어두운 지도, 예전 색 지도(r) 중 저장된 쪽이라도 보여 준다
+        if (!path.startsWith('tiles/')) return new Response('', {status: 504});
+        const a = path[6], b = a === 'l' ? 'd' : 'l';
+        const other = await c.match(new URL('tiles/' + b + path.slice(7), self.registration.scope).href) || await c.match(old(path, a)) || await c.match(old(path, b));
         return other || new Response('', {status: 504});
       }
     }));
