@@ -2,7 +2,7 @@
 // 페이지는 저장해 둔 것을 바로 띄운다(신호가 약하면 새 판을 기다리느라 5~20초씩 빈 화면이었다). 새 판은 이 파일이 바뀐 것을 브라우저가 알아채고
 // 뒤에서 통째로 받는다. 다 받아서 V(페이지 글자로 만든 번호)와 맞을 때만 바꿔 끼운다. 덜 온 것이나 옛것, 와이파이 로그인 화면은 저장되지 않는다.
 // 페이지 뼈대(core)는 판이 바뀔 때마다 새로 받고, 지도 조각과 사진(files)은 한 번 받으면 계속 쓴다.
-const V = '1421f8fcf4';
+const V = 'a158b3af0b';
 const CORE = 'core-' + V, FILES = 'files-1';
 const SHELL = ['leaflet/leaflet.min.js', 'leaflet/leaflet.min.css', 'manifest.webmanifest',
   'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
