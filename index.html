@@ -936,7 +936,10 @@ small.brok,p.brok{color:var(--ok);font-weight:600}small.brno,p.brno{color:var(--
 .mts{flex:1;min-width:0;padding-left:4px}.mts b,.mts small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mts b{font-size:1.0625rem;font-weight:800;line-height:1.3}.mts small{font-size:.8125rem;line-height:1.35;color:#C9D0CE}
 .mtc button{min-height:48px;padding:0 18px;border-radius:24px;font-size:1rem}.mtc button:disabled{opacity:.45}
 .mfs{display:flex;align-items:center;gap:12px;width:100%;margin:-4px 0 16px;padding:11px 14px 11px 16px;border:0;border-radius:16px;background:light-dark(#FFF3C4,#33290A);color:var(--ink);text-align:left;cursor:pointer}.mfs span{flex:1;min-width:0}.mfs b,.mfs small{display:block}.mfs b{font-size:.9375rem}.mfs small{font-size:.8125rem;color:color-mix(in srgb,var(--ink) 75%,transparent)}.mfs em{font-style:normal;font-weight:700;font-variant-numeric:tabular-nums}
-#mopt{position:fixed;inset:0;z-index:22;display:flex;align-items:flex-end;justify-content:center;background:rgb(8 14 16/.55)}#mopt[hidden]{display:none}
+#mopt,#cab{position:fixed;inset:0;z-index:22;display:flex;align-items:flex-end;justify-content:center;background:rgb(8 14 16/.55)}:is(#mopt,#cab)[hidden]{display:none}
+#cb-body{overflow:auto;padding:20px 16px calc(16px + env(safe-area-inset-bottom))}.cbo{margin:0;padding-right:46px;font-size:.9375rem;font-weight:700;color:light-dark(#1B7A43,#7FD6A0)}.cbo.cbno{color:light-dark(#B3261E,#FFB4AB)}#cb-t{margin:4px 0 14px;padding-right:46px;font-size:1.375rem;line-height:1.3;font-weight:800;word-break:keep-all;text-wrap:balance}
+.cbz{padding:12px 14px;border-radius:12px;background:var(--bg)}.cbz small,.cbz span{display:block}.cbz small{font-size:.875rem;color:var(--soft)}.cbz span{margin-top:2px;font-size:1.0625rem;line-height:1.4;-webkit-user-select:all;user-select:all}
+.cbb{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.cbb .btn{flex:1 1 auto;min-height:50px;padding-inline:12px}
 .mop{position:relative;display:flex;flex-direction:column;width:min(100%,560px);max-height:min(92dvh,820px);border-radius:22px 22px 0 0;background:var(--card);color:var(--ink);overflow:hidden}
 #mo-body{flex:1;overflow:auto;overscroll-behavior:contain;padding:18px 16px 14px}.mop .x{position:absolute;right:8px;top:8px;z-index:2;background:var(--bg)}
 .moh{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;padding-right:46px}.moh>:is(img,.noimg){width:104px;height:104px;border-radius:14px;object-fit:cover;background:var(--bg);font-size:46px}.moh h2{margin:0;font-size:1.25rem;line-height:1.3;font-weight:800;word-break:keep-all}.moh p{margin:3px 0 4px;font-size:1rem;color:var(--soft)}
@@ -1136,7 +1139,7 @@ body.split:not(.mapfull) .mapbig{display:block;position:absolute;z-index:1;right
     <details class="acc"><summary>가게 화면의 버튼</summary><div><ul>
       <li><b>길 찾기</b>: 고덕지도가 열리고 내 위치부터 가는 길이 나와요. 아이폰은 ‘Amap에서 열겠습니까?’가 뜨면 ‘열기’. 앱이 안 열리면 그 화면 맨 아래 ‘웹으로 보기’.</li>
       <li><b>고덕지도에서 보기</b>: 주소 아래에 있어요. 그 가게 자리만 보고 싶을 때 누르세요.</li>
-      <li><b>기사님께</b>: 중국어 가게 이름과 주소가 크게 나와요. 택시에서 그대로 보여 주세요.</li>
+      <li><b>택시</b>: 누르면 주소가 바로 복사돼요. 디디 도착지 칸에 붙여 넣으세요. 길에서 잡은 택시라면 ‘기사님께 보여주기’를 눌러 큰 중국어 글자를 보여 주세요.</li>
       <li><b>점원에게</b>: 4명이에요, 고수 빼 주세요, 계산할게요 같은 말을 누르면 중국어로 크게 떠요.</li>
       <li><b>메뉴판</b>: 메뉴를 누르면 하나씩 담기고, 고른 메뉴와 개수를 중국어로 크게 보여 줄 수 있어요. ‘내 사진 넣기’로 넣은 메뉴판 사진은 이 기기에만 저장되고 사이트에는 올라가지 않아요.</li>
       <li><b>중국어 이름 복사</b>: 따종디엔핑, 위챗, 알리페이, 디디는 중국어로만 찾아져요. 복사해서 검색칸에 붙여 넣으세요.</li></ul></div></details>
@@ -1160,6 +1163,7 @@ body.split:not(.mapfull) .mapbig{display:block;position:absolute;z-index:1;right
   <div class="pktop"><div><b id="pk-t"></b><button class="btn main" id="pk-x" type="button">다 넣었어요</button></div><div class="seg" id="pkseg" role="group" aria-label="무엇을 넣을까요"></div></div>
   <div class="page" id="pk-body"></div>
 </div>
+<div id="cab" hidden role="dialog" aria-modal="true" aria-labelledby="cb-t"><div class="mop"><button class="x" id="cb-close" aria-label="닫기">✕</button><div id="cb-body" aria-live="polite"></div></div></div>
 <div id="taxi" hidden role="dialog" aria-modal="true" aria-labelledby="tx-name">
   <div class="top"><span>기사님께 이 화면을 보여 주세요</span><button class="x" id="tx-close" aria-label="닫기">✕</button></div>
   <p class="ask" lang="zh-CN">师傅，请带我去这里</p>
@@ -1799,7 +1803,7 @@ function stayOpen(i) {
   const s = stays[i], el = $('peek'); S.pick = null; S.group = null; draw(); el.hidden = false;
   el.innerHTML = `<div><b>🏠 ${esc(stayNm(s))}</b><small>${esc(s.pitch)}</small><small lang="zh-CN">${esc(s.addr)}</small></div>
     <button class="x" data-close aria-label="닫기">✕</button>
-    <div class="row"><a class="btn main" ${app('route', s)}>길 찾기</a><button class="btn" type="button" data-taxi="stay${i}">기사님께</button></div>
+    <div class="row"><a class="btn main" ${app('route', s)}>길 찾기</a><button class="btn" type="button" data-taxi="stay${i}">택시</button></div>
     <div class="row"><a class="btn" ${app('mark', s)}>고덕지도에서 보기${OUT}</a><button class="btn" type="button" data-copy="stay${i}">주소 복사</button></div>`;
   sheetDraw(); map.panInside(at(s), {paddingTopLeft: [70, topH() + 40], paddingBottomRight: [70, el.offsetHeight + 34]});
 }
@@ -2233,7 +2237,7 @@ function planHead() {
   const a = tr[i - 1], m = a ? g2(a, s) : 0, d = dist(s.p), st = isStay(s.k) ? null : stText(ST[s.k]);
   const mr = a && m >= 30 ? mtOf(a.p, s.p, m) : null, way = d != null ? '📍 ' + howFar(d) : !a || m < 30 ? '' : mr ? `지하철 ${minT(mr.t)} · 택시 ${minT(mins(m))}` : `${onFoot(m) ? '🚶' : '🚕'} ${a.no ? a.no + '번' : '숙소'}에서 ${minT(mins(m))}${onFoot(m) ? '' : '쯤'}`;
   el.innerHTML = `<button class="dkg" type="button" ${s.no ? `data-go="${s.k}"` : `data-home="${s.k.slice(4)}"`}><b>${n ? '다음 ' : ''}${esc(nameOf(s))} ›</b><small>${[way, st?.[1] || !isStay(s.k) && noTime(s.p)].filter(Boolean).join(' · ') || esc(s.p.pitch)}</small></button>`
-    + (mr ? `<button class="dka" type="button" data-mt="${a.k}>${s.k}">타는 법</button>` : s.no ? `<a class="dka" ${app('route', s.p)} aria-label="${esc(s.p.ko)} 길 찾기">길 찾기</a>` : `<button class="dka" type="button" data-taxi="${s.k}">기사님께</button>`);
+    + (mr ? `<button class="dka" type="button" data-mt="${a.k}>${s.k}">타는 법</button>` : s.no ? `<a class="dka" ${app('route', s.p)} aria-label="${esc(s.p.ko)} 길 찾기">길 찾기</a>` : `<button class="dka" type="button" data-taxi="${s.k}">택시</button>`);
 }
 // 고른 번호를 아래 칸에도 표시하고, 안 보이면 그 이름이 보이게 민다
 function deckMark(id, scroll) {
@@ -2300,7 +2304,7 @@ function placeHTML(p) {
     ${dist(p) != null ? `<p class="dist">📍 여기서 ${howFar(dist(p))}</p>` : ''}</div>
   ${p.caution ? `<p class="warn"><b>주의</b> ${esc(p.caution)}</p>` : ''}
   <div class="go"><a class="btn main" ${app('route', p)}>${ic(PI.route, 18)}길 찾기</a>${/^henjiu/.test(p.id) ? `<div class="r2">${lbOpen('btn', '번호표 화면 열기')}<button class="btn" type="button" data-lamb>번호표 받는 법</button></div>` : ''}
-    <div class="tiles">${mtFrom(p) ? `<button class="tile" type="button" data-mt="${mtFrom(p)}>${p.id}"><span aria-hidden="true">🚇</span>지하철</button>` : ''}<button class="tile" type="button" data-taxi="${p.id}"><span aria-hidden="true">🚕</span>기사님께</button>${p.kind === 'sight' ? '' : `<button class="tile" type="button" data-talk="${p.id}"><span aria-hidden="true">💬</span>점원에게</button>`}${m ? `<button class="tile" type="button" data-menu="${p.id}"><span aria-hidden="true">📋</span>메뉴판</button>` : ''}</div></div>
+    <div class="tiles">${mtFrom(p) ? `<button class="tile" type="button" data-mt="${mtFrom(p)}>${p.id}"><span aria-hidden="true">🚇</span>지하철</button>` : ''}<button class="tile" type="button" data-taxi="${p.id}"><span aria-hidden="true">🚕</span>택시</button>${p.kind === 'sight' ? '' : `<button class="tile" type="button" data-talk="${p.id}"><span aria-hidden="true">💬</span>점원에게</button>`}${m ? `<button class="tile" type="button" data-menu="${p.id}"><span aria-hidden="true">📋</span>메뉴판</button>` : ''}</div></div>
   <div class="dplan" id="d-plan" data-id="${p.id}">${dayChips(p.id)}</div>
   ${sec('가기 전에', fold(know, 3, '메모'))}
   ${m ? sec(top[0].pop && !m.sig ? '많이 먹는 메뉴' : '대표 메뉴', top.map(it => mline(it.zh, it.ko, it.price != null ? yw(it.price) : '', it.unit, false, MPIC[it.pic], it.why)).join('') + `<button class="wide" type="button" data-menu="${p.id}">메뉴 ${m.items.length}가지 보고 고르기</button>`) : ''}
@@ -3438,8 +3442,8 @@ function nextTick() {
   document.querySelectorAll('[data-goat]').forEach(e => { e.textContent = goText(+e.dataset.goat); e.hidden = tripMin() < +e.dataset.from; });
   if (S.pview === 'list' && !history.state?.o && ED < 0 && $('pop').hidden && !wHold() && !/^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName) && nxKey() !== nxWas) redraw();
 }
-const nxtHTML = ({p, k}, by, from) => `<div class="nxt">${by === 'car' && from && mtRoute(from.p, p) ? `<button class="cp" type="button" data-mt="${from.k}>${k}">${ic(PI.metro)}타는 법</button>` : `<a class="cp" ${app('route', p, null, by)}>${ic(PI.route)}길 찾기</a>`}<button class="cp" type="button" data-taxi="${k}">${ic(PI.car)}기사님께</button>${/^henjiu/.test(k) ? lbOpen('cp', '번호표 열기') || `<button class="cp" type="button" data-lamb>번호표</button>` : p.menu ? `<button class="cp" type="button" data-menu="${k}">${ic(PI.menu)}메뉴판</button>` : ''}</div>`;
-const taxiPill = k => `<button class="txl" type="button" data-taxi="${k}">${ic(PI.car, 15)}기사님께</button>`;
+const nxtHTML = ({p, k}, by, from) => `<div class="nxt">${by === 'car' && from && mtRoute(from.p, p) ? `<button class="cp" type="button" data-mt="${from.k}>${k}">${ic(PI.metro)}타는 법</button>` : `<a class="cp" ${app('route', p, null, by)}>${ic(PI.route)}길 찾기</a>`}<button class="cp" type="button" data-taxi="${k}">${ic(PI.car)}택시</button>${/^henjiu/.test(k) ? lbOpen('cp', '번호표 열기') || `<button class="cp" type="button" data-lamb>번호표</button>` : p.menu ? `<button class="cp" type="button" data-menu="${k}">${ic(PI.menu)}메뉴판</button>` : ''}</div>`;
+const taxiPill = k => `<button class="txl" type="button" data-taxi="${k}">${ic(PI.car, 15)}택시</button>`;
 // 두 장소 사이의 이동. 줄 전체를 누르면 길 찾기가 열린다. 다음 갈 곳은 밑에 ‘길 찾기’ 단추가 따로 있어서 글만 적는다
 const legHTML = (m, s, prev, next, go) => (r => r ? next ? `<div class="leg">${wayBoth(r, m)}${go}</div>` : `<button class="leg${m > 8000 ? ' far' : ''}" type="button" data-mt="${prev.k}>${s.k}">${wayBoth(r, m)}<i class="lgo">타는 법</i></button>`
   : next ? `<div class="leg">${way(m)}${go}</div>` : `<a class="leg${m > 8000 ? ' far' : ''}" ${app('route', s.p, prev.p)}>${way(m)}<i class="lgo">길 찾기</i></a>`)(mtOf(prev.p, s.p, m));
@@ -3904,7 +3908,7 @@ function brMap() {
 }
 // 가게 목록에 없는 곳의 화면(사진과 메뉴 없이 짧게)
 const spotHTML = p => `<div class="dh spot"><span class="noimg" aria-hidden="true">${p.icon}</span><div><h2>${esc(p.ko)}</h2><p class="zh" lang="zh-CN">${esc(p.zh)}</p><p class="pitch">${esc(p.pitch)}</p>${p.br ? `<p class="${p.fresh ? 'brok' : 'brno'}">${p.fresh || '최근 후기를 못 찾았어요'}</p>` : ''}</div></div>
-  <div class="go"><a class="btn main" ${app('route', p)}>${ic(PI.route, 18)}길 찾기</a><div class="tiles"><button class="tile" type="button" data-taxi="${p.id}"><span aria-hidden="true">🚕</span>기사님께</button></div></div>
+  <div class="go"><a class="btn main" ${app('route', p)}>${ic(PI.route, 18)}길 찾기</a><div class="tiles"><button class="tile" type="button" data-taxi="${p.id}"><span aria-hidden="true">🚕</span>택시</button></div></div>
   <div class="dplan" id="d-plan" data-id="${p.id}">${dayChips(p.id)}</div>
   ${p.tip ? sec('가기 전에', ln('알아 둘 점', `<p>${esc(p.tip)}</p>`)) : ''}
   ${p.br ? sec('메뉴', `<button class="wide" type="button" data-menu="diandude">신천지점 메뉴판 보기</button><p class="tip pad">지점마다 메뉴와 값이 조금 다를 수 있어요.</p>`) + brHTML(p) : ''}
@@ -3947,7 +3951,7 @@ function findOn() { S.finding = true; render(); scrollTo(0, 0); $('q').focus(); 
 function findOff(quiet) { S.finding = false; S.q = ''; $('q').value = ''; if (!quiet) { render(); scrollTo(0, 0); } }
 
 // 뜨는 화면(자세히, 기사님, 점원, 메뉴판): 폰의 뒤로 가기로 하나씩 닫히게 기록을 남긴다. state = {n: 몇 겹, d: 자세히 화면, o: 그 위에 뜬 화면}
-const LAYERS = ['picker', 'taxi', 'talk', 'menu', 'mnview', 'mopt'];
+const LAYERS = ['picker', 'cab', 'taxi', 'talk', 'menu', 'mnview', 'mopt'];
 let after = null, backTo = null;
 const push = s => history.pushState({...history.state, ...s, n: (history.state?.n || 0) + 1}, '');
 const back = () => { if (history.state?.n) history.back(); else sync(); };
@@ -4114,7 +4118,7 @@ function mtPage(key) {
     if (r && LBI >= 0) { const L = mtSteps(r, f, to), x = L[LBI]; if (x) return lbCard(x, L.length); }
     const pick = [...new Set([S.near && me && 'me', ...trail(S.day).map(s => s.k), ...stays.map((_, i) => 'stay' + i)])].filter(k => k && k !== to && k !== f && mtP(k)), now = mtNow();
     const head = `<div class="dh"><h2>${esc(nm)} 가는 법</h2></div>${pick.length ? `<details class="mrf"><summary><span>${esc(mtNm(f))}에서 출발</span><i>바꾸기</i></summary><div>${pick.map(k => `<button class="nb" type="button" data-mt="${k}>${to}">${esc(mtNm(k))}</button>`).join('')}</div></details>` : `<p class="mrf0">${esc(mtNm(f))}에서 출발</p>`}`;
-    const tiles = r => `<div class="tiles">${r ? '<button class="tile" type="button" data-talk="mt"><span aria-hidden="true">💬</span>길 물어보기</button>' : ''}<a class="tile" ${app('route', b, a?.gcj ? a : null, 'bus')}><span aria-hidden="true">🗺</span>고덕지도</a><button class="tile" type="button" data-taxi="${to}"><span aria-hidden="true">🚕</span>기사님께</button></div>`;
+    const tiles = r => `<div class="tiles">${r ? '<button class="tile" type="button" data-talk="mt"><span aria-hidden="true">💬</span>길 물어보기</button>' : ''}<a class="tile" ${app('route', b, a?.gcj ? a : null, 'bus')}><span aria-hidden="true">🗺</span>고덕지도</a><button class="tile" type="button" data-taxi="${to}"><span aria-hidden="true">🚕</span>택시</button></div>`;
     if (!r) return `${head}<div class="go"><p class="gon">${!a ? '내 위치를 아직 몰라요. 출발하는 곳을 고르세요.' : onFoot(m) ? `걸어서 ${mins(m)}분이에요.` : `가까운 지하철역이 없어요. 택시로 ${minT(mins(m))}쯤이에요.`}</p>${tiles()}</div>`;
     const x = r.legs[0], y = r.legs.at(-1), s0 = x.st[0], s1 = y.st.at(-1), gi = f === 'airport', ga = to === 'airport';
     return `${head}<div class="mrh"><p><b>지하철 ${minT(r.t)}</b><span>택시 ${minT(mins(m))}</span></p><small>${r.legs.map(g => `${g.l}호선`).join(' → ')} · ${r.legs.length > 1 ? `갈아타기 ${r.legs.length - 1}번` : '갈아타지 않아요'} · ${r.fare}위안쯤(${won(r.fare)})</small></div>
@@ -4300,9 +4304,19 @@ function taxiFit() {
   if (ns <= 28) ns = fitText(n, 28, cap, H * 0.5);
   fitText(a, 20, Math.round(ns * 0.8), H - n.offsetHeight - 2);
 }
+const zhAddr = p => p.addr.replace(/층/g, '层').replace(/\s*[가-힣]+/g, '').trim();
+const cpWhat = k => stays.includes(BY[k]) ? ['a'] : /\d(号|弄)/.test(BY[k].addr) ? ['a', 'z'] : ['z'];
+// 택시: 누르자마자 디디에 붙여 넣을 것을 복사하고 붙여 넣으라는 창만 띄운다(은수님: "붙여넣기 부터 나오게 해줘 주소 보여주기 말고"). 큰 글자는 그 창의 ‘기사님께 보여주기’
+async function cab(k, c = cpWhat(k)[0]) {
+  const p = BY[k], s = c === 'a' ? zhAddr(p) : p.zh, ok = await copyText(s), o = cpWhat(k).find(x => x !== c), nm = {a: '주소', z: '이름'};
+  $('cb-body').innerHTML = `<p class="cbo${ok ? '' : ' cbno'}">${ok ? `✓ ${c === 'a' ? '주소를' : '이름을'} 복사했어요` : '복사가 안 됐어요'}</p><h2 id="cb-t">${ok ? '디디 도착지 칸에 붙여 넣으세요' : '아래 글자를 길게 눌러 복사하세요'}</h2>
+    <div class="cbz"><small>${esc(stays.includes(p) ? stayNm(p) : p.ko)}</small><span lang="zh-CN">${esc(s)}</span></div>
+    <div class="cbb">${o ? `<button class="btn" type="button" data-cab="${k}" data-c="${o}">${ok && c === 'a' ? '안 나오면 ' : ''}${nm[o]} 복사</button>` : ''}<button class="btn" type="button" data-big="${k}">기사님께 보여주기</button></div>`;
+  if ($('cab').hidden) { layer('cab'); $('cb-close').focus({preventScroll: true}); }
+}
 function taxi(p) {
   // 주소는 띄어 쓴 곳(길 번지 / 건물·층)에서 줄을 나눈다
-  $('tx-name').innerHTML = p.zh.split(/(?=[（(])/).map(s => `<span>${esc(s)}</span>`).join(''); $('tx-addr').innerHTML = p.addr.split(/\s+/).map(s => `<span>${esc(s)}</span>`).join(' '); $('tx-ko').textContent = (stays.includes(p) ? stayNm(p) : p.ko) + ' · ' + p.pitch;
+  $('tx-name').innerHTML = p.zh.split(/(?=[（(])/).map(s => `<span>${esc(s)}</span>`).join(''); $('tx-addr').innerHTML = zhAddr(p).split(/\s+/).map(s => `<span>${esc(s)}</span>`).join(' '); $('tx-ko').textContent = (stays.includes(p) ? stayNm(p) : p.ko) + ' · ' + p.pitch;
   layer('taxi'); taxiFit(); $('tx-close').focus();
 }
 addEventListener('resize', taxiFit);
@@ -4402,11 +4416,13 @@ document.addEventListener('click', async e => {
   else if (v.talk) v.talk === 'help' ? talkHelp() : v.talk === 'mt' ? talkMetro() : v.talk === 'docs' || v.talk === 'lamb' ? talkHelp(v.talk) : talk(BY[v.talk]);
   else if (v.menu) menuOpen(BY[v.menu]);
   else if (v.four) menuFour(BY[v.four]);
-  else if (v.taxi) taxi(BY[v.taxi]);
+  else if (v.taxi) cab(v.taxi);
+  else if (v.cab) cab(v.cab, v.c);
+  else if (v.big) taxi(BY[v.big]);
   else if (v.dst) { DST = +v.dst; DSTA = stayAuto(); dlvDraw(); document.querySelector(`[data-dst="${v.dst}"]`)?.focus({preventScroll: true}); }
   else if (v.cp != null) toast(await copyText(v.cp) ? v.msg === 'addr' ? '숙소 주소를 복사했어요. 배달 앱의 주소 찾기 칸에 붙여 넣으세요.' : v.msg === 'room' ? '복사했어요. 门牌号 칸에 붙여 넣으세요.' : v.msg === 'say' ? '복사했어요. 메시지 칸에 붙여 넣으세요.' : v.msg === 'hp' ? '복사했어요. 메이퇀에 붙여 넣으세요.' : v.msg === 'lbgo' ? '안 열리면 알리페이 검색칸에 붙여 넣으세요' : v.msg === 'lamb' ? '복사했어요. 알리페이 검색칸에 붙여 넣으세요.' : (v.cp.length > 20 ? '복사했어요. 요청사항(备注) 칸에 붙여 넣으세요.' : `‘${v.cp}’ 복사했어요. 배달 앱 검색칸에 붙여 넣으세요.`) : '복사가 안 됐어요. 글자를 길게 눌러 복사하세요.');
   else if (v.copyzh) toast(await copyText(BY[v.copyzh].zh) ? '중국어 이름을 복사했어요. 따종디엔핑, 디디, 알리페이 검색칸에 붙여 넣으세요.' : '복사가 안 됐어요. 중국어 이름을 길게 눌러 복사하세요.');
-  else if (v.copy) toast(await copyText(BY[v.copy].addr) ? '주소를 복사했어요' : '주소를 길게 눌러 복사하세요');
+  else if (v.copy) toast(await copyText(zhAddr(BY[v.copy])) ? '주소를 복사했어요' : '주소를 길게 눌러 복사하세요');
 });
 $('pg-dlv').addEventListener('input', e => { if (e.target.id !== 'dv-room') return; const s = stayNow(); ROOM[s.addr] = e.target.value; if (!e.target.value.trim()) delete ROOM[s.addr]; try { localStorage.setItem('sh4-room', JSON.stringify(ROOM)); } catch {} $('dv-rm').innerHTML = roomRow(s); });
 $('list').addEventListener('toggle', e => { if (e.target.id === 'acc-log' && e.target.open && !wLog) logLoad(); }, true);
@@ -4418,8 +4434,8 @@ document.addEventListener('keydown', e => {
   e.preventDefault(); const to = +i + d; if (to < 0 || to >= PL.days[S.day].length) return;
   planMove(+i, to); document.querySelector(`[data-drag="${to}"]`)?.focus();
 });
-$('mo-put').addEventListener('click', moPut); $('mopt').addEventListener('click', e => { if (e.target.id === 'mopt') back(); });
-for (const id of ['pk-x', 'tx-close', 'tk-close', 'mn-close', 'mv-close', 'mo-close']) $(id).addEventListener('click', back);
+$('mo-put').addEventListener('click', moPut); for (const id of ['mopt', 'cab']) $(id).addEventListener('click', e => { if (e.target.id === id) back(); });
+for (const id of ['pk-x', 'cb-close', 'tx-close', 'tk-close', 'mn-close', 'mv-close', 'mo-close']) $(id).addEventListener('click', back);
 $('mn-show').addEventListener('click', menuShow);
 $('mn-back').addEventListener('click', () => { $('mn-title').textContent = '메뉴판 · ' + mnP.ko; $('mn-order').hidden = true; $('mn-pick').hidden = false; $('mn-show').focus(); });
 $('mn-mine').addEventListener('click', e => { const b = e.target.closest('[data-mv]'); if (b) mvShow(+b.dataset.mv); });
@@ -4597,7 +4613,7 @@ async function saveAll() {
 }
 $('save').addEventListener('click', () => saveAll().catch(() => saveCheck()));
 // 저장해 둔 화면을 먼저 띄우고(sw.js) 새 판은 뒤에서 받는다. 새 판이 준비됐을 때 막 연 화면을 아직 안 만졌으면 바로 새 판으로 바꾸고, 쓰는 중이면 다음에 열 때 바뀐다
-const BUILD = 'e3b1f270b8';
+const BUILD = 'e192f27c0a';
 if (CAN_SAVE) {
   const sw = navigator.serviceWorker, had = !!sw.controller; let reg = null, asked = Date.now();
   sw.register('sw.js').then(r => { reg = r; if (had) return r.update(); }).catch(() => {}); // 새 판이 있는지 열 때마다 바로 물어본다
