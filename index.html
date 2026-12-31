@@ -774,7 +774,7 @@ button.dka{background:none;font-family:inherit;cursor:pointer}
 .fix .ps::after,.fix .ps>*::before{display:none!important}
 .fix .psr{align-items:center;gap:10px;padding:6px 6px 6px 14px}.fix .psr .ib{margin-left:-6px;color:var(--soft)}
 .fix .ps:not(.hm)+.ps:not(.hm) .psr{border-top:1px solid var(--hair)}
-.fix :is(.pmemo,.pst .itn span){white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fix .itn span{display:block}
+.fix .itn>span{display:block;overflow:visible;white-space:normal}.fix .pst{padding-block:2px}.fix .pmemo{line-height:1.4}
 .fix .pmemo{font-size:.8125rem;color:var(--soft)}
 .leg>span{min-width:0}.big .thm{display:none}.big .tkk a{flex-wrap:wrap}.big .leg{padding-block:4px}.big .leg:has(.goat){flex-wrap:wrap}
 .big .psr:has(>.txl){flex-wrap:wrap}.big .psr:has(>.txl) .pst{flex-basis:calc(100% - 36px)}.big .psr>.txl{margin-left:36px}
@@ -1668,28 +1668,44 @@ function mapStyle() {
   line('metro', ['has', 'c'], ['get', 'c'], zl(6, 1.2, 7, 1.8, 9, 3), {sl: 'm', from: 6, op: zl(6, 0, 6.8, .34, 9, .42)});
   return {version: 8, sources: {m: {type: 'vector', tiles: ['sh://{z}/{x}/{y}'], minzoom: 1, maxzoom: 7}, z: {type: 'geojson', data: glZone}}, layers: L};
 }
-let gl = null, glZone = null, glWait = 0, glMiss = false;
+let gl = null, glZone = null, glWait = 0, glMiss = false, glFix = 0, glN = 0, glT = 0;
 const glLL = (x, y) => [(x + VW / 2) / VW * 360 - 180, Math.atan(Math.sinh(Math.PI * (1 - 2 * (y + VW / 2) / VW))) * 180 / Math.PI];
 // Leaflet이 보는 자리와 똑같이 그린다. 늘 그 자리에서 바로 그려서(redraw) 점과 바탕이 따로 놀지 않는다
-function glView(x, y, z) { gl.jumpTo({center: glLL(x, y), zoom: z + 9, bearing: -TURN.a}); gl.redraw(); }
+function glView(x, y, z) { if (glLost()) return glHeal(); gl.jumpTo({center: glLL(x, y), zoom: z + 9, bearing: -TURN.a}); gl.redraw(); }
 function glSync() { if (!gl) return; const c = map.getCenter(); glView(c.lng, -c.lat, map.getZoom()); }
 // 그리는 도구(1MB)는 화면이 뜨고 조금 뒤에 미리 받아 준비해 둔다(처음 준비가 몇 초 걸려서, 지도를 열 때 시작하면 잠깐 빈 지도가 보였다). 못 쓰는 휴대폰에서는 예전 그림 조각을 깐다
 const GLOK = VOK && !!window.WebGL2RenderingContext && !/[?&]nogl/.test(location.search);
 let glJs = null; const glTool = () => glJs ||= new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'tiles/v1/maplibre-5.24.2.js'; s.onload = () => { maplibregl.prewarm(); ok(); }; s.onerror = no; document.head.append(s); });
+const glRaster = () => { try { gl?.remove(); } catch {} gl = null; glWait = 1; $('glmap')?.remove(); rasterOn(); };
+function glNew() {
+  const old = gl, el = document.createElement('div'), c = map.getCenter(); gl = null; try { old?.remove(); } catch {} $('glmap')?.remove();
+  el.id = 'glmap'; el.setAttribute('aria-hidden', 'true'); $('map').prepend(el);
+  gl = new maplibregl.Map({container: el, style: mapStyle(), center: glLL(c.lng, -c.lat), zoom: map.getZoom() + 9, bearing: -TURN.a, interactive: false, attributionControl: false, renderWorldCopies: false, trackResize: false, fadeDuration: 0, maxZoom: 12, minZoom: 0, pitchWithRotate: false});
+  // 끝내 못 받은 자리는 5초 뒤에, 그리고 인터넷이 다시 되거나 화면으로 돌아왔을 때 다시 받는다
+  let late = 0, gap = 5000;
+  gl.on('error', e => { if (e.error?.status === 404) return; glMiss = true; clearTimeout(late); late = setTimeout(glAgain, gap); gap = Math.min(gap * 2, 60000); });
+  gl.on('webglcontextlost', glHeal); glWait = 2;
+}
+const glAgain = () => { if (glMiss && gl?.style && navigator.onLine && !document.hidden) { glMiss = false; gl.refreshTiles('m'); } };
+// 다른 앱에 다녀오면 휴대폰이 그리던 지도를 거두어 가서 바탕이 하얗게 남을 때가 있다(2027년 새해 첫날 시험에서 확인).
+// 1초 기다려도 안 돌려주면 새로 만들어 보던 자리를 다시 그린다. 1분 안에 세 번 만들어도 안 되면 예전 그림 조각을 깐다. 안 보이는 동안에는 기다린다
+const glLost = () => !gl?.style || gl.painter.context.gl.isContextLost();
+function glHeal() {
+  const off = () => glWait < 2 || document.hidden || !$('map').offsetWidth || !glLost(); if (glFix || off()) return;
+  glFix = setTimeout(() => {
+    glFix = 0; if (off()) return;
+    if (Date.now() - glT > 6e4) glN = 0; glT = Date.now(); if (++glN > 3) return glRaster();
+    try { glNew(); } catch { gl = null; glHeal(); }
+  }, 1000);
+}
 function glStart() {
-  if (glWait) return; glWait = 1; const no = () => { gl = null; $('glmap')?.remove(); rasterOn(); };
-  if (!GLOK) return no();
+  if (glWait) return glHeal(); glWait = 1; if (!GLOK) return glRaster();
   glTool().then(() => {
-    maplibregl.addProtocol('sh', async q => ({data: await vtBuf(q.url.slice(5))}));
-    const el = document.createElement('div'); el.id = 'glmap'; el.setAttribute('aria-hidden', 'true'); $('map').prepend(el);
-    const c = map.getCenter(), z = map.getZoom();
-    gl = new maplibregl.Map({container: el, style: mapStyle(), center: glLL(c.lng, -c.lat), zoom: z + 9, bearing: -TURN.a, interactive: false, attributionControl: false, renderWorldCopies: false, trackResize: false, fadeDuration: 0, maxZoom: 12, minZoom: 0, pitchWithRotate: false});
-    // 끝내 못 받은 자리는 5초 뒤에, 그리고 인터넷이 다시 되거나 화면으로 돌아왔을 때 다시 받는다
-    let late = 0, gap = 5000; const again = () => { if (glMiss && navigator.onLine && !document.hidden) { glMiss = false; gl.refreshTiles('m'); } };
-    gl.on('error', e => { if (e.error?.status === 404) return; glMiss = true; clearTimeout(late); late = setTimeout(again, gap); gap = Math.min(gap * 2, 60000); });
-    map.on('move zoom viewreset moveend', glSync); map.on('resize', () => { gl.resize(); glSync(); });
-    addEventListener('online', again); document.addEventListener('visibilitychange', again);
-  }).catch(no);
+    maplibregl.addProtocol('sh', async q => ({data: await vtBuf(q.url.slice(5))})); glNew();
+    map.on('move zoom viewreset moveend', glSync); map.on('resize', () => { gl?.resize(); glSync(); });
+    const back = () => { if (document.hidden) return; glHeal(); glAgain(); if ($('map').offsetWidth) glSync(); };
+    addEventListener('online', glAgain); addEventListener('pageshow', back); document.addEventListener('visibilitychange', back);
+  }).catch(glRaster);
 }
 if (GLOK && !navigator.connection?.saveData) addEventListener('load', () => setTimeout(() => glTool().then(() => Promise.all(['5/15/15', '5/16/15', '5/15/16', '5/16/16', '5/15/14', '5/16/14'].map(k => fetch(`tiles/v1/${k}.bin`)))).catch(() => {}), 1200));
 let map = null, tiles = null, under = null, rasterOn = () => {}, first = true;
@@ -3674,6 +3690,8 @@ function nowBad(s, prev, m) {
   const wd = wdOf(S.day), rs = rsOf(s.k, wd), how = hoursOf(p), q = p.part, o = rs && openAt(rs, t), T = s.t ? clock(s.t) : p.show ?? null, out = [], add = (lv, h) => out.push({lv, short: h, h});
   if (p.off?.includes(wd)) { add(2, `${WDAY[wd]}에는 쉬어요. 다른 날로 옮기거나 건너뛰세요.`); return out; }
   if (q?.off?.includes(wd)) add(1, q.offText);
+  const out0 = prev?.i === 0 && isStay(prev.k) && prev.t ? now - clock(prev.t) : 0; // 그날 숙소에서 나서기로 적어 둔 시각이 지났을 때. 이미 닿았을 만큼 지나면 말하지 않는다
+  if (out0 >= 5 && out0 < go - now) add(1, `나서기로 한 ${prev.t}에서 ${minT(Math.round(out0 / 5) * 5)} 지났어요.`);
   if (T != null && t > T + 10) add(1, `지금 출발해도 ${hm(T)}보다 ${minT(Math.round((t - T) / 5) * 5)}쯤 늦어요.`);
   if (o && o.end == null && maybe(p, t)) add(1, mbT(p, t, rs));
   else if (o && o.end == null) add(1, o.next === Infinity ? `도착하면 문 닫은 뒤예요 (${how}).` : `${hm(o.next)}에 열어요.`);
@@ -3691,7 +3709,7 @@ function rowHTML(s, prev, bad, nx, go, sp) {
   const tick = text && LBT.test(name) && /번호|줄|웨이팅|예약/.test(name) ? `<p>${lbOpen('txp', '번호표 화면 열기')}<button class="txp${PC ? '' : ' sub'}" type="button" data-lamb>받는 법</button></p>` : '', lost = stay && !p ? '‘도움’에서 숙소를 넣으면 거리도 나와요' : '', can = !stay && !done && !nx && S.day <= today(), more = !!(p || memo || tick || lost || can);
   const tx = `${stay ? '' : text ? `<span class="noimg" aria-hidden="true">${TXI(name)}</span>` : picOf(p, k)}<span class="tx"><b>${esc(name)}</b>${open ? '' : my.map(b => `<i class="pw lv${b.lv}">${b.short}</i>`).join('')}</span>`;
   const body = !open || !more ? '' : `<div class="opb">${wayHTML(s, prev, m, go)}${memo || lost ? `<p class="pmemo">${esc(memo || lost)}</p>` : ''}${my.map(b => `<p class="pw lv${b.lv}">${b.h || b.short}</p>`).join('')}${tick}${p ? nxtHTML(s, m >= 30 ? onFoot(m) ? 'walk' : 'car' : '', prev?.lost ? null : prev) : ''}${p && !stay || nx || can ? `<p class="opl">${nx ? `<button class="tbn" type="button" data-skip="${S.day},${i},1">이곳은 건너뛰기</button>` : can ? `<button class="tbn" type="button" data-done="${i}" aria-pressed="false">✓ 다녀왔어요</button>${over ? `<button class="tbn" type="button" data-skip="${S.day},${i},1">건너뛰기</button>` : ''}` : ''}${p && !stay ? `<button class="tbn go" type="button" data-go="${k}">자세히</button>` : ''}</p>` : ''}</div>`;
-  return `<div class="ps l1${stay ? ' lh' : ''}${done ? ' been' : ''}${over ? ' ovr' : ''}${open && more ? ' op' : ''}${nx ? ' nx' : ''}" data-ps="${esc(id)}"><div class="psr"><span class="gut">${no ? `<b class="no">${no}</b>` : stay ? `<span>${ic(PI.home, 14)}</span>` : ''}</span>${more && !nx ? `<button class="itn" type="button" data-op="${esc(id)}" data-hv="${k}" aria-expanded="${open}">${tx}</button>` : nx && p && !stay ? `<button class="itn" type="button" data-go="${k}">${tx}</button>` : `<div class="itn">${tx}</div>`}${t ? `<time>${t}</time>` : ''}${stay || !done && !nx ? '' : `<button class="ckb" type="button" data-done="${i}" aria-pressed="${done}" aria-label="${esc(name)} 다녀왔어요"><i class="ck" aria-hidden="true">✓</i></button>`}</div>${body}</div>`;
+  return `<div class="ps l1${stay ? ' lh' : ''}${done ? ' been' : ''}${over ? ' ovr' : ''}${open && more ? ' op' : ''}${nx ? ' nx' : ''}" data-ps="${esc(id)}"><div class="psr"><span class="gut">${no ? `<b class="no">${no}</b>` : stay ? `<span>${ic(PI.home, 14)}</span>` : ''}</span>${more && !nx ? `<button class="itn" type="button" data-op="${esc(id)}" data-hv="${k}" aria-expanded="${open}">${tx}</button>` : nx && p && !stay ? `<button class="itn" type="button" data-go="${k}">${tx}</button>` : `<div class="itn">${tx}</div>`}${t ? `<time>${t}${stay && !i ? ' 출발' : ''}</time>` : ''}${stay || !done && !nx ? '' : `<button class="ckb" type="button" data-done="${i}" aria-pressed="${done}" aria-label="${esc(name)} 다녀왔어요"><i class="ck" aria-hidden="true">✓</i></button>`}</div>${body}</div>`;
 }
 const wayHTML = (s, prev, m, go) => !s.p || !prev ? '' : prev.lost ? `<p class="opw">${ic(PI.home)}<span>숙소에서 출발</span></p>` : m < 30 ? '' : `<p class="opw">${(r => r ? wayBoth(r, m) : way(m))(mtOf(prev.p, s.p, m))}${go}</p>`;
 // 저절로 넣은 숙소 줄. 돌아갈 때는 누르면 가는 법과 택시가 나온다
@@ -3812,16 +3830,16 @@ function planHTML() {
   NBF = null;
   const a = stops(), tr = trail(S.day), go = tr[0]?.auto === 'out' ? tr[0] : null, home = tr.at(-1)?.auto === 'in' ? tr.at(-1) : null; let prev = go; if (!a.length) S.fix = false;
   const nx = nextStops(a), n1 = [...nx][0], at = (s, prev) => prev && s.p ? goAt(a, prev, g2(prev, s), s) : '', bad = (NXI = typeof n1 === 'number' ? n1 : 1e9, probs(S.day)), rows = !S.fix ? planLines(a, go, home, nx, n1, bad, at) : (go ? homeHTML(go) : '') + a.map(s => { if (s.skip) return S.fix ? stopHTML(s, prev, bad) : skipHTML(s); const h = stopHTML(s, prev, bad, nx.has(s.i), n1 === s.i && !prev?.lost ? at(s, prev) : ''); if (s.p) prev = s; else if (isStay(s.k)) prev = {lost: 1}; return h; }).join('') + (home ? homeHTML(home, prev, nx.has('in'), n1 === 'in' ? at(home, prev) : '') : '');
-  const bed = a.length ? bedHTML(a, nx, n1) : null;
+  const bed = a.length ? bedHTML(a, nx, n1) : null, chk = a.length ? checkHTML(S.day) : {h: ''};
   const got = planGot ? `<div class="got"><p><b>친구가 보낸 계획이 있어요.</b> ${planGot.days.map((x, i) => x.length ? `${i + 1}일차 ${x.length}곳` : '').filter(Boolean).join(', ')}</p><p class="btns"><button class="btn main" type="button" data-got="1">${W ? '모두의 계획을 이걸로 바꾸기' : '이 계획으로 바꾸기'}</button><button class="btn" type="button" data-got="0">내 계획 그대로</button></p></div>` : '';
   // 첫날 날짜를 아직 안 정했으면 위에 한 줄로 물어본다. 정하고 나면 맨 아래 ‘첫날 날짜’에서 고친다
   const ask = PL.date ? '' : `<div class="pdate"><b>여행 첫날은 언제예요?</b><small>정해 두면 여행 날에 오늘 계획이 먼저 열려요</small>${dateRow('정하기')}</div>`;
   const wst = W ? `<p class="wst warn" id="wst" role="status"${wBad() ? '' : ' hidden'}>${ic(PI.warn, 18)}<span>${wText()}</span></p>` : '';
   const mine = planMine ? `<div class="got"><p><b>전에 이 기기에서 짠 계획이 남아 있어요.</b> ${planMine.days.map((x, i) => x.length ? `${i + 1}일차 ${x.length}곳` : '').filter(Boolean).join(', ')}. 아직 다른 기기에는 안 보여요.</p><p class="btns"><button class="btn main" type="button" data-mine="1">모두의 계획을 이걸로 바꾸기</button><button class="btn" type="button" data-mine="0">지우기</button></p></div>` : '';
   const first = D.plan && !planSame(PL) ? '<button class="wide" type="button" data-first>처음 계획으로 되돌리기</button>' : '';
-  return `${wst}${mine}${got}${ask}<div class="plh"><div><h2>${PL.date ? dayLong(S.day) : `${S.day + 1}일차`}</h2>${a.length ? `<p>${daySum(S.day, true)}</p>` : ''}</div>${bed?.btn || ''}${a.length ? `<button class="tbn" type="button" data-fix>${S.fix ? '완료' : '편집'}</button>` : ''}</div>${bed?.box || ''}${S.fix ? checkHTML(S.day) : ''}
+  return `${wst}${mine}${got}${ask}<div class="plh"><div><h2>${PL.date ? dayLong(S.day) : `${S.day + 1}일차`}</h2>${a.length ? `<p>${daySum(S.day, true)}</p>` : ''}</div>${bed?.btn || ''}${a.length ? `<button class="tbn" type="button" data-fix>${S.fix ? '완료' : '편집'}</button>` : ''}</div>${bed?.box || ''}${chk.up ? chk.h : ''}
     ${a.length ? S.fix ? `<div class="pbox fix">${rows}</div>` : `<div class="pls">${rows}</div>` : `<div class="box pempty"><b>아직 비어 있어요</b>가게 화면에서 ‘${S.day + 1}일차’를 눌러도 들어가요.<button class="btn main" type="button" data-pick2>장소 넣기</button></div>`}
-    ${a.length && !S.fix ? `<button class="addb" type="button" data-pick2><span>${ic(PI.add, 14, 2.6)}</span>장소 넣기</button>${(c => c && `<div class="chkb">${c}</div>`)(checkHTML(S.day))}` : ''}
+    ${a.length && !S.fix ? `<button class="addb" type="button" data-pick2><span>${ic(PI.add, 14, 2.6)}</span>장소 넣기</button>${chk.up || !chk.h ? '' : `<div class="chkb">${chk.h}</div>`}` : ''}
   <div class="box mg">
     ${W ? `<details class="acc" id="acc-log"><summary>이전 계획으로 되돌리기</summary><div><div id="plog">${logHTML()}</div>${first}</div></details>`
     : `<details class="acc"><summary>친구에게 보내기</summary><div><p>고친 계획은 이 기기에만 저장돼요. 링크를 보내면 친구 휴대폰에서도 같은 계획을 볼 수 있어요. 그 뒤에 또 고치면 다시 보내 주세요.</p><p class="btns"><button class="btn main" type="button" data-send${planSize(PL) ? '' : ' disabled'}>계획 링크 보내기</button></p></div></details>
@@ -3930,7 +3948,7 @@ function sim(day, all) { // all: 건너뛴 곳도 들른 것으로 치고 시각
   const a = all ? stops(day).map(s => ({...s, skip: false})) : stops(day), wd = wdOf(day), out = [], eta = [], T = a.map(s => s.skip ? null : s.t ? clock(s.t) : s.p?.show ?? null), f = T.findIndex(t => t != null);
   let from = null, start = 600;
   const lead = () => from ? `${from.t || hm(T[from.i])} ‘${esc(nameOf(from))}’부터 이 순서로 가면` : `아침 ${about(start)}에 시작해서 이 순서로 가면`;
-  const add = (lv, type, s, short, h) => { if (isStay(s.k) || !stopBeen(day, s.i)) out.push({lv, type, i: s.i, k: s.k, short, h, lead: h.startsWith(lead()) ? lead() : ''}); };
+  const add = (lv, type, s, short, h, top) => { if (isStay(s.k) || !stopBeen(day, s.i)) out.push({lv, type, i: s.i, k: s.k, short, h, top, lead: h.startsWith(lead()) ? lead() : ''}); };
   // 시간을 적은 첫 곳에 맞추려면 언제 시작해야 하나
   let need = 0, last = null; for (let i = 0; i <= f; i++) { if (a[i].skip) continue; if (a[i].p && last) need += trip(last, a[i]); if (i < f) need += stayMin(a[i], a); if (a[i].p) last = a[i]; }
   start = f === 0 ? T[0] : f > 0 ? Math.min(600, T[f] - need) : 600; let dawn = false, late = false;
@@ -3944,7 +3962,7 @@ function sim(day, all) { // all: 건너뛴 곳도 들른 것으로 치고 시각
     if (t != null) {
       if (mine && pt && t < clock(pt.t)) { bad = true; add(2, 'order', s, '앞 장소보다 시간이 빨라요', `‘${nm}’ 시간(${s.t})이 앞에 있는 ‘${esc(nameOf(pt))}’(${pt.t})보다 빨라요.`); }
       else if (mine && pt && pn > t - clock(pt.t)) { bad = true; add(2, 'short', s, `${s.t}까지 못 가요`, `${pt.t} ‘${esc(nameOf(pt))}’에서 ${s.t} ‘${nm}’까지는 이동만 ${minT(pn)}쯤이라 모자라요.`); }
-      else if (now > t + 10 && !(dawn && i === f)) { bad = late = true; add(1, 'late', s, `${about(now)}쯤 도착해서 늦어요`, `${lead()} ‘${nm}’에는 ${about(now)}쯤 도착해요(어림). ${mine ? `적어 둔 ${s.t}에 늦어요.` : `저녁 ${hm(t)} 공연이 많아서 늦어요.`}`); }
+      else if (now > t + 10 && !(dawn && i === f)) { bad = late = true; add(1, 'late', s, `${about(now)}쯤 도착해서 늦어요`, `${lead()} ‘${nm}’에는 ${about(now)}쯤 도착해요(어림). ${mine ? `적어 둔 ${s.t}에 늦어요.` : `저녁 ${hm(t)} 공연이 많아서 늦어요.`}`, now - t < 30 ? null : [now - t, `${nm} ${s.t || hm(t)}에 ${minT(Math.round((now - t) / 10) * 10)} 늦어요`]); }
       now = t; from = s; if (mine) { pt = s; pn = 0; }
     }
     // 숙소를 나가는 날 짐을 가지러 들르는 때. 메모에 ‘11시 전에 체크아웃’처럼 적혀 있으면 그 시각, 없으면 12시로 본다
@@ -3966,7 +3984,7 @@ function sim(day, all) { // all: 건너뛴 곳도 들른 것으로 치고 시각
           if (mine) add(2, 'shut', s, `${s.t}에는 문을 닫아요`, `${s.t}에는 ‘${nm}’${josa(p.ko, '이', '가')} 문을 닫아요 (${how}).`);
           else if (wait <= 30 || (!last && !from && wait < 1440)) { now = o.next; eta[i] = now; }
           else if (wait <= 300) { add(1, 'early', s, `${hm(o.next)}에 열어요`, `${say}그런데 ${hm(o.next)}에 열어서 ${minT(Math.round(wait / 10) * 10)}쯤 기다려야 해요.`); now = o.next; }
-          else { add(1, 'shut', s, '도착하면 문 닫은 뒤예요', `${say}문 여는 시간은 ${how}이에요.`); late = true; }
+          else { add(1, 'shut', s, '도착하면 문 닫은 뒤예요', `${say}문 여는 시간은 ${how}이에요.`, [90, `${nm}: 도착하면 문 닫은 뒤예요`]); late = true; }
         } else if (now >= p.late) { add(mine && !p.soft ? 2 : 1, 'entry', s, '늦게 도착해요', `${say || `${s.t} ‘${nm}’: `}${p.lateText}`); late = true; }
         else if (o && p.last && o.end - now < p.last) add(mine ? 2 : 1, 'entry', s, '입장이 끝난 뒤예요', `${say || `${s.t} ‘${nm}’: `}입장은 문 닫기 ${p.last}분 전까지예요 (${how}).`);
         else if (o && !p.late && o.end - now < 30 && stayMin(s, a) >= 40) add(1, 'tight', s, `${hm(o.end)}에 문 닫아요`, `${say || `${s.t} ‘${nm}’: `}${hm(o.end)}에 문을 닫아서 시간이 모자라요.`);
@@ -3976,7 +3994,7 @@ function sim(day, all) { // all: 건너뛴 곳도 들른 것으로 치고 시각
     }
     now += stayMin(s, a); if (p) last = s;
   });
-  if (a.length > 1 && now > 1470 && !late && !isStay(a.at(-1).k)) { const s = a.at(-1); add(1, 'end', s, '너무 늦게 끝나요', `${lead()} 새벽 ${about(now)}쯤 끝나요(어림). 하루에 넣은 곳이 많아요.`); }
+  if (a.length > 1 && now > 1470 && !late && !isStay(a.at(-1).k)) { const s = a.at(-1); add(1, 'end', s, '너무 늦게 끝나요', `${lead()} 새벽 ${about(now)}쯤 끝나요(어림). 하루에 넣은 곳이 많아요.`, [120, `새벽 ${about(now)}쯤 끝나요`]); }
   return {out, eta};
 }
 const trip = (a, b) => { const m = g2(a, b); return m < 30 ? 0 : legMin(a.p, b.p, m); };
@@ -4081,10 +4099,12 @@ function routeCheck(day, every) {
   const note = [no.length ? `${[...new Set(no)].join(', ')}: 여는 시간을 못 찾았어요. 가기 전에 고덕지도에서 확인하세요.` : '', PL.date ? '' : '쉬는 날은 첫날 날짜를 정하면 봐요.'].filter(Boolean).join(' ');
   return {keys, lv: lv || (no.length ? 1 : 0), out, note, none: no.length > 1 ? `여는 시간을 모르는 곳이 ${no.length}곳 있어요` : no.length ? `${no[0]}: 여는 시간을 몰라요` : '걸리는 것이 없어요'};
 }
+// up = 계획 맨 위에 놓을 것인지. 시간이 안 맞는 날에만 가장 크게 어긋나는 것 하나를 한 줄로 올리고, 나머지는 목록 아래에 둔다(누르면 모두 펼쳐진다). 그날 다니기 시작하면 다시 아래로 내린다
 function checkHTML(day) {
-  const c = routeCheck(day, S.fix); if (!c || !c.out.length && !c.note) return ''; // 걸리는 것이 없으면 아무것도 안 나온다
-  const o = c.out[0], n = c.out.length - 1, line = !o ? c.none : o.line || `${esc(nameOf({k: o.k, p: BY[o.k]}))}: ${o.short}`;
-  return `<details class="chk lv${c.lv}"${c.lv > 1 ? ' open' : ''}><summary>${ic(c.lv ? PI.warn : PI.ok, 18)}<span>${n > 0 ? `확인할 것 ${n + 1}가지` : line}</span></summary><div>${c.out.map(o => `<div><p>${o.h}</p>${o.btn || ''}</div>`).join('')}${c.note ? `<p>${c.note}</p>` : ''}${c.keys.length ? c.keys.every(k => okd(day, k)) ? '<button class="tbn okb" type="button" data-ok="0">알림 다시 켜기</button>' : '<button class="tbn okb" type="button" data-ok="1">알고 있어요</button>' : ''}</div></details>`;
+  const c = routeCheck(day, S.fix); if (!c || !c.out.length && !c.note) return {h: ''}; // 걸리는 것이 없으면 아무것도 안 나온다
+  const bad = c.out.filter(o => o.top || o.lv > 1 && !o.turn).sort((x, y) => y.lv - x.lv || (y.top?.[0] ?? 0) - (x.top?.[0] ?? 0))[0], up = S.fix || !!bad && day >= today() && !(day === today() && PL.days[day].some((_, i) => stopBeen(day, i)));
+  const o = up && bad || c.out[0], n = up && bad ? 0 : c.out.length - 1, line = !o ? c.none : up && o.top?.[1] || o.line || `${esc(nameOf({k: o.k, p: BY[o.k]}))}: ${o.short}`;
+  return {up, h: `<details class="chk lv${c.lv}"${c.lv > 1 && (S.fix || !up) ? ' open' : ''}><summary>${ic(c.lv ? PI.warn : PI.ok, 18)}<span>${n > 0 ? `확인할 것 ${n + 1}가지` : line}</span></summary><div>${(up && bad ? [bad, ...c.out.filter(x => x !== bad)] : c.out).map(o => `<div><p>${o.h}</p>${o.btn || ''}</div>`).join('')}${c.note ? `<p>${c.note}</p>` : ''}${c.keys.length ? c.keys.every(k => okd(day, k)) ? '<button class="tbn okb" type="button" data-ok="0">알림 다시 켜기</button>' : '<button class="tbn okb" type="button" data-ok="1">알고 있어요</button>' : ''}</div></details>`};
 }
 // ⋯ 목록: 위로, 아래로, 다른 날로, 빼기
 function moreOpen(btn) {
@@ -5126,7 +5146,7 @@ async function vtTopUp() {
 }
 $('save').addEventListener('click', () => saveAll().catch(() => saveCheck()));
 // 저장해 둔 화면을 먼저 띄우고(sw.js) 새 판은 뒤에서 받는다. 새 판이 준비됐을 때 막 연 화면을 아직 안 만졌으면 바로 새 판으로 바꾸고, 쓰는 중이면 다음에 열 때 바뀐다
-const BUILD = 'b8eb2755f6';
+const BUILD = '6bc36d34aa';
 if (CAN_SAVE) {
   setTimeout(() => vtTopUp().catch(() => {}), 6000);
   const sw = navigator.serviceWorker, had = !!sw.controller; let reg = null, asked = Date.now();
