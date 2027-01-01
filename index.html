@@ -33,7 +33,11 @@ button,a,summary,article{touch-action:manipulation}
 :focus-visible{outline:3px solid var(--road);outline-offset:2px}
 /* 글자 크기는 rem으로 적는다(1rem = 16px). 휴대폰의 글자 크기 설정을 따라 커지고 작아진다(textSize()). 동그라미 안 숫자·그림처럼 자리가 정해진 것만 px. */
 /* 화면 짜임: 위 막대(제목·찾기·목록/지도) + 고르기 한 줄 + 내용 + 아래 메뉴 5칸(먹기·구경·계획·배달·저장), 설정은 오른쪽 위. 가게를 누르면 자세히 화면(#detail)이 뜬다. */
-:root{--bar:52px;--flt:52px;--nav:calc(58px + env(safe-area-inset-bottom));--maph:calc(100vh - var(--bar) - var(--flt) - var(--nav))}
+/* 화면 맨 밑에 비울 높이. 아이폰은 홈 화면에서 열면 이 값을 0으로 알려 줘서, 메뉴 글씨가 둥근 모서리와 아래 막대에 닿았다(2027년 새해 첫날 은수님: "홈에 저장하니까 밑에 카테고리 끝에가 좀 짤릴듯말뜻해"). 밑에 붙는 것은 다 --sab를 쓴다 */
+:root{--sab:env(safe-area-inset-bottom,0px);--dsab:var(--sab)}
+@media (display-mode:standalone) and (pointer:coarse){:root{--sab:max(env(safe-area-inset-bottom,0px),12px)}
+@supports(-webkit-touch-callout:none){:root{--sab:max(env(safe-area-inset-bottom,0px),20px)}}}
+:root{--bar:52px;--flt:52px;--nav:calc(58px + var(--sab));--maph:calc(100vh - var(--bar) - var(--flt) - var(--nav))}
 @supports(height:100dvh){:root{--maph:calc(100dvh - var(--bar) - var(--flt) - var(--nav))}}
 body{padding-bottom:var(--nav)}
 #topb{position:sticky;top:0;z-index:6;background:var(--bg);border-bottom:1px solid var(--hair)}
@@ -90,7 +94,7 @@ h1 small{margin-left:6px;font-size:.875rem;font-weight:600;color:var(--soft);let
 .dot{flex:none;display:inline-block;width:11px;height:11px;border-radius:50%;background:var(--c)}
 #pop .ic{flex:none;width:20px;text-align:center}
 /* 아래 메뉴 */
-#nav{position:fixed;left:0;right:0;bottom:0;z-index:7;display:flex;justify-content:center;height:var(--nav);padding:0 6px env(safe-area-inset-bottom);background:var(--card);border-top:1px solid var(--hair)}
+#nav{position:fixed;left:0;right:0;bottom:0;z-index:7;display:flex;justify-content:center;height:var(--nav);padding:0 6px var(--sab);background:var(--card);border-top:1px solid var(--hair)}
 #nav button{flex:1;max-width:130px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:0;border:0;background:none;color:var(--soft);font-size:.75rem;font-weight:600;cursor:pointer;-webkit-tap-highlight-color:transparent}
 #nav button[aria-current]{color:var(--neon);font-weight:800}
 #nav svg,.ib svg{display:block}
@@ -104,8 +108,10 @@ body[data-view=map] #listbox{display:none}
 #map{height:var(--maph);background:var(--land);z-index:0}#map:has(#glmap) .leaflet-zone-pane{display:none}#glmap{position:absolute;inset:0;overflow:hidden;pointer-events:none}#glmap *{position:absolute;left:0;top:0;pointer-events:none}
 .searching .mapbox{display:none}
 .searching #listbox{display:block!important}
-.mapbox .leaflet-bottom{bottom:var(--deck,0px)}
-.mapfull .leaflet-top.leaflet-right{top:auto;bottom:calc(var(--deck,0px) + 6px)}
+.mapbox .leaflet-bottom{bottom:max(var(--deck,0px),var(--dsab))}
+.mapfull .leaflet-top.leaflet-right{top:auto;bottom:max(calc(var(--deck,0px) + 6px),14px,calc(var(--dsab) + 2px))}
+/* 숙소 칸이 떠 있을 때 단추와 지도 출처가 칸 밑으로 삐져나오지 않게 칸 뒤로 넣는다 */
+@media not all and (min-width:900px) and (min-height:500px){.mapbox:has(>.peek:not([hidden])) .leaflet-bottom.leaflet-left{left:14px;bottom:max(14px,calc(var(--dsab) + 2px))}}
 /* 전체화면 지도(2026-12-30 은수님: "지도 볼때 전체화면으로 해주고 다른 지도 어플처럼 체크하면 관련 항목 뜨게"). 위 막대는 투명해지고 목록/지도 단추는 제자리에 떠 있다 */
 .mapfull{--maph:100vh;padding-bottom:0!important}
 @supports(height:100dvh){.mapfull{--maph:100dvh}}
@@ -138,7 +144,7 @@ body[data-view=map] #listbox{display:none}
 .mapfull #mchips .df[aria-pressed=true]{background:none;font-weight:700}
 .big .mapfull #mchips{grid-auto-flow:row;grid-template-columns:repeat(4,minmax(0,1fr))}}
 /* 지도 아래 칸: 평소에는 한 줄(이 화면에 몇 곳), 펴면 이름 목록, 점을 누르면 그 곳 카드 */
-.deck{position:absolute;z-index:1;left:0;right:0;bottom:0;background:var(--card);border-radius:16px 16px 0 0;box-shadow:0 -2px 12px rgb(0 0 0/.18)}
+.deck{position:absolute;z-index:1;left:0;right:0;bottom:0;padding-bottom:var(--dsab);background:var(--card);border-radius:16px 16px 0 0;box-shadow:0 -2px 12px rgb(0 0 0/.18)}
 .deck[hidden]{display:none}
 .shb{display:flex;align-items:center;gap:8px;width:100%;min-height:50px;padding:0 14px 0 18px;border:0;background:none;font-size:.9375rem;font-weight:700;text-align:left;cursor:pointer}
 .shb span{flex:1}.shb svg{flex:none;transition:rotate .15s}.shb[aria-expanded=true] svg{rotate:180deg}
@@ -256,7 +262,7 @@ body[data-view=map] #listbox{display:none}
 .zoomlink{display:inline-flex;align-items:center;min-height:30px;padding:0;margin:0;border:0;background:none;color:var(--road);font-size:.9375rem;font-weight:700;cursor:pointer}
 .peek .pick b{font-size:1rem}
 .peek .pick small{display:inline;margin-left:6px;font-size:.8125rem;color:var(--soft)}
-.peek{position:absolute;z-index:2;left:12px;right:12px;bottom:12px;max-width:520px;margin:0 auto;background:var(--card);border-radius:16px;padding:12px 12px 12px 16px;box-shadow:0 6px 24px rgb(0 0 0/.18);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center}
+.peek{position:absolute;z-index:2;left:12px;right:12px;bottom:max(12px,var(--dsab));max-width:520px;margin:0 auto;background:var(--card);border-radius:16px;padding:12px 12px 12px 16px;box-shadow:0 6px 24px rgb(0 0 0/.18);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center}
 .peek[hidden]{display:none}
 .peek b{font-size:1.0625rem;line-height:1.3}
 .peek small{display:block;color:var(--soft);font-size:.875rem}
@@ -300,7 +306,7 @@ body[data-view=map] #listbox{display:none}
 .empty{margin:0;color:var(--soft);padding:28px 16px;text-align:center}
 
 /* 자세히 화면: 가게나 배달 음식 하나를 화면 가득. 폰의 뒤로 가기로 닫힌다 */
-#detail{position:fixed;inset:0;z-index:15;background:var(--bg);overflow:auto;overscroll-behavior:contain;padding-bottom:calc(28px + env(safe-area-inset-bottom))}
+#detail{position:fixed;inset:0;z-index:15;background:var(--bg);overflow:auto;overscroll-behavior:contain;padding-bottom:calc(28px + var(--sab))}
 #detail[hidden]{display:none}
 .dtop{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:2px;height:var(--bar);padding:0 16px 0 4px;background:var(--bg);border-bottom:1px solid var(--hair)}
 .dtop span{flex:1;font-size:1rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -351,7 +357,7 @@ body[data-view=map] #listbox{display:none}
 .inm{padding:12px 12px 2px}.inm .mrm{margin:0}.ino li:before{align-self:center}.ino b{justify-self:start;padding:2px 9px;border-radius:7px;background:#fff;color:#111;box-shadow:inset 0 0 0 1.5px #111;font-size:1.125rem;font-weight:800}.ino li{align-items:center;gap:5px 11px}.ino span{font-size:.9375rem}.inp{margin:6px 0 -6px!important}.inx{margin-top:10px;color:var(--road)}
 dl.lbw{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 14px;margin:0;padding:4px 14px}.lbw :is(dt,dd){margin:0;padding:10px 0;font-size:.9375rem;line-height:1.45}.lbw dt{font-weight:700}.lbw>:nth-child(n+3){border-top:1px solid var(--hair)}
 .lba{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center;padding:11px 14px}.lba a.cp{display:inline-flex;align-items:center;text-decoration:none}.lba+.lba{border-top:1px solid var(--hair)}.lba b{display:block;font-size:.9375rem}.lba small{display:block;font-size:.8125rem;line-height:1.45;color:var(--soft)}
-.lb .hpf{bottom:calc(-28px - env(safe-area-inset-bottom));padding-bottom:calc(8px + env(safe-area-inset-bottom))}
+.lb .hpf{bottom:calc(-28px - var(--sab));padding-bottom:calc(8px + var(--sab))}
 /* 지하철 타는 법. 표지판 그림(.sg)은 밝은·어두운 화면 모두 실제처럼 밝게 그린다 */
 button.leg{width:100%;border:0;background:none;text-align:left;cursor:pointer}
 .mrn{flex:none;display:inline-grid;place-items:center;min-width:30px;height:30px;padding:0 6px;border-radius:8px;background:var(--c);color:var(--i);font-size:1.125rem;font-weight:800;line-height:1}
@@ -380,7 +386,7 @@ button.leg{width:100%;border:0;background:none;text-align:left;cursor:pointer}
 .mrq{border-top:1px solid var(--hair)}.box>.mrq:first-child{border-top:0}.mrq>summary{display:flex;align-items:center;min-height:48px;padding:6px 14px;font-size:.9375rem;font-weight:600;line-height:1.4;list-style:none;cursor:pointer}.mrq>summary::-webkit-details-marker{display:none}.mrq>summary::after{content:"";flex:none;width:8px;height:8px;margin:-4px 4px 0 auto;border:solid var(--soft);border-width:0 2px 2px 0;transform:rotate(45deg)}.mrq[open]>summary::after{margin-top:4px;transform:rotate(225deg)}.mrq p{margin:0;padding:0 14px 14px;font-size:.9375rem;line-height:1.55}.hpx>.mrq{border:0;border-radius:12px;background:var(--card)}
 .mrk{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:14px}.mrk .sg{display:grid;gap:3px}.mrk b{font-size:1.25rem;font-weight:800}.mrn1 p{margin:0 2px 6px;font-size:.9375rem;line-height:1.55}.mrc{margin:16px 18px 0!important;text-align:left}.mrc a{color:var(--road)}.lbg .btn{text-decoration:none}
 @media(max-width:350px){.sgt b[lang]{font-size:1.1875rem}.mrr{flex-wrap:wrap}}
-@media not all and (min-width:900px) and (min-height:500px){.lb .hpc{display:flex;flex-direction:column;min-height:calc(100svh - var(--bar));margin-bottom:calc(-28px - env(safe-area-inset-bottom))}.lb .lbg{flex:1}}
+@media not all and (min-width:900px) and (min-height:500px){.lb .hpc{display:flex;flex-direction:column;min-height:calc(100svh - var(--bar));margin-bottom:calc(-28px - var(--sab))}.lb .lbg{flex:1}}
 .mrx{margin:0;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--soon) 13%,var(--card));font-size:.9375rem;line-height:1.5;word-break:keep-all;overflow-wrap:anywhere}.mrl .mrx{margin-top:10px}
 .txp.sub{margin-left:6px;background:var(--bg);color:var(--road)}
 .txp{text-decoration:none}
@@ -551,7 +557,7 @@ summary::-webkit-details-marker{display:none}
 .mvimg.zoom img{width:250%;max-width:none;cursor:zoom-out}
 .mvsrc{font-size:.75rem;color:#bbb;margin:6px 0;line-height:1.4;word-break:break-all}
 .mvsrc a{color:#9cc3ff}
-.mvbar{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;padding:0 0 calc(10px + env(safe-area-inset-bottom))}
+.mvbar{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;padding:0 0 calc(10px + var(--sab))}
 #mnview .btn{border-color:#666;color:#fff}
 #mnview .btn:disabled{opacity:.35;cursor:default}
 .mnph{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
@@ -583,7 +589,7 @@ summary::-webkit-details-marker{display:none}
 .mnq{display:flex;align-items:center;gap:6px}
 .mnq button{width:36px;height:36px;border-radius:18px;border:1.5px solid #C2371F;background:#fff;color:#C2371F;font-size:22px;line-height:1;cursor:pointer}
 .mnq b{min-width:1.4em;text-align:center;font-size:1.0625rem;color:#C2371F}
-.mnbar{flex:none;display:flex;align-items:center;gap:10px;padding:10px 0 calc(12px + env(safe-area-inset-bottom));border-top:2px solid #E2E2E2}
+.mnbar{flex:none;display:flex;align-items:center;gap:10px;padding:10px 0 calc(12px + var(--sab));border-top:2px solid #E2E2E2}
 .mnbar span{white-space:pre-line;flex:1;min-width:0;font-size:.875rem;line-height:1.4;color:#444}
 .mnask{margin:6px 0 12px;font-size:30px;font-weight:800;color:#C2371F}
 .mnord{flex:1;min-height:0;overflow:auto;margin:0;padding:0;list-style:none;display:grid;align-content:start;gap:12px}
@@ -592,7 +598,7 @@ summary::-webkit-details-marker{display:none}
 .mnord .oq{color:#C2371F;white-space:nowrap}.mnord .ou{font-style:normal;font-size:.62em;font-weight:700;color:#444;white-space:nowrap}
 .mnord small{grid-column:1/-1;font-size:.875rem;color:#666}
 .mnord small b{font-size:1rem;color:#111}
-.mnorder .btn{margin:10px 0 calc(12px + env(safe-area-inset-bottom))}
+.mnorder .btn{margin:10px 0 calc(12px + var(--sab))}
 .tkmn{width:100%;margin-top:14px;border-color:#0B4A9E!important;color:#0B4A9E!important}
 .tkmenu{margin-top:14px;padding:10px 12px;border-radius:12px;background:#F6F8F6;font-size:.875rem;line-height:1.5;color:#333}
 .tkcall{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:4px}.tkcall a{display:grid;align-content:center;justify-items:center;min-height:72px;padding:8px 4px;border:1.5px solid #D9E0DD;border-radius:12px;color:#111;font-size:.875rem;font-weight:700;line-height:1.3;text-align:center;text-decoration:none}.tkcall b{font-size:1.375rem;line-height:1.15;color:#0B4A9E}.tkcall small{font-size:.75rem;font-weight:500;color:#555}
@@ -725,7 +731,7 @@ a.nb{display:inline-flex;align-items:center;color:var(--road);text-decoration:no
 .dchips button[aria-pressed=true]{background:var(--road);color:var(--onroad)}
 .mvd{display:flex;align-items:center;gap:5px;padding:4px 12px 6px;border-top:1px solid var(--hair);font-size:.875rem;font-weight:600;color:var(--soft)}
 #pop .mvd button{min-height:40px;min-width:40px;padding:0;justify-content:center;background:var(--bg)}
-#picker{position:fixed;inset:0;z-index:18;background:var(--bg);overflow:auto;overscroll-behavior:contain;padding-bottom:calc(28px + env(safe-area-inset-bottom))}
+#picker{position:fixed;inset:0;z-index:18;background:var(--bg);overflow:auto;overscroll-behavior:contain;padding-bottom:calc(28px + var(--sab))}
 .pktop{position:sticky;top:0;z-index:2;padding:0 16px 10px;background:var(--bg);border-bottom:1px solid var(--hair)}
 .pktop>div:first-child{display:flex;align-items:center;gap:10px;height:var(--bar)}
 .pktop b{flex:1;font-size:1.125rem}
@@ -811,7 +817,7 @@ button.dka{background:none;font-family:inherit;cursor:pointer}
 .edw:empty{display:none}.edw p{margin:0}
 .pin.num.many i{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:auto;min-width:calc(34px*var(--zi,1));padding:0 calc(7px*var(--zi,1));border-radius:11px;white-space:nowrap}
 /* 계획 지도의 아래 칸: 윗줄은 고른 곳, 그 밑은 번호와 이름. 지도에는 번호와 선만 있으니 여기서 이름을 본다 */
-.deck.nums{padding:6px 12px 8px}
+.deck.nums{padding:6px 12px calc(8px + var(--dsab))}
 .dkh{display:flex;align-items:center;gap:4px}#dkh{flex:1;display:flex;align-items:center;gap:8px;min-height:max(42px,2.45rem)}
 .dkh p{margin:0;font-size:.875rem;font-weight:700}
 .dkg{flex:1;min-width:0;display:grid;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
@@ -824,7 +830,7 @@ button.dka{background:none;font-family:inherit;cursor:pointer}
 .dks{display:flex;align-items:center;gap:2px;margin:4px -6px 0}.dks #dkh{flex:1;min-width:0;display:flex;align-items:center;gap:10px;min-height:56px}.dks #dkh>p{flex:1;margin:0;font-size:.9375rem;font-weight:700;text-align:center}
 .stpb{flex:none;display:grid;place-items:center;width:44px;height:48px;padding:0;border:0;border-radius:12px;background:none;color:var(--ink);cursor:pointer}.stpb:disabled{opacity:.25}
 .dkg.dkg{display:flex;align-items:center;gap:10px}.dkg>i{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--c);color:var(--card);font:800 16px/1 -apple-system,BlinkMacSystemFont,sans-serif}.dkg>i.hm{border-radius:9px;background:#6B3FC9;color:#fff}.dkg>i .gl{width:20px;height:20px}.dkg>span{min-width:0}
-@media(max-height:480px){.deck.nums{display:flex;align-items:center;gap:12px;padding-block:4px}.lps{flex:0 0 46%}.dks{flex:1;min-width:0;margin:0}
+@media(max-height:480px){.deck.nums{display:flex;align-items:center;gap:12px;padding-block:4px calc(4px + var(--dsab))}.lps{flex:0 0 46%}.dks{flex:1;min-width:0;margin:0}
 .mapfull #topb{display:flex;align-items:flex-start}.mapfull .tb{order:2;flex:none;height:auto;padding:5px 10px 5px 4px}.mapfull .flt{flex:1;padding-block:5px}.mapfull #set-open{display:none}
 .deck:not(.nums){right:auto;width:min(400px,60%);border-radius:0 16px 0 0}.mapfull{--shl:calc(100dvh - 170px)}.shl{max-height:var(--shl,150px)}}
 .mapcap button{margin-left:6px;padding:5px 0;border:0;background:none;color:inherit;font:inherit;text-decoration:underline;text-underline-offset:3px}
@@ -992,7 +998,7 @@ small.brok,p.brok{color:var(--ok);font-weight:600}small.brno,p.brno{color:var(--
 .mtc button{min-height:48px;padding:0 18px;border-radius:24px;font-size:1rem}.mtc button:disabled{opacity:.45}
 .mfs{display:flex;align-items:center;gap:12px;width:100%;margin:-4px 0 16px;padding:11px 14px 11px 16px;border:0;border-radius:16px;background:light-dark(#FFF3C4,#33290A);color:var(--ink);text-align:left;cursor:pointer}.mfs span{flex:1;min-width:0}.mfs b,.mfs small{display:block}.mfs b{font-size:.9375rem}.mfs small{font-size:.8125rem;color:color-mix(in srgb,var(--ink) 75%,transparent)}.mfs em{font-style:normal;font-weight:700;font-variant-numeric:tabular-nums}
 #mopt,#cab{position:fixed;inset:0;z-index:22;display:flex;align-items:flex-end;justify-content:center;background:rgb(8 14 16/.55)}:is(#mopt,#cab)[hidden]{display:none}
-#cb-body{overflow:auto;padding:20px 16px calc(16px + env(safe-area-inset-bottom))}.cbo{margin:0;padding-right:46px;font-size:.9375rem;font-weight:700;color:light-dark(#1B7A43,#7FD6A0)}.cbo.cbno{color:light-dark(#B3261E,#FFB4AB)}#cb-t{margin:4px 0 14px;padding-right:46px;font-size:1.375rem;line-height:1.3;font-weight:800;word-break:keep-all;text-wrap:balance}
+#cb-body{overflow:auto;padding:20px 16px calc(16px + var(--sab))}.cbo{margin:0;padding-right:46px;font-size:.9375rem;font-weight:700;color:light-dark(#1B7A43,#7FD6A0)}.cbo.cbno{color:light-dark(#B3261E,#FFB4AB)}#cb-t{margin:4px 0 14px;padding-right:46px;font-size:1.375rem;line-height:1.3;font-weight:800;word-break:keep-all;text-wrap:balance}
 .cbz{padding:12px 14px;border-radius:12px;background:var(--bg)}.cbz small,.cbz span{display:block}.cbz small{font-size:.875rem;color:var(--soft)}.cbz span{margin-top:2px;font-size:1.0625rem;line-height:1.4;-webkit-user-select:all;user-select:all}
 .cbb{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.cbb .btn{flex:1 1 auto;min-height:50px;padding-inline:12px}
 .mop{position:relative;display:flex;flex-direction:column;width:min(100%,560px);max-height:min(92dvh,820px);border-radius:22px 22px 0 0;background:var(--card);color:var(--ink);overflow:hidden}
@@ -1006,7 +1012,7 @@ small.brok,p.brok{color:var(--ok);font-weight:600}small.brno,p.brno{color:var(--
 .mos{margin-top:18px;padding:14px;border-radius:16px;background:var(--bg)}.mos ol,.mok{list-style:none;margin:0;padding:0;counter-reset:a}.mos li{counter-increment:a;display:grid;grid-template-columns:24px auto minmax(0,1fr) auto;align-items:center;gap:4px 10px;min-height:46px;font-size:.9375rem}
 .mos li::before,.mok li::before{content:counter(a);display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--ink);color:var(--bg);font-size:.8125rem;font-weight:700}.mos li b{padding:5px 11px;border-radius:9px;background:#FFD21A;color:#1C1C1C;font-size:1rem;font-weight:700;line-height:1.35}.mos li span{color:var(--soft);line-height:1.4}.mos .cp{background:var(--card)}
 .mos p{margin:8px 0 0;font-size:.8125rem;line-height:1.5;color:var(--soft)}
-.mof{padding:10px 16px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--hair)}.mof button{width:100%;min-height:52px;border-radius:26px;font-size:1.0625rem}.mof small{font-size:.875rem;font-weight:500}
+.mof{padding:10px 16px calc(12px + var(--sab));border-top:1px solid var(--hair)}.mof button{width:100%;min-height:52px;border-radius:26px;font-size:1.0625rem}.mof small{font-size:.875rem;font-weight:500}
 .mok{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 14px;font-size:.9375rem}.mok li{counter-increment:a;display:flex;align-items:center;gap:6px}.mok b{padding:3px 8px;border-radius:7px;background:#FFD21A;color:#1C1C1C}
 .ock .hpb{margin-top:-8px}.cks{margin-bottom:12px}.ckh{display:flex;align-items:baseline;gap:8px;width:100%;min-height:48px;padding:12px 14px;border:0;background:none;color:var(--ink);text-align:left;cursor:pointer}.ckh b{font-size:1.0625rem;font-weight:800}.ckh small{color:var(--soft)}
 .cki{display:flex;align-items:center;gap:4px;padding:8px 4px 8px 14px;border-top:1px solid var(--hair)}.cki .mib{flex:1;align-items:center}.cki .mib>:is(img,.noimg){width:56px;height:56px;border-radius:10px;font-size:26px}.cki .mib b{font-size:.9375rem}
@@ -1023,7 +1029,7 @@ small.brok,p.brok{color:var(--ok);font-weight:600}small.brno,p.brno{color:var(--
    왼쪽 끝에 세로 메뉴, 그 옆 칸에 제목·고르기·목록, 나머지는 다 지도. 가게 화면은 목록 자리에 떠서 지도를 가리지 않는다(.split).
    지도가 없는 배달·저장·설정은 여러 줄로 펴고, 자세히 화면은 오른쪽에 붙는다. 눕힌 휴대폰은 높이가 낮아서 여기에 안 든다. 조건은 WIDE와 같게 둔다 */
 @media(min-width:900px) and (min-height:500px){
-:root{--nav:0px;--maph:100vh;--rail:84px;--side:clamp(360px,31vw,440px);--dw:clamp(400px,38vw,500px)}
+:root{--nav:0px;--dsab:0px;--maph:100vh;--rail:84px;--side:clamp(360px,31vw,440px);--dw:clamp(400px,38vw,500px)}
 html{scrollbar-gutter:stable}
 body{padding:0 0 0 var(--rail)}
 .plate,#view{display:none}
@@ -4264,6 +4270,13 @@ const planTo = id => { const s = seenA().find(s => s.k === id); if (!s || !canCi
 const canCity = () => { const a = seenA(), n = a.filter(inCity).length; return n > 1 && n < a.length; };
 const nos = a => { const r = []; for (const s of a) { const l = r.at(-1); if (l && s.no === l[1] + 1) l[1] = s.no; else r.push([s.no, s.no]); } return r.map(([x, y]) => x === y ? x : `${x}~${y}`).join('·'); };
 const PMK = new Map(), PLN = new Map(), PAR = new Map(), POFF = {}; let pday = -1;
+// 계획 선은 벌리고 오므리는 매 장면 제자리에 새로 긋는다. Leaflet은 그리는 동안 그림을 통째로 늘렸다 줄이는데, 번호 자리에 맞춰 선을 옮기면 두 번 늘어나서
+// 손을 뗄 때까지 번호와 100칸 넘게 어긋났다(2027년 새해 첫날 은수님: "지도 확대 축소할때 계획에 있는 그 선은 늦게 따라와"). 밀 때도 그려 둔 데를 벗어나면 바로 더 그린다
+const planSvg = window.L && new (L.SVG.extend({
+  _onZoom() { this._reset(); },
+  getEvents() { return {...L.SVG.prototype.getEvents.call(this), move: this._onMove}; },
+  _onMove() { const s = this._map.getSize(), a = this._map.containerPointToLayerPoint([0, 0]); if (!this._bounds?.contains(L.bounds(a, a.add(s)))) this._update(); }
+}))({padding: .3});
 function planPins() {
   const a = planOn() ? trail(S.day) : [], z = map.getZoom(), [I] = zoomSize(z), used = [], gs = []; let fresh = 0;
   if (pday !== S.day) { pday = S.day; for (const k in POFF) delete POFF[k]; }
@@ -4312,7 +4325,7 @@ function planPins() {
     const p0 = pos.get(x) || map.project(at(x.p), z), q0 = pos.get(y) || map.project(at(y.p), z), d = p0.distanceTo(q0); if (d < 2) continue;
     const o = window.L.point(-(q0.y - p0.y) / d * 3.5, (q0.x - p0.x) / d * 3.5), p = p0.add(o), q = q0.add(o), ll = [map.unproject(p, z), map.unproject(q, z)];
     for (const cl of ['pl1', onFoot(m) ? 'pl2 wk' : 'pl2']) {
-      const k = `${i}${cl}${st}${c}`; let l = PLN.get(k); if (l) l.m.setLatLngs(ll); else { l = {m: window.L.polyline(ll, {className: cl + st, interactive: false}).addTo(map)}; l.m.getElement()?.style.setProperty('--c', col); PLN.set(k, l); fresh = 1; }
+      const k = `${i}${cl}${st}${c}`; let l = PLN.get(k); if (l) l.m.setLatLngs(ll); else { l = {m: window.L.polyline(ll, {className: cl + st, interactive: false, renderer: planSvg}).addTo(map)}; l.m.getElement()?.style.setProperty('--c', col); PLN.set(k, l); fresh = 1; }
       hits.add(l); planLine.push(l.m);
     }
     const deg = Math.round(Math.atan2(q.y - p.y, q.x - p.x) * 180 / Math.PI);
@@ -5218,7 +5231,7 @@ async function vtTopUp() {
 }
 $('save').addEventListener('click', () => saveAll().catch(() => saveCheck()));
 // 저장해 둔 화면을 먼저 띄우고(sw.js) 새 판은 뒤에서 받는다. 새 판이 준비됐을 때 막 연 화면을 아직 안 만졌으면 바로 새 판으로 바꾸고, 쓰는 중이면 다음에 열 때 바뀐다
-const BUILD = '1f7a40b1cf';
+const BUILD = '0f34f6b074';
 if (CAN_SAVE) {
   setTimeout(() => vtTopUp().catch(() => {}), 6000);
   const sw = navigator.serviceWorker, had = !!sw.controller; let reg = null, asked = Date.now();
