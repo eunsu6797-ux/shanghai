@@ -2433,7 +2433,7 @@ function planHead() {
   const b = d => deck.querySelector(`[data-step="${d}"]`); if (b(1)) { b(1).disabled = i >= tr.length - 1; b(-1).disabled = i < 0 || i <= (isStay(tr[0].k) ? 1 : 0); }
   if (!s) { const x = l ? tr.slice(l.f, l.t + 1) : tr, q = x.length > 1 ? legsOf(x).filter(o => o.m > 30).reduce((m, o) => m + legMin(o.a.p, o.b.p, o.m), 0) : 0; el.innerHTML = `<p>${l ? l.w : S.day + 1 + '일차'} · ${x.filter(s => s.no).length}곳${q ? ` · 이동 ${minT(Math.round(q / 5) * 5 || 5)}` : ''}</p>`; return; }
   const a = tr[i - 1], m = a ? g2(a, s) : 0, d = dist(s.p), st = isStay(s.k) ? null : stText(ST[s.k]);
-  const mr = a && m >= 30 ? mtOf(a.p, s.p, m) : null, late = a && m >= 30 && !onFoot(m) && lateLeg(a, n), way = n && d != null ? '📍 ' + howFar(d) : !a || m < 30 ? '' : mr ? late ? `택시 ${minT(mins(m))} · 지하철은 막차 확인` : `지하철 ${minT(mr.t)} · 택시 ${minT(mins(m))}` : `${onFoot(m) ? '걸어서' : '택시'} ${minT(mins(m))}${onFoot(m) ? '' : '쯤'}`;
+  const mr = a && m >= 30 ? mtOf(a.p, s.p, m) : null, late = a && m >= 30 && ride(m) && lateLeg(a, n), way = n && d != null ? '📍 ' + howFar(d) : !a || m < 30 ? '' : mr ? late ? `택시 ${minT(mins(m))} · 지하철은 막차 확인` : `지하철 ${minT(mr.t)} · 택시 ${minT(mins(m))}` : late && onFoot(m) ? `택시 ${minT(carMin(m))} · 걸어서 ${walkMin(m)}분` : `${onFoot(m) ? '걸어서' : '택시'} ${minT(mins(m))}${onFoot(m) ? '' : '쯤'}`;
   const c = L.find(l => i > l.f && i <= l.t)?.n || 0;
   el.innerHTML = `<button class="dkg" type="button" ${s.no ? `data-go="${s.k}"` : `data-home="${s.k.slice(4)}"`} style="--c:var(--lp${c % 4})"><i class="${s.no ? '' : 'hm'}">${s.no || glyph('house')}</i><span><b>${n ? '다음: ' : ''}${esc(nameOf(s))}</b><small>${(a => a.length ? a.map(x => `<em>${x}</em>`).join(' ') : esc(s.p.pitch))([...way.split(' · '), st?.[1] || !isStay(s.k) && noTime(s.p)].filter(Boolean))}</small></span></button>`
     + (mr && !late ? `<button class="dka" type="button" data-mt="${a.k}>${s.k}">타는 법</button>` : s.no && !late ? `<a class="dka" ${app('route', s.p)} aria-label="${esc(s.p.ko)} 길 찾기">길 찾기</a>` : `<button class="dka" type="button" data-taxi="${s.k}">택시</button>`);
@@ -3660,7 +3660,7 @@ const lenOf = a => a.slice(1).reduce((m, s, i) => m + g2(a[i], s), 0);
 // 직선거리로 어림한 실제 길이와 걸리는 시간. 시내는 시속 20km, 멀리 갈 때는 55km로 잡는다
 const road = m => m < 10000 ? m * 1.3 : m * 1.2 + 1000;
 const onFoot = m => m * 1.3 <= 2500;
-const mins = m => { if (onFoot(m)) return walkMin(m); const k = road(m) / 1000; return Math.round((5 + Math.min(k, 10) * 3 + Math.max(0, k - 10) * 1.1) / 5) * 5; };
+const carMin = m => { const k = road(m) / 1000; return Math.round((5 + Math.min(k, 10) * 3 + Math.max(0, k - 10) * 1.1) / 5) * 5; }, mins = m => onFoot(m) ? walkMin(m) : carMin(m);
 const minT = n => n < 60 ? `${n}분` : `${Math.floor(n / 60)}시간${n % 60 ? ` ${n % 60}분` : ''}`;
 const legT = (m, r) => onFoot(m) ? `${meters(road(m))} · 걸어서 ${mins(m)}분` : r ? `지하철 ${minT(r.t)} · 택시 ${minT(mins(m))}` : `${meters(road(m))} · 택시 ${minT(mins(m))}쯤`;
 const legsOf = a => a.slice(1).map((s, i) => ({a: a[i], b: s, m: g2(a[i], s)}));
@@ -3685,7 +3685,9 @@ const wayBoth = (r, m, late) => late ? `${ic(PI.car)}<span>택시 ${minT(mins(m)
 const NIGHT = 1380, lateNow = () => today() >= 0 && (m => m >= NIGHT || m < 330)(shNow().min);
 // 계획 줄: 오늘 다음 갈 곳은 지금 시각으로, 다른 줄은 앞 장소를 나설 때쯤(어림)으로 본다
 const lateLeg = (prev, nx) => { if (S.day === today() && (nx || lateNow())) return lateNow(); if (!(prev?.i >= 0)) return false; const a = stops(); return sim(S.day, true).eta[prev.i] + stayMin(prev, a) >= NIGHT; };
-const nowMin = (a, b, m) => lateNow() ? mins(m) : legMin(a, b, m);
+// 밤에는 걸어서 15분이 넘는 길도 택시로 본다
+const ride = m => !onFoot(m) || walkMin(m) > 15, wayLate = m => `${ic(PI.car)}<span>택시 ${minT(carMin(m))}</span><small class="lst">걸어서 ${walkMin(m)}분</small>`;
+const nowMin = (a, b, m) => lateNow() && ride(m) ? carMin(m) : legMin(a, b, m);
 const GRIP = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" aria-hidden="true"><path d="M5 8h14M5 12h14M5 16h14"/></svg>';
 const DOTS = '<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>';
 // 받침에 따라 은/는, 이/가
@@ -3745,17 +3747,17 @@ function rowHTML(s, prev, bad, nx, go, sp) {
   if (p && (prev?.lost || m >= 30 && !onFoot(m))) sp.cut = 1;
   const tick = text && LBT.test(name) && /번호|줄|웨이팅|예약/.test(name) ? `<p>${lbOpen('txp', '번호표 화면 열기')}<button class="txp${PC ? '' : ' sub'}" type="button" data-lamb>받는 법</button></p>` : '', lost = stay && !p ? '‘도움’에서 숙소를 넣으면 거리도 나와요' : '', rg = stay && p && regAt(k, S.day, i), can = !stay && !done && !nx && S.day <= today(), more = !!(p || memo || tick || lost || can);
   const tx = `${stay ? '' : text ? `<span class="noimg" aria-hidden="true">${TXI(name)}</span>` : picOf(p, k)}<span class="tx"><b>${esc(name)}</b>${open ? '' : my.map(b => `<i class="pw lv${b.lv}">${b.short}</i>`).join('')}${rg && !open ? REGT : ''}</span>`;
-  const late = open && more && p && m >= 30 && !onFoot(m) && !prev.lost && lateLeg(prev, nx);
+  const late = open && more && p && m >= 30 && ride(m) && !prev.lost && lateLeg(prev, nx);
   const body = !open || !more ? '' : `<div class="opb">${wayHTML(s, prev, m, go, late)}${memo || lost ? `<p class="pmemo">${esc(memo || lost)}</p>` : ''}${my.map(b => `<p class="pw lv${b.lv}">${b.h || b.short}</p>`).join('')}${tick}${rg ? REGB : ''}${p ? nxtHTML(s, m >= 30 ? onFoot(m) ? 'walk' : 'car' : '', prev?.lost ? null : prev, late) : ''}${stay && p ? (b => b && `<p class="inp">${b}</p>`)(innB(k)) : ''}${p && !stay || nx || can ? `<p class="opl">${nx ? `<button class="tbn" type="button" data-skip="${S.day},${i},1">이곳은 건너뛰기</button>` : can ? `<button class="tbn" type="button" data-done="${i}" aria-pressed="false">✓ 다녀왔어요</button>${over ? `<button class="tbn" type="button" data-skip="${S.day},${i},1">건너뛰기</button>` : ''}` : ''}${p && !stay ? `<button class="tbn go" type="button" data-go="${k}">자세히</button>` : ''}</p>` : ''}</div>`;
   return `<div class="ps l1${stay ? ' lh' : ''}${done ? ' been' : ''}${over ? ' ovr' : ''}${open && more ? ' op' : ''}${nx ? ' nx' : ''}" data-ps="${esc(id)}"><div class="psr"><span class="gut">${no ? `<b class="no">${no}</b>` : stay ? `<span>${ic(PI.home, 14)}</span>` : ''}</span>${more && !nx ? `<button class="itn" type="button" data-op="${esc(id)}" data-hv="${k}" aria-expanded="${open}">${tx}</button>` : nx && p && !stay ? `<button class="itn" type="button" data-go="${k}">${tx}</button>` : `<div class="itn">${tx}</div>`}${t ? `<time>${t}${stay && !i ? ' 출발' : ''}</time>` : ''}${stay || !done && !nx ? '' : `<button class="ckb" type="button" data-done="${i}" aria-pressed="${done}" aria-label="${esc(name)} 다녀왔어요"><i class="ck" aria-hidden="true">✓</i></button>`}</div>${body}</div>`;
 }
-const wayHTML = (s, prev, m, go, late) => !s.p || !prev ? '' : prev.lost ? `<p class="opw">${ic(PI.home)}<span>숙소에서 출발</span></p>` : m < 30 ? '' : `<p class="opw">${(r => r ? wayBoth(r, m, late) : way(m))(mtOf(prev.p, s.p, m))}${go}</p>`;
+const wayHTML = (s, prev, m, go, late) => !s.p || !prev ? '' : prev.lost ? `<p class="opw">${ic(PI.home)}<span>숙소에서 출발</span></p>` : m < 30 ? '' : `<p class="opw">${(r => r ? wayBoth(r, m, late) : late && onFoot(m) ? wayLate(m) : way(m))(mtOf(prev.p, s.p, m))}${go}</p>`;
 // 저절로 넣은 숙소 줄. 돌아갈 때는 누르면 가는 법과 택시가 나온다
 const REGT = '<i class="rgt">24시간 안에 숙박 신고</i>', REGB = '<p><button class="tbn rgb" type="button" data-reg>24시간 안에 숙박 신고 ›</button></p>';
 function inOut(s, prev, nx, go, sp) {
   const rg = prev && regAt(s.k, S.day, null), m = prev ? g2(prev, s) : 0, nm = stays.length > 1 && (s.k !== 'stay0' || nightOf(S.day) > 0) ? `<small>${esc(stayNm(s.p))}</small>` : '', open = prev && (nx || OP === opKey('in')), by = m < 30 ? '' : onFoot(m) ? 'walk' : 'car', tx = `<span class="tx"><b>${prev ? '숙소로 돌아가기' : '숙소에서 출발'}</b>${nm}${rg && !open ? REGT : ''}</span>`;
   if (by === 'car') sp.cut = 1;
-  const late = open && by === 'car' && lateLeg(prev, nx);
+  const late = open && by && ride(m) && lateLeg(prev, nx);
   return `<div class="ps l1 lh${open ? ' op' : ''}${nx ? ' nx' : ''}"><div class="psr"><span class="gut"><span>${ic(PI.home, 14)}</span></span>${prev && !nx ? `<button class="itn" type="button" data-op="in" aria-expanded="${!!open}">${tx}</button>` : `<div class="itn">${tx}</div>`}</div>${open ? `<div class="opb">${wayHTML(s, prev, m, go, late)}${rg ? REGB : ''}${nxtHTML(s, by, prev, late)}${(b => b && `<p class="inp">${b}</p>`)(innB(s.k))}</div>` : ''}</div>`;
 }
 // 걸어서 다니는 곳끼리 한 칸으로 묶는다. 글로만 적은 일정은 자리를 모른다. 이름에 다음 곳의 동네가 들어 있으면(‘루자쭈이 원형 육교’) 앞이 아니라 다음 칸에 붙인다
@@ -3864,7 +3866,7 @@ function bedHTML(a, nx, n1) {
   const n = bedNow(a), k = 'stay' + n, p = BY[k]; if (!p) return null;
   // 지금 있을 만한 곳: 다녀온 표시가 있으면 거기, 없으면 다음 갈 곳의 바로 앞
   const here = s => s.p && !isStay(s.k) && !s.skip, f = a.findLast(s => here(s) && stopBeen(S.day, s.i)) || a.slice(0, n1).findLast(here), m = f ? g2(f, {p}) : 0;
-  const late = lateNow() && !(f && onFoot(m)), tx = `<button class="cp${late ? ' on' : ''}" type="button" data-taxi="${k}">${ic(PI.car)}택시</button>`;
+  const late = lateNow() && !(f && !ride(m)), tx = `<button class="cp${late ? ' on' : ''}" type="button" data-taxi="${k}">${ic(PI.car)}택시</button>`;
   return {btn: `<button class="tbn hmt" type="button" data-hb aria-expanded="${HB}">${ic(PI.home, 16)}숙소로</button>`,
     box: HB ? `<div class="pbox hmb"><b>${esc(stayNm(p))}</b><div class="nxt">${late ? tx : ''}<a class="cp" ${app('route', p)}>${ic(PI.route)}길 찾기</a>${f && mtOf(f.p, p, m) ? `<button class="cp" type="button" data-mt="${f.k}>${k}">${ic(PI.metro)}${late ? '막차 확인' : '타는 법'}</button>` : ''}${late ? '' : tx}</div>${(b => b && `<p class="inp">${b}</p>`)(innB(k))}</div>` : ''};
 }
@@ -5262,7 +5264,7 @@ async function vtTopUp() {
 }
 $('save').addEventListener('click', () => saveAll().catch(() => saveCheck()));
 // 저장해 둔 화면을 먼저 띄우고(sw.js) 새 판은 뒤에서 받는다. 새 판이 준비됐을 때 막 연 화면을 아직 안 만졌으면 바로 새 판으로 바꾸고, 쓰는 중이면 다음에 열 때 바뀐다
-const BUILD = '5e8add9635';
+const BUILD = 'be4238a2eb';
 if (CAN_SAVE) {
   setTimeout(() => vtTopUp().catch(() => {}), 6000);
   const sw = navigator.serviceWorker, had = !!sw.controller; let reg = null, asked = Date.now();
