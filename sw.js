@@ -2,7 +2,7 @@
 // 페이지는 저장해 둔 것을 바로 띄운다(신호가 약하면 새 판을 기다리느라 5~20초씩 빈 화면이었다). 새 판은 이 파일이 바뀐 것을 브라우저가 알아채고
 // 뒤에서 통째로 받는다. 다 받아서 V(페이지 글자로 만든 번호)와 맞을 때만 바꿔 끼운다. 덜 온 것이나 옛것, 와이파이 로그인 화면은 저장되지 않는다.
 // 페이지 뼈대(core)는 판이 바뀔 때마다 새로 받고, 지도 자료와 사진(files)은 한 번 받으면 계속 쓴다.
-const V = 'ab11f9b3aa';
+const V = 'f6e902b2f9';
 const CORE = 'core-' + V, FILES = 'files-1';
 const SHELL = ['leaflet/leaflet.min.js', 'leaflet/leaflet.min.css', 'manifest.webmanifest',
   'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
@@ -34,6 +34,7 @@ self.addEventListener('fetch', e => {
     e.respondWith(page().then(res => res || fetch(r)));
     return;
   }
+  if (path.startsWith('video/')) return; // 영상은 누른 사람만 바로 받는다(조각으로 나눠 받아야 해서 저장해 둔 것을 쓰지 않는다)
   if (r.mode === 'navigate') { e.respondWith(fetch(r).catch(async err => await page() || Promise.reject(err))); return; }
   if (path.startsWith('tiles/') || path.startsWith('photos/')) {
     // 지도 자료와 사진: 저장해 둔 것 먼저, 없으면 받아서 저장
